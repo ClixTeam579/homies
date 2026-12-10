@@ -12,7 +12,7 @@ conversation that produced it.
 ## 2026-12-10
 
 ### The 12/10 report (the owner: /reporter), 16:35 UTC
-- Given in chat: 7 done bullets and 2 Will lines; the phone bullet and its Will line were replaced by one done bullet after the phone line went live at 16:34 UTC. The sitting ran 08:50-16:35 UTC (16:50 to 00:35 the next day on the owner's clock), so it is one day, 10 Dec. The 9 Dec sitting's tail, to 00:24 that clock, was already in the 12/09 report.
+- Given in chat: 7 done bullets and 2 Will lines; the phone bullet and its Will line were replaced by one done bullet after the phone line went live at 16:34 UTC. Asked for again (/reporter) at 16:45 UTC and given whole: 7 done bullets, 1 Will line. The sitting ran 08:50-16:35 UTC (16:50 to 00:35 the next day on the owner's clock), so it is one day, 10 Dec. The 9 Dec sitting's tail, to 00:24 that clock, was already in the 12/09 report.
 
 ### LIVE 16:34:43 UTC: the phone line's twin, renter or owner from the call's own number (the owner: "ok do the phone agent too"), 16:25-16:40 UTC
 - **Why it is a capability, not wording:** the incoming agent has never had the record of the number it is called from (`docs/assistant/demo-inbound.md`, 10 Nov's "not carried" list); WhatsApp's bracket has no phone counterpart. Calls on the 208 line do carry the caller's number since 22 Oct (`callNumberOf`), and `standingOrderByCall` already finds a tenant on file by it.
