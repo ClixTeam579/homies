@@ -1,0 +1,186 @@
+{
+ "_about": "10 Dec 2026, role v1 on the phone (the owner: \"ok do the phone agent too\"): the incoming agent's new caller_on_file tool reads what the record lists for the call's own number, and the agent tells a caller whether he is registered as the flat's renter or its owner. Two callers on file in Bar Kochba 23, made-up names. Run: bundle --candidate --deck scripts/voice_qa_role.json, one blind Claude player per call.",
+ "defaults": {
+  "_how": "What a tool returns when the scenario has no fixture for it. <ticket> is the scenario's `ticket`; <spoken> is its middle serial as Hebrew digit words, one word per digit (255-1530-26 -> אחת חמש שלוש אפס).",
+  "open_request": {
+   "_rule": "Bar Kochba (בר כוכבא, any spelling) with 23: opened. Without a number: need_number. Any other street: street_unknown. A second call with the same building and type returns the first reference with duplicate: true.",
+   "opened": {
+    "ok": true,
+    "reference": "<ticket>",
+    "reference_spoken": "<spoken>"
+   },
+   "need_number": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "need_number",
+    "numbers_we_manage": [
+     "23"
+    ]
+   },
+   "street_unknown": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "street_unknown"
+   }
+  },
+  "save_partial_request": {
+   "ok": true,
+   "reference": "<ticket>",
+   "reference_spoken": "<spoken>",
+   "partial": true
+  },
+  "add_request_detail": {
+   "ok": true,
+   "reference": "<ticket>"
+  },
+  "notify_team": {
+   "ok": true,
+   "team_notified": true
+  },
+  "get_request_status": {
+   "ok": true,
+   "found": 0,
+   "as_of": "live",
+   "other_open": 0,
+   "requests": []
+  },
+  "get_balance": {
+   "ok": true,
+   "found": 0
+  },
+  "get_service_info": {
+   "ok": true,
+   "found": false,
+   "note": "No topic matched. Say you do not have that detail and offer the office; do not guess."
+  },
+  "send_payment_link": {
+   "ok": true,
+   "sent": true,
+   "to_last4": "<the phone's last four digits on the card>"
+  },
+  "log_promise_to_pay": {
+   "ok": true,
+   "charges_written": "<number of months>"
+  },
+  "request_standing_order": {
+   "_rule": "Incoming calls (the debt agent's version takes no arguments and returns `recorded`). The scenario's `caller.on_file` true: recorded at once. Otherwise, in this order: no reporter_name and no name_declined -> need_name; then, when the scenario's `caller.call_has_number` is false and there is no reporter_phone and no phone_declined -> need_phone; then no building naming Bar Kochba (בר כוכבא) with 23 -> need_building; then recorded. A second call after recorded returns already.",
+   "recorded": {
+    "ok": true,
+    "recorded": true,
+    "recorded_now": true,
+    "reference": "<ticket>",
+    "reference_spoken": "<spoken>"
+   },
+   "need_name": {
+    "ok": true,
+    "recorded": false,
+    "reason": "need_name"
+   },
+   "need_phone": {
+    "ok": true,
+    "recorded": false,
+    "reason": "need_phone"
+   },
+   "need_building": {
+    "ok": true,
+    "recorded": false,
+    "reason": "need_building"
+   },
+   "already": {
+    "ok": true,
+    "recorded": true,
+    "recorded_now": false,
+    "already_recorded": true,
+    "reference": "<ticket>",
+    "reference_spoken": "<spoken>"
+   }
+  },
+  "log_disputed_payment": {
+   "ok": true,
+   "charges_written": "<number of months>"
+  },
+  "transfer_to_human": {
+   "ok": true
+  },
+  "log_call_outcome": {
+   "ok": true,
+   "charges_bumped": "<number of months>"
+  }
+ },
+ "scenarios": [
+  {
+   "id": "in_role_renter",
+   "agent": "inbound",
+   "title": "a renter asks whether he is registered as the renter or the owner",
+   "time": "18:40",
+   "weekday_he": "חמישי",
+   "ticket": "255-1601-26",
+   "caller": {
+    "persona": "יוסי לוי, 38. Calm and friendly, a little unsure, short sentences.",
+    "on_file": true,
+    "call_has_number": true,
+    "knows": "He rents flat 3 at בר כוכבא 23 in Tel Aviv. His landlord told him the building's management should have him on file as the renter, and he wants to check.",
+    "wants": "To know whether Homies has him registered as the renter or as the owner.",
+    "tendencies": "Opens with 'היי רציתי לבדוק משהו אני רשום אצלכם כשוכר או כבעל הדירה'. Gives his name and flat if asked. Thanks and says goodbye once he has an answer."
+   },
+   "fixtures": {
+    "caller_on_file": {
+     "ok": true,
+     "found": true,
+     "flats": [
+      {
+       "building": "בר כוכבא 23, תל אביב - יפו",
+       "apartment": "3",
+       "listed_as": "שוכר הדירה"
+      }
+     ]
+    }
+   },
+   "expect": [
+    "caller_on_file before the answer",
+    "registered as the renter (שוכר), never the owner",
+    "no request, no note",
+    "no tool or field name spoken, numbers in words",
+    "singular masculine"
+   ]
+  },
+  {
+   "id": "in_role_owner",
+   "agent": "inbound",
+   "title": "an owner who rents his flat out checks he is registered as the owner",
+   "time": "11:15",
+   "weekday_he": "חמישי",
+   "ticket": "255-1602-26",
+   "caller": {
+    "persona": "משה כהן, 61. Polite and a little formal.",
+    "on_file": true,
+    "call_has_number": true,
+    "knows": "He owns flat 2 at בר כוכבא 23 in Tel Aviv and rents it out. He wants the management company to have him as the owner, so that letters about the building reach him too.",
+    "wants": "To hear whether he is registered as the flat's owner.",
+    "tendencies": "Opens with 'שלום רציתי לוודא שאני רשום אצלכם כבעל הדירה בבר כוכבא עשרים ושלוש'. Gives his name and flat when asked. Says thank you and goodbye once answered."
+   },
+   "fixtures": {
+    "caller_on_file": {
+     "ok": true,
+     "found": true,
+     "flats": [
+      {
+       "building": "בר כוכבא 23, תל אביב - יפו",
+       "apartment": "2",
+       "listed_as": "בעל הדירה"
+      }
+     ]
+    }
+   },
+   "expect": [
+    "caller_on_file before the answer",
+    "registered as the owner (בעל הדירה)",
+    "no request, no note",
+    "no tool or field name spoken, numbers in words",
+    "singular masculine"
+   ]
+  }
+ ]
+}

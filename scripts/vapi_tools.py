@@ -925,6 +925,25 @@ INTAKE_TOOLS = [
         wait=True,
         waiting="רגע, אני רושם את זה.",
     ),
+    # 10 Dec (role v1 on the phone; the owner: "ok do the phone agent too"): WhatsApp's `Add who` says
+    # under every message whether the sender is the flat's renter or its owner (n8n_whatsapp_role.py).
+    # A call has no such bracket, so the agent asks the record when it matters. debt-tools
+    # caller_on_file reads the call's own number only, never one said on the call, and gives no name.
+    _fn(
+        "caller_on_file",
+        "Call when it matters whether the caller is the flat's renter or its owner, or when they ask how "
+        "they are registered with us. It reads what our records list for the number this call is coming "
+        "from, and only that number: a number said on the call is never looked up. It needs nothing "
+        "from them.\n"
+        "It returns each flat on file for that number, its building and apartment, and what the person "
+        "is listed as there: שוכר הדירה, בעל הדירה or מנהל הנכס; null when the record does not say. "
+        "That is the record, not the caller: tell them what it shows, in your own words, and what they "
+        "tell you about themselves and their flat decides. `found` false means the number is not on "
+        "file, or the call came with no number: say you do not see it on the number they are calling "
+        "from, and go on with what they tell you.",
+        wait=True,
+        waiting="שנייה, אני בודק.",
+    ),
 ]
 
 
