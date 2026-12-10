@@ -3522,9 +3522,9 @@ what it is about, and before any ticket or account check, Michael asks every ten
   No prompt, tool or epoch change. `scripts/n8n_whatsapp_role.py`; the column it reads is live since 15:36 UTC 10 Dec. Its answer was tested free with Claude as the
   model (10 Dec, 8/8): asked "am I the owner or a renter?", Michael asks who he is first, then says the role
   ("אתה רשום כבעל דירה 2"); the deck is `scripts/wa_qa_role.json`. Gemini's own wording is tested in the sandbox with `sandbox_drive.py --run role_renter`: יריב is the only persona whose number OXS lists (flat 3, renter).
-  The phone line (built 10 Dec, not live): the incoming agent has no bracket, so a read-only tool, `caller_on_file`,
+  The phone line (LIVE 10 Dec 16:34 UTC, the owner: "ok do the phone agent too"): the incoming agent has no bracket, so a read-only tool, `caller_on_file`,
   gives it the record for the call's own number (never a number said on the call), each flat and what the person
-  is listed as there, in the same words; the tool's text says the caller's word decides. PR #62 plus `vapi_tools.py`.
+  is listed as there, in the same words; the tool's text says the caller's word decides. PR #62 (main 3d6a676) plus `vapi_tools.py`; the debt agent does not have it.
 
 ## A ticket carries who reported it: the name is asked when a ticket opens (feature 17, 22 Oct)
 
