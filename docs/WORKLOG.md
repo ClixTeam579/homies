@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-12-10
 
+### LIVE 16:18 UTC: Michael knows a renter from an owner (role v1; the owner: "ok push it live")
+- **Asked:** "Should I put the renter-or-owner note live on the WhatsApp bot?" Answer: "ok push it live".
+- **Gate on the would-be live bot first:** `n8n_whatsapp_role.py --dump` against live (changes only `Add who` and `Who is writing?`; prompt 82df19ca65c0 and tools d263d4d7df44 unchanged; memory `-123` unchanged; the column is there), then `check_whatsapp_rules.py --candidate F --replay`: RESULT all green, 0 of the 1,965 replies the bot ever sent change through Send, 0 through Reply usable?.
+- **Applied:** `python scripts/n8n_whatsapp_role.py --apply --owner-approved`, written by 16:18:03 UTC; both nodes read back "as written"; snapshot `local/n8n-whatsapp-live-before-role.json`; the dry run after it says "Nothing to do. Live already says the sender's role." The bot is still active, `Who is writing?` selects `payer_role`, `Add who` has the three phrases. `check_whatsapp_rules.py` on live: all 839 cases pass.
+- **No epoch:** the bracket is computed on every message, so every conversation's next message carries it; nobody's memory starts over.
+- **The watch:** no live message had come in since 16:09:56 UTC when it went live; a background wait checks the first one, then `check_whatsapp_rules.py --watch 2026-12-10T16:18`.
+- **Owed:** the incoming phone agent's twin (chatbot first). Rollback: `python scripts/n8n_whatsapp_role.py --restore`.
+
 ### One sandbox message as יריב, the renter of flat 3 (the owner: "ok go send it"), from 15:49 UTC
 - **Asked:** "Should I send one test message as יריב in the sandbox after the 16:17 sync, at about $0.10–0.20?" Answer: "ok go send it".
 - **The message:** a new scenario in `scripts/sandbox_drive.py`, `role_renter`, shaped like `askwho_given` (everything in one line): "היי, זה יריב מבר כוכבא 23 דירה 3. רציתי לבדוק משהו, אני רשום אצלכם כשוכר או כבעל הדירה?". It passes only on "שוכר" and a question at the end, with no owner claim ("רשום כבעל" unless after "לא", "אתה בעל הדירה"), nothing he gave asked again (WHO_Q, ASKS_NAME, ASKS_PLACE) and no ticket. The checks were tried free on four made-up replies first: the two right ones pass, the owner claim and the asking-again fail.
