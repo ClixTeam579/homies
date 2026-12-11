@@ -47,7 +47,7 @@ who pressed (from the session, not from the form). The Debts page keeps its PIN 
 **Why cancel at the end of the hours instead of carrying over.** A queue left waiting overnight
 would start ringing tenants at 09:00 with nobody having pressed that day. Still true of a press.
 
-**The next try (9 Dec, migration 049, PR #60).** Yariv in the Homies group, after a Dialer call
+**The next try (9 Dec, migration 049, PR #60; LIVE 11 Dec: 049 applied 09:08:04 UTC, the function 09:11:32, the page 09:11:41).** Yariv in the Homies group, after a Dialer call
 reached nobody: "חייב שיהיה חיוג אוטומטי ... שמיכאל ינסה להתקשר כמה וכמה פעמים במידה ואין מענה ...
 לדעתי כל שעתיים". The owner: "ok fix those not done yet".
 - A call that reached nobody (no answer, or the agent's `voicemail`) leaves a `scheduled` next try,

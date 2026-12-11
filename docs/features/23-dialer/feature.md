@@ -32,7 +32,7 @@ section there not just the dialer test"*.
    Filter by month, search by name, phone or building, 10, 25 or 50 rows a page. Every unpaid
    charge counts; the month filter only picks who is shown. No row needs sideways scrolling, at a
    desk or on a phone (where each row is a card).
-3a. **A next try (9 Dec, migration 049):** a call that reached nobody (no answer, or an answering
+3a. **A next try (9 Dec, migration 049; LIVE 11 Dec):** a call that reached nobody (no answer, or an answering
    machine) is tried again by itself 2 hours after it was sent, only in calling hours, until the
    debt's 4 tries are used. It shows as "ניסיון חוזר" with its time in the row and in today's
    calls; the line notice counts the ones waiting for their time, and Stop cancels them too. It
