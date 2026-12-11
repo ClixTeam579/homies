@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-11
 
+### The report since last week, 4-11 Dec (the owner: "i mean the entire list since last week"), 09:50 UTC
+- **What it answered:** "Add this" on the report's Will line was about the report, not a request to add buildings (the entry below was a misreading). Given in chat: everything from Friday 4 Dec (the owner's clock) to today, 58 done bullets and 3 Will lines, short form, tests and checks as their own bullets. Built from the WORKLOG's entries for 3 Dec 17:48 UTC (the go-live right after the 12/03 report) through today. Left out: the Yariv update drafts. The Supabase move to Yariv's account is a Will line (it waits on his invite).
+
 ### Homies' other corner buildings: nothing to add without their list (the owner, quoting the report's Will line: "Will add Homies' other corner buildings / Add this"), read only, 09:35-09:45 UTC
 - **OXS:** `/buildings` (one read-only call) gives each of its 211 buildings only `street`, `number`, `city`, `enterance`, `type`, `strings`, `vaadSettings`, `disable`; no second address anywhere. ארלוזורוב 13, רמת גן is entrance ב, nothing about השניים.
 - **Our own records:** the `messages` table (WhatsApp, 9 Aug to 10 Dec) has 22 bot replies saying an address, street or building was not found: the test scenario's made-up "הדמיון 7", early tests, lookups by phone, and one real address, chat 190's השניים in גבעתיים, already in. The phone calls' transcripts (`interactions`) have one, a September test ("herzl 112"). The calls' `tool_calls` keep no verify_address results.
