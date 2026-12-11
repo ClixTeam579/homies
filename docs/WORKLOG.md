@@ -11,6 +11,10 @@ conversation that produced it.
 
 ## 2026-12-11
 
+### The 12/11 report in the 12/10 shape (the owner: "wtf why is it too long", then a screenshot of the 12/10 report as posted: "make the report something like this"), 10:00 UTC
+- **The correction:** the 61-line list of 4-11 Dec was too long; the shape wanted is the 12/10 report's: 5 to 8 sentence bullets of about 12-25 words, what it does now and its status, numbers when they are news, one day. It replaces the 3-8-word rule of 10 Dec. The reporter skill was rewritten first (the screenshot's seven bullets as its sample), then the report-format memory (rule 19) and its index line.
+- **Given in chat:** 11 Dec only, 7 bullets and 1 Will line.
+
 ### The report since last week, 4-11 Dec (the owner: "i mean the entire list since last week"), 09:50 UTC
 - **What it answered:** "Add this" on the report's Will line was about the report, not a request to add buildings (the entry below was a misreading). Given in chat: everything from Friday 4 Dec (the owner's clock) to today, 58 done bullets and 3 Will lines, short form, tests and checks as their own bullets. Built from the WORKLOG's entries for 3 Dec 17:48 UTC (the go-live right after the 12/03 report) through today. Left out: the Yariv update drafts. The Supabase move to Yariv's account is a Will line (it waits on his invite).
 
