@@ -9,6 +9,24 @@ conversation that produced it.
 
 ---
 
+## 2026-12-11
+
+### LIVE: corner buildings' second addresses (07:47:44 UTC) and renter or owner per charge (07:50:44 UTC) (the owner: "ok push the address fix and payment split live"), 07:40 UTC on
+- **Second addresses, PR #63:** `feat/second-addresses` rebased on main (after #61/#62), the function syntax check passes, `scripts/*.test.ts` 203/206 (the 3 are `check_route`'s Windows-line-ending failures, as on unchanged main), name-flow OK; `addresses.ts` is in `supabase_functions.py`'s deploy list. PR CI green, squash-merged 07:47:01 UTC (main a755aa1); main's checks and deploy-function green by 07:47:44. **Probed live, read only** (verify_address, a `probe-addr-` call id, no number): "מדובר בהשניים 23 גבעתיים", flat 38 -> found ארלוזורוב 13, רמת גן, `address_given` השניים 23, גבעתיים, with the note; "השניים 25 גבעתיים" -> street_unknown; "ארלוזורוב 13 רמת גן" -> found, flat 38 found, no note. Nothing written.
+- **The split, 050 first:** `python scripts/supabase_sql.py supabase/050_oxs_debt_split.sql --apply` at 07:48:36 UTC (the file equals the branch's). Read back: `oxs_debt_flats.special_phone` and its index there, `oxs_debt_apply` reads `special_phone`, 0 of 2,024 flats with one (the live function does not send it). The 07:50:00 pass, still the old function, wrote nothing new.
+- **The split, PR #64:** `feat/debt-split` rebased onto main after #63 (`--onto`, so #63's own commit is not carried twice), syntax check passes, `check_oxs_debts` 25/25, the whole suite 208/211 (the same 3). PR CI green, squash-merged 07:50:12 UTC (main df25156); main's checks and deploy-function green by 07:50:44.
+- **Before the first split pass** (unpaid OXS special payments by the payer's OXS role): 175 (₪117,012.62) on people listed as renters, 191 on owners. A renter keeps them where OXS lists no owner for the flat, so the first number does not go to 0.
+- **The split passes** (`oxs-debts-sync`, every 10 minutes; its answer in `net._http_response`; all failed 0, mismatched 0, closed 0):
+  - 08:00 UTC: `split` 49, written 139, 95.8 s. After: 49 flats with `special_phone`; on renters 125 special payments (₪59,665.82), on owners 241.
+  - 08:10 UTC: `split` 50, written 80. After: 99 flats; renters 73 (₪30,241.05), owners 295.
+  - 08:20 UTC: `split` 49, written 71. After: 148 flats; renters 23 (₪14,185.40), owners 344.
+  - 08:30 UTC: `split` 10, written 10, 24 s. After: 158 flats (159 on 10 Dec's data); renters 13 (₪13,849.00), owners 354.
+  - **Held across the passes:** every unpaid special payment, whoever holds it, 369 for ₪279,019.30 at 08:11, 08:21 and 08:31; the unpaid monthly payments the same 1,979 on the same roles (owners 1,177, renters 785, managers 12, none 5) at 08:11, 08:21 and 08:31.
+  - 08:40 UTC: `split` 0, written 0, 6.7 s: settled. 158 flats split.
+  - **The 13 still on renters** (11 people): for 8 of them `residents` has no owner's number in the flat, so they stay with the renter by the rule; for 3 an owner's number is on file (2 mobile) but the pass did not move them, so OXS's `/debts` payers for those flats (what specialPayer reads) are not what `/buildings` gave the residents table. Not looked into further.
+- **Rollback:** revert PR #64 (the old function alone brings the specials back to the monthly payer at their next pass; 050 can stay). PR #63: revert; nothing in the database.
+- **The WhatsApp watch owed since role v1 (16:18 UTC on 10 Dec), read only:** `check_whatsapp_rules.py --watch 2026-12-10T16:18` -> 0 resident turns. The live bot's last run is 16:09:56 UTC on 10 Dec (active, on the 16:18 version; n8n's other workflows run every minute). Chatwoot inbox 1's last message is 15:04 UTC on 10 Dec. The health watch (`n8n_bot_health.py --open`) has no open problem, and it reads 077's status, its webhook and our app's subscription every 5 minutes. The same shape as 27 Nov (Thursday afternoon into Friday, then messages from 11:11 UTC). Chatwoot's rails log was not read (ssh refused by the permission check here). Nothing sent.
+
 ## 2026-12-10
 
 ### The 12/10 report (the owner: /reporter), 16:35 UTC

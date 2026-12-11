@@ -46,7 +46,7 @@ owners, and a mobile before a landline, because the payment link goes to WhatsAp
 **A typed number moves the flat's debt onto it.** The person being called is the one the call is about.
 The agent never guesses whose debt it is; the flat is found only through OXS's own payer list.
 
-**Renter or owner, per charge (10 Dec; built and in the sandbox, NOT LIVE).** Yonatan (Homies), through
+**Renter or owner, per charge (10 Dec; LIVE 11 Dec: 050 applied 07:48:36 UTC, PR #64 deployed 07:50:44 UTC).** Yonatan (Homies), through
 the owner: the renter pays the monthly payment and the owner the special payments. A flat's whole debt
 was on one phone, the renter's first, so on 10 Dec 167 special payments (₪107,490) on 159 flats sat on a
 renter's phone while OXS lists an owner's; for 96 of those renters it was all they owed. Now:
