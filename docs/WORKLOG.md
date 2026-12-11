@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-11
 
+### The 12/11 report (the owner: /reporter), 09:26 UTC
+- Given in chat in the short form (3-8 words a bullet): 4 done bullets and 2 Will lines. The sitting ran 07:40-09:15 UTC (15:40-17:15 on the owner's clock), so it is one day, 11 Dec. The commits stamped 00:11-00:41 on 11 Dec belong to the 10 Dec sitting and were in the 12/10 report; the rebased ones keep 10 Dec's build times.
+
 ### LIVE: the Dialer's next try (049 applied 09:08:04 UTC, PR #60 deployed 09:11:32 UTC) (the owner: "is the auto dialer build", answered "partly: the Dialer live, the redial built, PR #60", then "ok push the redial live"), 09:00-09:15 UTC
 - **Read first, live, read only:** the 10 `dialer_*` functions equal 043/044 character for character (none changed since 043, and 050 replaced only `oxs_debt_apply`); the `dialer-tick` job equals 043's exactly (049 adds only `or (status = 'scheduled' and not_before <= now())`); nothing queued (done 8, no_answer 4, the last press 9 Dec 11:23 UTC), not paused, no error. The six functions 049 replaces were diffed against 043's: only the lines its header names. Friday: outside calling hours (`inCallingHours` refuses day 5), so nothing could ring while it went in.
 - **049:** `python scripts/supabase_sql.py D:/work/Homie-redial/supabase/049_dialer_redial.sql --apply` (the file equals the PR's) at 09:08:04 UTC. Read back: 13 dialer functions equal 043/044/049, `redial` true, `redial_after` 2 hours, `scheduled` in the status check, `not_before` and `redial_of` there, the tick job with the new clause, still 15 seconds and active.
