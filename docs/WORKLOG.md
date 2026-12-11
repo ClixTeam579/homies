@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-12-11
 
+### Homies' other corner buildings: nothing to add without their list (the owner, quoting the report's Will line: "Will add Homies' other corner buildings / Add this"), read only, 09:35-09:45 UTC
+- **OXS:** `/buildings` (one read-only call) gives each of its 211 buildings only `street`, `number`, `city`, `enterance`, `type`, `strings`, `vaadSettings`, `disable`; no second address anywhere. ארלוזורוב 13, רמת גן is entrance ב, nothing about השניים.
+- **Our own records:** the `messages` table (WhatsApp, 9 Aug to 10 Dec) has 22 bot replies saying an address, street or building was not found: the test scenario's made-up "הדמיון 7", early tests, lookups by phone, and one real address, chat 190's השניים in גבעתיים, already in. The phone calls' transcripts (`interactions`) have one, a September test ("herzl 112"). The calls' `tool_calls` keep no verify_address results.
+- **So:** the other corner buildings can only come from Homies: for each, the address OXS has and the other one. Then each is one entry in `addresses.ts` and a PR. A Hebrew line asking for the list was given in chat for the owner to send. Nothing changed.
+
 ### The 12/11 report (the owner: /reporter), 09:26 UTC
 - Given in chat in the short form (3-8 words a bullet): 4 done bullets and 2 Will lines. The sitting ran 07:40-09:15 UTC (15:40-17:15 on the owner's clock), so it is one day, 11 Dec. The commits stamped 00:11-00:41 on 11 Dec belong to the 10 Dec sitting and were in the 12/10 report; the rebased ones keep 10 Dec's build times.
 - **Asked "why the report is too short":** the sitting was about an hour and a half, three go-lives of things built and tested on 10 Dec plus one check, and each go-live's tests were folded into its bullet. **Then "ok add those things":** given again with the tests and checks as their own bullets, 8 done and 2 Will. The correction went into the reporter skill first (a test or check gets its own bullet), then the report-format memory (rule 18).
