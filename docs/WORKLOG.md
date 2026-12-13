@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### "ok is it live" (the owner), read only, 13:15 UTC
+- No. The live bot (`u2JjrbcNPYyyh3yl`, last saved 08:33 UTC) has neither fix: no `The other notes` branch, no special-payment text, memory epoch 123. Both fixes are in the sandbox only; the owner was asked for the go. Nothing changed.
+
 ### "test it first" (the owner, on conversation 199's fixes): two free tests, both pass, no AI credits, 13:00-13:12 UTC
 
 - **The texts, with Claude playing Michael** (the sandbox's prompt and tools as built, conversation 199's four turns with made-up names; a Claude run checks the logic, not Gemini's own wording). Turn A: the camera charge told plainly as the flat owner's special, with no note; one note, for the phone number; the card link with "if the page shows the camera payment too, it is the owner's". Turn C (a request for a person): the caller_request note carries all three matters and what he was told; no "what is it about?"; the reply says where each matter stands and ends with a question. Turn D (a person asked for again): no second note, the matter not asked again, the standing order taken, only the missing new number asked.
