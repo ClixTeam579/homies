@@ -667,6 +667,36 @@ function cases(E) {
     }
   }
 
+  // 13 Dec (scripts/n8n_whatsapp_voice6.py, voice v6; the owner: "ok fix the wording slip in the sandbox"): execution
+  // 255274, 12 Dec 17:41 UTC, a ticket "waiting for them to handle it" after get_request_status answered "open". The
+  // draft is the execution's own, word for word, the tenant's first name changed.
+  if (P.code && voiceV(P.code.send_body) >= 6) {
+    console.log(NL + "--- Send: Michael speaks for himself, a ticket \"מחכה שיטפלו בה\" (13 Dec, 255274) ---");
+    expect('255274 exactly: "ומחכה שיטפלו בה" becomes "ומחכה לטיפול", the rest stays',
+      say({ reply: 'הקריאה כבר נפתחה ומחכה שיטפלו בה, דני 😊 המספר שלה הוא 255-1484-26. יש עוד משהו שאוכל לעזור בו עכשיו?' }),
+      'הקריאה כבר נפתחה ומחכה לטיפול, דני 😊 המספר שלה הוא 255-1484-26. יש עוד משהו שאוכל לעזור בו עכשיו?');
+    expect('"וממתינה שיבדקו אותה" becomes "וממתינה לבדיקה"',
+      say({ reply: 'בדקתי, והקריאה על המעלית עדיין פתוחה וממתינה שיבדקו אותה. משהו השתנה מאז?' }),
+      'בדקתי, והקריאה על המעלית עדיין פתוחה וממתינה לבדיקה. משהו השתנה מאז?');
+    expect('a noun after the verb stays: "ומחכה שיטפלו בתקלה" becomes "ומחכה לטיפול בתקלה"',
+      say({ reply: 'הקריאה פתוחה ומחכה שיטפלו בתקלה. משהו החמיר?' }),
+      'הקריאה פתוחה ומחכה לטיפול בתקלה. משהו החמיר?');
+    expect('"מחכה שיתחילו לטפל בה" becomes "מחכה לטיפול"',
+      say({ reply: 'הקריאה שלך נפתחה והיא מחכה שיתחילו לטפל בה. יש עוד משהו?' }),
+      'הקריאה שלך נפתחה והיא מחכה לטיפול. יש עוד משהו?');
+    expect('plural: "ומחכות שיטפלו בהן" becomes "ומחכות לטיפול"',
+      say({ reply: 'שתי הקריאות פתוחות ומחכות שיטפלו בהן. משהו נוסף?' }),
+      'שתי הקריאות פתוחות ומחכות לטיפול. משהו נוסף?');
+    for (const same of [
+      'אני מחכה שתשלח לי תמונה של הנזילה. תוכל לשלוח אותה לכאן?',
+      'הקריאה פתוחה וממתינה לטיפול. משהו השתנה?',
+      'קודם כל צריך בעל מקצוע מטעמך שיבדוק מאיפה המים מגיעים. תרצה שאסביר איך?',
+      'הקריאה מחכה שיבדקו את הדלת. משהו נוסף?',
+    ]) {
+      expect('untouched (v6): ' + same.slice(0, 40), say({ reply: same }), same);
+    }
+  }
+
   // 8 Nov, evening (scripts/n8n_whatsapp_voice2.py, the owner's own test, executions 164367 and 164410): the
   // matter "אצל הצוות" (the form of the owner's 29 Oct chat that started the one-voice rule), and a ticket
   // "למחלקת הניקיון" (notify_team: "Never which department"). The drafts are the executions' own.
