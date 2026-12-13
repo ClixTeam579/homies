@@ -18,7 +18,11 @@ export type Charge = {
   resident_id: string; period: string | null; amount: number | string; attempts: number | null; unit: string | null;
   /** Feature 24: 'special' is an open special payment (תשלום מיוחד), which has no month. */
   kind?: string | null; label?: string | null;
-  residents: { full_name: string | null; building: string | null; phone: string | null; do_not_call: boolean | null } | null;
+  residents: {
+    full_name: string | null; building: string | null; phone: string | null; do_not_call: boolean | null;
+    /** 051's residents.payer_role, OXS's payerType copied every hour: renter, owner or manager, or null. */
+    payer_role?: string | null;
+  } | null;
 };
 
 export type Outcome = { resident_id: string | null; outcome: string; created_at: string };
@@ -52,6 +56,11 @@ export type Owing = {
   callable: boolean;
   dnc: boolean;
   last: Outcome | null;
+  /**
+   * Renter, owner or manager in OXS, each once, for everyone owing on this number. The owner, 13 Dec, of
+   * this list: "this does not show the tenant or the landlord tho". Empty when OXS gave no role.
+   */
+  roles: string[];
 };
 
 /** The date in Israel, YYYY-MM-DD: what "today" means on this page and in migration 043. */
@@ -127,7 +136,7 @@ export function groupOwing(charges: Charge[], outcomes: Outcome[] = []): Owing[]
     if (!phone || !Number.isFinite(amount) || amount <= 0) continue;
     const row: Acc = rows.get(phone) ?? {
       phone, name: '', buildings: [], units: [], owed: 0, months: [], special: 0, specials: [], tries: 0, callable: false,
-      dnc: false, last: null, byResident: new Map(), residents: new Set(),
+      dnc: false, last: null, roles: [], byResident: new Map(), residents: new Set(),
     };
     row.owed += amount;
     row.byResident.set(c.resident_id, (row.byResident.get(c.resident_id) ?? 0) + amount);
@@ -148,6 +157,8 @@ export function groupOwing(charges: Charge[], outcomes: Outcome[] = []): Owing[]
     row.tries = Math.max(row.tries, tries);
     if (tries < MAX_TRIES) row.callable = true;
     if (c.residents?.do_not_call) row.dnc = true;
+    const role = String(c.residents?.payer_role ?? '').trim();
+    if (role && !row.roles.includes(role)) row.roles.push(role);
     rows.set(phone, row);
     // The name is the one who owes the most on this number, as dialer_queue shows it.
     const top = [...row.byResident.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]?.[0];
