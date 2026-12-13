@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### An English message for Homies on tenants and landlords (the owner: "lets explain ... what we changed and what is left and whats the limitation in simple non tech english"), 10:00 UTC
+- Given, ready to paste, nothing sent: what changed on 11 Dec (the monthly fee to whoever pays it, special payments to the landlord; asked by address, the whole flat), what is left (13 specials, ₪13,849, 11 people, still on tenants until the landlord's number is right in OXS; Homies to confirm the rule in every building; whether the bot should ever ask landlords about special payments such as Weizmann 19's developer debt), and the limitation (OXS's payment link opens the flat's whole debt; only OXS can make a link for one part).
+
 ### Is the payment link split too? (the owner: "ok so is like the payment link to be sent also fixed and based by that"), answer only, 09:55 UTC
 - No. The link is OXS's (`GET /apartments/:id/payment-link`, `oxsLinkFor` in debt-tools, shared by WhatsApp's get_payment_link and the debt call's send_payment_link): one page per flat, and every payer's link opens the flat's whole debt; the links differ only in which payer is identified (already noted in HANDOVER, 11 Dec). So a tenant told "₪500" opens a page showing the whole flat (₪1,500 in the example). Only OXS can make a link for one part; asking OXS is the real fix. Nothing changed.
 
