@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### Is the payment link split too? (the owner: "ok so is like the payment link to be sent also fixed and based by that"), answer only, 09:55 UTC
+- No. The link is OXS's (`GET /apartments/:id/payment-link`, `oxsLinkFor` in debt-tools, shared by WhatsApp's get_payment_link and the debt call's send_payment_link): one page per flat, and every payer's link opens the flat's whole debt; the links differ only in which payer is identified (already noted in HANDOVER, 11 Dec). So a tenant told "₪500" opens a page showing the whole flat (₪1,500 in the example). Only OXS can make a link for one part; asking OXS is the real fix. Nothing changed.
+
 ### Renter or owner explained in simple words (the owner: "wait explain to me the change in simple words specially the tenant vs landlords"), answer only, 09:50 UTC
 - Given: a flat's bill has the monthly fee (whoever lives there, the tenant in a rented flat) and special payments (the landlord's); since 11 Dec each part sits on its own payer's phone (WhatsApp, the phone line, the Dialer's list, the Tenants page); asked by address, the whole flat. The example from the 13 Dec test (tenant 500, landlord 1,000, by address 1,500); 160 flats split, 13 specials (₪13,849, 11 people) still on tenants where OXS gives no landlord's phone; Weizmann 19's developer debt sits on the 18 landlords only. The service email has no tenant/landlord rule. Nothing changed.
 
