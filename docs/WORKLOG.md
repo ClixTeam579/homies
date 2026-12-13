@@ -11,6 +11,27 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### LIVE: the Dialer's resend after Omni's server error (052 applied 11:51:03 UTC, PR #65 merged 11:51:39, debt-tools v195 at 11:52:12) (the owner: "ok push the retry live and how do we make it activate the auto retry"), 11:48-11:55 UTC
+
+- **Before:**
+  - main was still 24dd116, the branch's base.
+  - The six live dialer functions equaled 043/049 character for character.
+  - Nothing was queued (done 8, failed 1, no_answer 4), and the dialer was paused since 11:05 (tokomni).
+- **052:**
+  - The first `supabase_sql.py --apply` from the worktree stopped before sending: the worktree has no `.env`.
+  - Run from the main folder with the worktree's file (as for 049 on 11 Dec) at 11:51:03 UTC.
+  - Read back: the live `dialer_claim_next` and `dialer_answered` equal 052, the other four still equal 049/043. Execute is for the service role only, and the `not_before` comment is 052's.
+- **PR #65:**
+  - Marked ready (its checks green) and squash-merged at 11:51:39 UTC (main 00d0897).
+  - CI on main: checks success at 11:52:02, deploy-function success at 11:52:14 (debt-tools v195, ACTIVE, updated 11:52:12).
+  - Vercel homies-dashboard success at 11:52:26.
+- **Proven on live:**
+  - One tick sent by hand, the request pg_cron sends with the vault's secret (`TOOL_SECRET`'s digest equals it), at 11:53:04 UTC.
+  - It answered `{"ok":true,"state":"paused","expired":{...}}`: the new function runs on the new database, and nothing was sent.
+  - The new send path itself runs only on a real send that Omni refuses.
+- **"how do we make it activate":** nothing to switch on. It acts by itself on a lead's first send that Omni answers with a server error. Today's 11:05 lead failed before this went live, and the Dialer stays paused until someone presses "המשך" and sends the tenant again.
+- `debt-tools-sandbox` was not redeployed: its guard fakes every RPC and refuses Tokomni, so the tick never runs there (#60 was not synced either).
+
 ### "does it work now" (the owner), read only, 11:46 UTC
 
 - Omni's own check (`POST []`) answered 400 "No JSON data provided" at 11:46:17 UTC, as it should: their lead API is up.

@@ -66,8 +66,8 @@ reached nobody: "חייב שיהיה חיוג אוטומטי ... שמיכאל י
   are what next tries are for, so 5 of them is no sign that Omni or 208 is down.
 - Omni stays at one attempt per lead. Their dialer has no hours and rings two leads per free agent.
 
-**The resend after Omni's server error (13 Dec, migration 052, branch `feat/dialer-resend`; built and
-tested in the sandbox, NOT live).** On 13 Dec at 11:04:57 UTC Tokomni answered a press with "500: 500 Internal Server
+**The resend after Omni's server error (13 Dec, migration 052, PR #65; tested in the sandbox, then LIVE 13 Dec:
+052 applied 11:51:03 UTC, the function 11:52:12, the page 11:52:26).** On 13 Dec at 11:04:57 UTC Tokomni answered a press with "500: 500 Internal Server
 Error". The lead failed and the queue paused, and the tenant was never rung until a person pressed Resume and the tenant
 again. At 11:19 UTC Omni's own check (`POST []`) answered 400 as it should, so their fault was short.
 Yonatan asked in the group whether the tenant had refused and when try 2 of 4 would be. The owner: "build the automatic
