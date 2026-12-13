@@ -12,10 +12,10 @@ conversation that produced it.
 ## 2026-12-13
 
 ### Yonatan's answer on tag emails, explained; nothing built (the owner pasted it in English: "please explain me this"), 07:40-07:55 UTC
-- **He says:** the service department's email must not get the tags of people in other departments. It should get an email only when Yonatan or Gila are tagged, and each department its own; otherwise other departments miss what is meant for them and the service inbox fills with what is not its work.
-- **What he answers:** our 10 Dec reply. A department's mailbox seated in its team gets every tag of that team; one person's tag reaching the mailbox needs a small automation and the departments' addresses.
-- **How Chatwoot works now (from the notes; nothing read live, nothing changed):** a tag of one person emails only that person, if they turned it on. A team tag emails every member, so the service mailbox (#24 מחלקת גבייה כללי, in שירות וגבייה) would get only שירות וגבייה's tags, once it accepts its invite and turns the email on. Where his worry holds: a hand-over nobody answers tags Management after 10 minutes and every team 15 minutes later, so that last tag reaches the service mailbox whatever the department.
-- **What he asks for** is the 10 Dec automation: whoever is tagged, an email to that person's department mailbox (service: Yonatan, Gila). It needs each department's address from Homies.
+- **Yonatan says:** the service department's email must not get the tags of people in other departments. It should get an email only when Yonatan or Gila are tagged, and each department its own; otherwise other departments miss what is meant for them and the service inbox fills with what is not its work.
+- **What it answers:** our 10 Dec reply. A department's mailbox seated in its team gets every tag of that team; one person's tag reaching the mailbox needs a small automation and the departments' addresses.
+- **How Chatwoot works now (from the notes; nothing read live, nothing changed):** a tag of one person emails only that person, if they turned it on. A team tag emails every member, so the service mailbox (#24 מחלקת גבייה כללי, in שירות וגבייה) would get only שירות וגבייה's tags, once it accepts its invite and turns the email on. Where the worry holds: a hand-over nobody answers tags Management after 10 minutes and every team 15 minutes later, so that last tag reaches the service mailbox whatever the department.
+- **What Yonatan asks for** is the 10 Dec automation: whoever is tagged, an email to that person's department mailbox (service: Yonatan, Gila). It needs each department's address from Homies.
 
 ## 2026-12-11
 
