@@ -11,12 +11,20 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### "so what is the problem" (the owner, on the Tokomni 500), 11:20 UTC
+
+- **Not ours.** The refused lead has the same form as the 12 that Omni accepted: a 10-digit 05 mobile, and a 52-character external_id of the same form. The function's `TOKOMNI_TOKEN` and `TOKOMNI_CAMPAIGN_ID` match .env (`dialer_setup.py`, read only). The token is a JWT issued 8 Nov 2026 that expires 8 Nov 2027.
+- **Omni's system is up again.** Omni's own check 1 (their 15 Nov email), `POST []` with our token, answered 400 `{"error":"No JSON data provided"}` in 2.0 s at 11:19:18 UTC, as it should. No lead went in, and nobody was rung (`scratchpad/omni_check1.py`).
+- **Nobody was rung by it.** Vapi has 0 calls since 11:00 UTC, so the lead never reached List 2.
+- **Correction to the entry below:** this is not Tokomni's first 500. It is the first since the Dialer page went live on 26 Nov. On 12-13 Nov their lead API answered 500 to every request, even `[]`, and Omni fixed it on 15 Nov (`local/omnitelecom/2026-11-15-omni-answer-500.txt`).
+- **So:** it was a one-off crash on Omni's side at 11:04:57 UTC, and it has passed. Homies press "המשך" and send the tenant again. If the same tenant gets another 500, Omni looks it up by that time.
+
 ### Yonatan's Dialer question: "did the call fail or did he refuse, and when is try 2 of 4?" (a screenshot from the group, 19:09-19:10 PHT = 11:09-11:10 UTC), read only, 11:15 UTC
 
 - The one Dialer row today: pressed 11:04:44 UTC, handed to Tokomni 11:04:57, and Tokomni answered **500: 500 Internal Server Error** at 11:05:00. So the row is `failed` ("לא נשלח", "טוקומני סירב"). The call never rang, and the tenant refused nothing.
 - A server error from Tokomni pauses the whole dialer (`paused_why = 'tokomni'`, 11:05:00.91 UTC). Nobody had pressed "המשך" yet, and nothing else was waiting behind it.
 - It did not count as a try: the tenant's `charges.attempts` is still 0 of 4. The row's "ניסיון 1 מתוך 4" is the try the call would have been. No try 2 comes by itself: `dialer_schedule_redial` runs only after a no-answer or a voicemail, never after a send Tokomni refused. To try again, press "המשך", then send the tenant again (allowed today, because a failed send is not "already rang today").
-- It is Tokomni's first 500 ever. The 12 earlier sends (26 Nov to 9 Dec 11:23 UTC) all got 200. The send itself (`TOKOMNI_INSERT`, the lead's id and number in `dialer.ts`) is unchanged since then; PR #60 touched other lines. Nothing was sent to Omni to test it. Re-sending the tenant is the test: a second 500 pauses the dialer again, and then it is for Omni.
+- It is Tokomni's first 500 since the Dialer page went live (corrected in the entry above: 12-13 Nov had one too). The 12 earlier sends (26 Nov to 9 Dec 11:23 UTC) all got 200. The send itself (`TOKOMNI_INSERT`, the lead's id and number in `dialer.ts`) is unchanged since then; PR #60 touched other lines. Nothing was sent to Omni to test it. Re-sending the tenant is the test: a second 500 pauses the dialer again, and then it is for Omni.
 - Answered the owner, with a Hebrew reply for the group. Nothing changed.
 
 ### The specials still on renters, read straight from OXS (the owner: "can we double check this one again so that we understood whats in oxs 100%"), read only, 10:45-11:10 UTC
