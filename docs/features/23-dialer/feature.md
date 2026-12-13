@@ -68,6 +68,10 @@ section there not just the dialer test"*.
       resident id + the moment): 200 that took it is **ringing**; no answer at all is ringing too
       (on 16 Nov such a lead rang anyway); anything else is **failed**, and a refusal that is
       Tokomni's own (401, 403, 404, 5xx) pauses the queue.
+      **Built 13 Dec, not live (migration 052, branch `feat/dialer-resend`):** a server error (5xx) on
+      a lead's first send puts it back in the queue with the same `external_id`, to be sent once more a
+      minute later (`not_before`). Only a second server error makes it failed and pauses the queue.
+      Neither send counts as a try. Context: `context.md`, "The resend after Omni's server error".
 7. **Picked up:** the router (feature 18) marks the newest ringing lead on that number answered
    (`dialer_answered`, in the background, after the answer to Vapi), and gives the debt agent the
    tenant's figures as before.
@@ -93,7 +97,8 @@ section there not just the dialer test"*.
 
 - `dialer_calls`: one row per press per tenant, and one per next try. `status` waiting, sending,
   ringing, answered, done, no_answer, skipped, failed, cancelled, scheduled (049); `not_before` and
-  `redial_of` (049: a next try's time, and the try it follows); `why`; `pressed_by` (email), `pressed_at`, `sent_at`,
+  `redial_of` (049: a next try's time, and the try it follows; 052, not live: also when a waiting
+  lead that Tokomni answered with a server error is sent again); `why`; `pressed_by` (email), `pressed_at`, `sent_at`,
   `answered_at`, `ended_at`; `external_id`, `tokomni_status`, `vapi_call_id`, `interaction_id`,
   `outcome`, `attempt`, `amount`, `name`, `phone`, `resident_id`. Staff read it; only the
   functions write it.

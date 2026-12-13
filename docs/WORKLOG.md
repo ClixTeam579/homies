@@ -11,6 +11,27 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### The Dialer's resend after Omni's server error: built and tested in the sandbox, NOT live (the owner: "build the automatic retry in the sandbox first"), 11:35-12:25 UTC
+
+- **The sandbox here.** The Dialer has no copy of its own like the WhatsApp bot: `debt-tools-sandbox`'s guard answers every RPC null and refuses Tokomni. So the sandbox is a branch, `feat/dialer-resend` (worktree `D:/work/Homie-resend`, from main 24dd116), plus a local database. The real migration files are played in PGlite (Postgres in WebAssembly, in memory, installed in the session's scratchpad). Nothing reached the live database, Omni or Vapi.
+- **Read first:** the live `dialer_claim_next`, `dialer_answered`, `dialer_cancel_waiting`, `dialer_stop`, `dialer_release_due` and `dialer_hold_redials` equal 043/049 character for character. The tick's send code is as on 9 Dec.
+- **The rule, migration 052 + debt-tools + the page:**
+  - A 5xx on a lead's first send makes it `waiting` again, with `not_before` +60 s and its `external_id` kept (`afterSend` in `dialer.ts`, pure).
+  - The claim takes it only after the minute and hands the `external_id` back (052's `dialer_claim_next`).
+  - A second server error fails it and pauses the dialer, as before. 400/401/403/404 are never resent. Neither send is a try.
+  - If the tenant picks up the first send within the minute, `dialer_answered` takes the waiting lead as the answered one, so it is never sent again.
+  - A function on a database before 052 finds no `external_id` key in the claim and never resends.
+  - The page says "תקלה במערכת של אומני, שולחים שוב בעוד כדקה", and `dial.rules` gained the sentence in both languages.
+- **Checked, free:**
+  - `check_dialer_queue` 24/24, 3 new. On every answer that is not resent, `afterSend` writes exactly what the tick wrote before.
+  - `check_dialer_resend_sql` 7/7 on the real 043+049+052 in PGlite: 13 Dec's case with Omni back (one row, same external_id, ringing, 0 tries); Omni still down (failed, paused, 0 tries); a pickup in the minute (answered, done, 1 try, never resent); Stop, closing time and a missing token in the minute (cancelled); a press of the number (queued); the tenant behind goes first; paid in the minute (skipped `eligible`); 400 and 401 never resent; the old claim gives no resend.
+  - The same file without 052: the 4 scenarios that need it fail.
+  - All `scripts/*.test.ts` 215 pass, 3 fail (the known CRLF ones in check_route), 7 skipped (the PGlite file without `PGLITE_DIR`). The function's syntax check and dashboard `tsc` (through a temporary link to the main folder's node_modules, removed after) pass.
+- **PR #65, draft** (commit 05e4a63): checks only, nothing deploys. **Live is the owner's go:** `python scripts/supabase_sql.py supabase/052_dialer_resend.sql --apply` from the worktree, then the merge.
+- **Left on purpose:** if the first send went in, rang, and nobody answered, the resend can ring a second time, once. Omni does not add the lead again only while the first still waits to be dialled.
+- **Corrected (the entries below and HANDOVER):** "nobody was rung" was more than our side can know. No call reached Vapi, but Omni passes a call to 208 only when it is answered.
+- Docs: feature 23's `context.md` ("The resend after Omni's server error") and `feature.md` (step 7, Data).
+
 ### "wait can we do that in our end?" (the owner, on pressing Resume and sending the tenant again), answer only, 11:30 UTC
 
 - Yes. For this call, anyone of us with a dashboard login can do the two clicks, or `dialer_resume()` and `dialer_queue()` can be run with a signed-in email as the claim. It rings the tenant for real, so it waits for the owner's go.
@@ -20,7 +41,7 @@ conversation that produced it.
 
 - **Not ours.** The refused lead has the same form as the 12 that Omni accepted: a 10-digit 05 mobile, and a 52-character external_id of the same form. The function's `TOKOMNI_TOKEN` and `TOKOMNI_CAMPAIGN_ID` match .env (`dialer_setup.py`, read only). The token is a JWT issued 8 Nov 2026 that expires 8 Nov 2027.
 - **Omni's system is up again.** Omni's own check 1 (their 15 Nov email), `POST []` with our token, answered 400 `{"error":"No JSON data provided"}` in 2.0 s at 11:19:18 UTC, as it should. No lead went in, and nobody was rung (`scratchpad/omni_check1.py`).
-- **Nobody was rung by it.** Vapi has 0 calls since 11:00 UTC, so the lead never reached List 2.
+- **Nobody picked up a call from it.** Vapi has 0 calls since 11:00 UTC. Omni passes a call to 208 only when it is answered, so an unanswered ring would not show here; only Omni's call log could say whether the lead went in, and we hold no login for it. (Corrected 13 Dec, 12:10 UTC: this line first said the lead never reached List 2.)
 - **Correction to the entry below:** this is not Tokomni's first 500. It is the first since the Dialer page went live on 26 Nov. On 12-13 Nov their lead API answered 500 to every request, even `[]`, and Omni fixed it on 15 Nov (`local/omnitelecom/2026-11-15-omni-answer-500.txt`).
 - **So:** it was a one-off crash on Omni's side at 11:04:57 UTC, and it has passed. Homies press "המשך" and send the tenant again. If the same tenant gets another 500, Omni looks it up by that time.
 

@@ -66,6 +66,29 @@ reached nobody: "חייב שיהיה חיוג אוטומטי ... שמיכאל י
   are what next tries are for, so 5 of them is no sign that Omni or 208 is down.
 - Omni stays at one attempt per lead. Their dialer has no hours and rings two leads per free agent.
 
+**The resend after Omni's server error (13 Dec, migration 052, branch `feat/dialer-resend`; built and
+tested in the sandbox, NOT live).** On 13 Dec at 11:04:57 UTC Tokomni answered a press with "500: 500 Internal Server
+Error". The lead failed and the queue paused, and the tenant was never rung until a person pressed Resume and the tenant
+again. At 11:19 UTC Omni's own check (`POST []`) answered 400 as it should, so their fault was short.
+Yonatan asked in the group whether the tenant had refused and when try 2 of 4 would be. The owner: "build the automatic
+retry in the sandbox first".
+- On a lead's first send, a 5xx from Tokomni makes it `waiting` again, with `not_before` a minute ahead
+  and its `external_id` kept (`afterSend` in `dialer.ts`). The claim takes it only after that minute and
+  hands the `external_id` back, so the second send is the same lead to Omni.
+- A second server error fails it and pauses the queue, as one error did before. A 400 (the lead) and
+  401/403/404 (the token, the address) are never resent: a minute changes nothing for them.
+- Neither send is a try: a send Tokomni refused never rang, so `charges.attempts` is untouched.
+- **The double ring it guards against.** A 500 may come after Omni took the lead. Omni does not add the
+  same number, list and `external_id` again while it still waits to be dialled. If the tenant picks up
+  in the minute, `dialer_answered` takes the waiting lead as the one answered, so it is never sent again.
+  What is left: the first send went in, rang, and nobody answered. The resend can then ring a second
+  time, once.
+- In the minute the lead is held like any press. Stop, closing time and a missing token cancel it; a
+  press of the number answers "queued"; the tenant behind it goes first; the claim's gate (paid,
+  do-not-call, 4 tries) runs again before the resend.
+- Deploy order: 052 first (the old function ignores it), then the function. A function before 052 finds
+  no `external_id` key in the claim and never resends, so a lead cannot come back every 15 s.
+
 ## Constraints
 
 - One bot extension (208), one call at a time. More extensions would allow calls in parallel;
