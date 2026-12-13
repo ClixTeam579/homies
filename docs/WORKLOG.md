@@ -11,7 +11,7 @@ conversation that produced it.
 
 ## 2026-12-13
 
-### An update for Yonatan on chat 199 (the owner: "ok give me update to yonathan", then "shorten it"), 14:00 UTC
+### An update for Yonatan on chat 199 (the owner: "ok give me update to yonathan", then "shorten it", then the open point "in human, short and easy to understand"), 14:00 UTC
 - Given in chat, short and in English, ready to paste, nothing sent: live on the WhatsApp bot, every note of one reply now shows in Chatwoot (before, only the first, so the camera note was lost); a special payment like the cameras is the landlord's, told to a renter with no note, and the link comes with a line saying so; a request for a person carries everything already said, and nothing told is asked again. The gap: the payment link still shows the flat's whole debt, specials included, which only OXS can change.
 
 ### LIVE 13:47 and 13:49 UTC: conversation 199's fixes on the WhatsApp bot (the owner: "yes" to putting both live), 13:20-13:55 UTC
