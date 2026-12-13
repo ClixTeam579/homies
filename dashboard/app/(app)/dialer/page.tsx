@@ -141,6 +141,9 @@ function resultOf(t: T, c: DialerCall): { text: string; raw?: string } {
       : { text: whyText(t, c.why) };
   }
   if (c.status === 'skipped' || c.status === 'cancelled') return { text: whyText(t, c.why) };
+  // Migration 052: sent once and waiting again, because Tokomni answered with a server error. One
+  // more send follows a minute later.
+  if (c.status === 'waiting' && c.sent_at) return { text: t('dial.resend'), raw: c.why ? String(c.why) : undefined };
   return { text: '' };
 }
 

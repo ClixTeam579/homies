@@ -344,3 +344,95 @@ test("migration 049: the tick runs for a due next try, Stop and a pickup end the
     assert.match(sql, new RegExp(String.raw`grant execute on function ${esc}\s+to service_role;`), f);
   }
 });
+
+// Migration 052 (13 Dec): a server error from Tokomni on a lead's first send gets one more send a
+// minute later, with the same external_id; a second one fails it and pauses the dialer as before.
+test("afterSend (052): a server error on the first send waits a minute for one resend, the same lead id kept", () => {
+  const at = new Date("2026-12-13T11:05:00.826Z");
+  const crash = "<html><head><title>500 Internal Server Error</title></head><body>The server encountered an internal error</body></html>";
+  const first = tick.afterSend(500, crash, "r-20261213T110457", false, at);
+  assert.equal(first.state, "resend");
+  assert.equal(first.pause, false);
+  assert.deepEqual(first.row, {
+    status: "waiting", not_before: "2026-12-13T11:06:00.826Z", external_id: "r-20261213T110457",
+    tokomni_status: 500, why: "500: 500 Internal Server Error",
+  });
+  // Every 5xx, Omni's "502 a wrong list id" too: one resend costs a minute, and the second pauses.
+  for (const s of [500, 502, 503, 504, 599]) assert.equal(tick.afterSend(s, "", "x", false, at).state, "resend", String(s));
+  // The second server error: failed, ended, and the dialer pauses for a person, as before 052.
+  const second = tick.afterSend(500, crash, "r-20261213T110457", true, at);
+  assert.equal(second.state, "failed");
+  assert.equal(second.pause, true);
+  assert.deepEqual(second.row, {
+    status: "failed", external_id: "r-20261213T110457", tokomni_status: 500,
+    why: "500: 500 Internal Server Error", ended_at: at.toISOString(),
+  });
+});
+
+test("afterSend (052): nothing else is resent, and without a resend it writes what the tick wrote before", () => {
+  const at = new Date("2026-12-13T11:05:00Z");
+  // The tick's own lines before 052, as they were.
+  const before = (status: number, body: string, externalId: string) => {
+    const result = tick.sendResult(status, body);
+    const answer = status ? `${status}: ${tick.answerText(body)}` : `no answer: ${body.slice(0, 120)}`;
+    return {
+      row: {
+        status: result, external_id: externalId, tokomni_status: status || null, why: answer.slice(0, 240),
+        ...(result === "failed" ? { ended_at: at.toISOString() } : {}),
+      },
+      pause: result === "failed" && (status === 401 || status === 403 || status === 404 || status >= 500),
+      state: result,
+    };
+  };
+  const cases: [number, string][] = [
+    [200, '{"inserted_count":1}'], [200, "{}"],
+    [200, '{"inserted_count":0,"blacklisted_items":[{"number":"0541234567"}]}'],
+    [207, '{"failed_items":[{"reason":"x"}]}'], [400, '{"invalid":[{"error":"number"}]}'],
+    [401, '{"error":"token"}'], [403, "{}"], [404, '{"error_msg":"404 Route Not Found"}'],
+    [500, "<title>500 Internal Server Error</title>"], [502, '{"failed_items":[{"reason":"campaign not found"}]}'],
+    [0, "TimeoutError: Signal timed out."],
+  ];
+  for (const [s, b] of cases) {
+    // A second send, or a claim from a database before 052: the tick's old answer, exactly.
+    assert.deepEqual(tick.afterSend(s, b, "e", true, at), before(s, b, "e"), `resent ${s}`);
+    // A first send: the same, except for a 5xx.
+    if (s < 500) assert.deepEqual(tick.afterSend(s, b, "e", false, at), before(s, b, "e"), `first ${s}`);
+  }
+  // The token, the address and the lead itself get no resend: a minute changes nothing about them.
+  for (const s of [200, 207, 400, 401, 403, 404]) assert.equal(tick.resendAfter(s, false), false, String(s));
+  assert.equal(tick.resendAfter(0, false), false); // no answer at all is treated as ringing (16 Nov)
+  assert.equal(tick.resendAfter(600, false), false);
+  assert.equal(tick.TOKOMNI_RESEND_AFTER_MS, 60_000);
+});
+
+test("migration 052 and the tick: the minute, the kept lead id, a pickup in the minute, and no resend on an old database", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sql = readFileSync(new URL("../supabase/052_dialer_resend.sql", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  const fn = (name: string) => {
+    const m = sql.match(new RegExp(String.raw`create or replace function ${name}\([\s\S]*?\n\$\$;`));
+    assert.ok(m, name);
+    return m![0];
+  };
+  const claim = fn("dialer_claim_next");
+  // Both the idle check and the pick wait for not_before.
+  assert.equal(claim.match(/status = 'waiting' and \(not_before is null or not_before <= now\(\)\)/g)?.length, 2);
+  assert.match(claim, /'external_id', r\.external_id\)/);
+  // Everything else of 049's claim stays: the first-try-only "today", the gate, the shared number.
+  assert.match(claim, /if r\.redial_of is null and exists/);
+  assert.match(claim, /q := press_call\(r\.phone\);/);
+  assert.match(claim, /why = 'shared'/);
+  const answered = fn("dialer_answered");
+  assert.match(answered, /status in \('sending', 'ringing'\)\n\s+or \(status = 'waiting' and sent_at is not null\)\)/);
+  assert.match(answered, /status = 'scheduled'/);
+  for (const f of ["dialer_claim_next()", "dialer_answered(text, text)"]) {
+    assert.ok(sql.includes(`revoke all on function ${f}`), f);
+    const esc = f.replace(/[()]/g, (c) => "\\" + c);
+    assert.match(sql, new RegExp(String.raw`grant execute on function ${esc}\s+to service_role;`), f);
+  }
+  // The tick: the claim's key decides; without it (a database before 052) nothing is resent.
+  const src = readFileSync(new URL("../supabase/functions/debt-tools/index.ts", import.meta.url), "utf8");
+  assert.match(src, /const known = Object\.prototype\.hasOwnProperty\.call\(next, "external_id"\);/);
+  assert.match(src, /const resent = !known \|\| kept !== null;/);
+  assert.match(src, /const after = afterSend\(status, body, externalId, resent, new Date\(\)\);/);
+  assert.match(src, /if \(after\.pause\) \{/);
+});
