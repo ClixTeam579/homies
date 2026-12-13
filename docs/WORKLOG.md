@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### "wait can we do that in our end?" (the owner, on pressing Resume and sending the tenant again), answer only, 11:30 UTC
+
+- Yes. For this call, anyone of us with a dashboard login can do the two clicks, or `dialer_resume()` and `dialer_queue()` can be run with a signed-in email as the claim. It rings the tenant for real, so it waits for the owner's go.
+- For next time, the tick could resend once by itself after a server error from Tokomni, reusing the same external_id so Omni will not add the lead twice, and pause only if that resend fails too. That is a code change through a PR. Nothing done.
+
 ### "so what is the problem" (the owner, on the Tokomni 500), 11:20 UTC
 
 - **Not ours.** The refused lead has the same form as the 12 that Omni accepted: a 10-digit 05 mobile, and a 52-character external_id of the same form. The function's `TOKOMNI_TOKEN` and `TOKOMNI_CAMPAIGN_ID` match .env (`dialer_setup.py`, read only). The token is a JWT issued 8 Nov 2026 that expires 8 Nov 2027.
