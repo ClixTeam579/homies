@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### "i think it was pushed again" (the owner), read only, 12:27 UTC
+
+- Not through our Dialer. No `dialer_calls` row has been pressed since 11:05 UTC, the Dialer is still paused (`resumed_at` null), and the last tick was mine at 11:53:04.
+- No call reached Vapi since 11:00 UTC. The only interaction since then is one inbound WhatsApp message.
+- A lead sent in Omni's own system would show on our side only if the tenant answered. Answered: nothing pushed again on our side; a screenshot would show what was seen.
+
 ### "how to make it work" (the owner, on the stopped Dialer), answer only, 12:00 UTC
 
 - Steps given: press "המשך" in the red notice (this rings nobody), then tick the tenant and press "חייג למסומנים", or type the number in "חיוג למספר". It goes out within about 15 s, Sunday-Thursday 09:00-19:00 Israel.
