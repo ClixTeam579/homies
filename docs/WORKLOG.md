@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### "Are we sure this works" (the owner, with their own Hebrew wording of the notification message), read only, 16:40 UTC
+- **Proven:** which notes email. `--prove` passed 11/11 on real Chatwoot notes in the sandbox account, and live has run on every message since 09:36 UTC, all success (the last 20 through run 257850: none a private note tagging Gila or Yonatan, so no email).
+- **Not proven: an email arriving.** `--prove` had its email step as a pass-through, and no real tag has happened on live. The same n8n email account, "Homies Brevo SMTP", did send in November (standing-order email: Brevo answered 250 OK, runs 156188 and 156199 on 5 Nov, 163709 on 8 Nov). n8n keeps no run of the other workflows on it that sent mail (error alert and standing order: 0 runs kept; health watch: 100 runs, none emailed).
+- **The risk:** the step sends through the Brevo relay From an @gmail.com address to an @homies-management.co.il mailbox (Google). That is how Chatwoot's invites landed in spam on 15 Nov; Chatwoot moved to smtp.gmail.com on 16 Nov, but n8n still uses Brevo. Told: hold the message until one test shows inbox or spam. Nothing changed.
+
 ### The Yariv group update, the notification only (the owner: "no only the notification"), 16:35 UTC
 - Given again, Hebrew and English, four lines each, no blank lines, nothing sent: a private note in Chatwoot that tags Gila or Yonatan emails the service department with the note and the chat's link; tagging others or a team does not. `local/yariv/2026-12-13-update.txt` holds it.
 
