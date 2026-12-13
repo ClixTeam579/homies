@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### The 12/13 report (the owner: /reporter), 15:05 UTC
+- Given in chat, 8 one-sentence bullets in the 12/10 shape: the ticket wording fix, the service email on a tag of Gila or Yonatan, the 13 flats whose specials still sit with renters (9 with no usable landlord number in OXS), the Dialer's retry after Omnitelecom's error, every note reaching Chatwoot, specials told as the landlord's with nothing re-asked, renter or owner on the Dialer, and the English updates for Homies. All live except the check and the messages.
+
 ### "is it live" (the owner, on the Dialer's renter-or-owner column), read only, 14:55 UTC
 - Yes. GitHub's deployments for the merge commit 4220760: "Production – homies-dashboard" success at 14:40:22 UTC, "Production – homies" at 14:39:46; main is still 4220760, so it is the newest production build. Nothing changed.
 
