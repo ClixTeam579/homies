@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### The Yariv group update, the notification only (the owner: "no only the notification"), 16:35 UTC
+- Given again, Hebrew and English, four lines each, no blank lines, nothing sent: a private note in Chatwoot that tags Gila or Yonatan emails the service department with the note and the chat's link; tagging others or a team does not. `local/yariv/2026-12-13-update.txt` holds it.
+
 ### The Yariv group update, shortened (the owner: "make it short and no end space to separate sentence"), 16:30 UTC
 - Given again, Hebrew and English: one line per topic and no blank lines between them, same live items, nothing sent. `local/yariv/2026-12-13-update.txt` holds it.
 
