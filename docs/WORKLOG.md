@@ -11,6 +11,10 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### Are Yonatan's two asks fully met? (the owner, with his two messages again: "regarding this concern is this completly complied"), read only, 15:10 UTC
+- **1, the tag email: built and live (09:36 UTC), not yet proven on a real tag.** All 76 runs since go-live (10:18-13:55 UTC) succeeded and sent no email: no note has tagged Gila or Yonatan yet (the last 20: 17 not private notes, 3 notes without their tag). Two differences from his words: it goes by who is tagged, not the topic; and Michael's hand-over notes tag the whole שירות וגבייה team, not them by name, so they send no email (Homies' call, asked this morning, no answer yet).
+- **2, Weizmann 19: not done.** In place: the developer's old debt is a separate special payment, on the 18 owners only since 11 Dec, shown apart on WhatsApp and the Dialer. Missing: a "monthly fee only" choice; a call to one of those owners still raises everything his phone owes. No automatic reminders exist, so nothing wrong goes out. Waits on Homies: should the bot ever raise special payments? Nothing changed.
+
 ### The 12/13 report (the owner: /reporter), 15:05 UTC
 - Given in chat, 8 one-sentence bullets in the 12/10 shape: the ticket wording fix, the service email on a tag of Gila or Yonatan, the 13 flats whose specials still sit with renters (9 with no usable landlord number in OXS), the Dialer's retry after Omnitelecom's error, every note reaching Chatwoot, specials told as the landlord's with nothing re-asked, renter or owner on the Dialer, and the English updates for Homies. All live except the check and the messages.
 
