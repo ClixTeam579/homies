@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### Yonatan's Dialer question: "did the call fail or did he refuse, and when is try 2 of 4?" (a screenshot from the group, 19:09-19:10 PHT = 11:09-11:10 UTC), read only, 11:15 UTC
+
+- The one Dialer row today: pressed 11:04:44 UTC, handed to Tokomni 11:04:57, and Tokomni answered **500: 500 Internal Server Error** at 11:05:00. So the row is `failed` ("לא נשלח", "טוקומני סירב"). The call never rang, and the tenant refused nothing.
+- A server error from Tokomni pauses the whole dialer (`paused_why = 'tokomni'`, 11:05:00.91 UTC). Nobody had pressed "המשך" yet, and nothing else was waiting behind it.
+- It did not count as a try: the tenant's `charges.attempts` is still 0 of 4. The row's "ניסיון 1 מתוך 4" is the try the call would have been. No try 2 comes by itself: `dialer_schedule_redial` runs only after a no-answer or a voicemail, never after a send Tokomni refused. To try again, press "המשך", then send the tenant again (allowed today, because a failed send is not "already rang today").
+- It is Tokomni's first 500 ever. The 12 earlier sends (26 Nov to 9 Dec 11:23 UTC) all got 200. The send itself (`TOKOMNI_INSERT`, the lead's id and number in `dialer.ts`) is unchanged since then; PR #60 touched other lines. Nothing was sent to Omni to test it. Re-sending the tenant is the test: a second 500 pauses the dialer again, and then it is for Omni.
+- Answered the owner, with a Hebrew reply for the group. Nothing changed.
+
 ### The specials still on renters, read straight from OXS (the owner: "can we double check this one again so that we understood whats in oxs 100%"), read only, 10:45-11:10 UTC
 - **How:** OXS's own API, GETs only (`/apartments/:id/debts` and `/apartments/:id/tenants?history=true` per flat, `/buildings/:id/debts` and `/buildings/:id/tenants` where needed; never `/payment-link`, which mints a link per call), against which phone holds each flat's specials in our copy. No phone, name or id printed.
 - **The 13 flats (14 payments, ₪13,934):**
