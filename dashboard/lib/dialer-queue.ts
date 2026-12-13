@@ -48,7 +48,7 @@ export async function board(): Promise<Board> {
     const since = new Date(Date.now() - 36 * 3600_000).toISOString();
     const [charges, outcomes, recent, active, state, oxs] = await Promise.all([
       everyRow<Charge>((from, to) => db.from('charges')
-        .select('resident_id,period,amount,attempts,unit,kind,label,residents(full_name,building,phone,do_not_call)')
+        .select('resident_id,period,amount,attempts,unit,kind,label,residents(full_name,building,phone,do_not_call,payer_role)')
         .eq('status', 'unpaid').gt('amount', 0)
         .order('id', { ascending: true }).range(from, to) as any),
       db.from('call_outcomes').select('resident_id,outcome,created_at')

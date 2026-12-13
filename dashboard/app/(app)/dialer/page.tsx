@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getLocale, translator, when, type Key, type Locale, type T } from '@/lib/i18n';
 import { shekels } from '@/lib/money';
+import { roleKey } from '@/lib/tenants';
 import { inCallingHours } from '@/lib/dialer-rules';
 import { board, callNumber, callsAround, queueCalls, resumeCalls, stopCalls, type OxsSync } from '@/lib/dialer-queue';
 import {
@@ -148,6 +149,12 @@ function resultOf(t: T, c: DialerCall): { text: string; raw?: string } {
 }
 
 const by = (email: string | null) => (email ? email.split('@')[0] : '—');
+
+/** "Renter", "Owner", "Renter · Owner" for a number on two flats, or a dash: the Tenants page's words. */
+function roleText(t: T, roles: string[]) {
+  const keys = roles.map(roleKey).filter((k): k is NonNullable<ReturnType<typeof roleKey>> => k !== null);
+  return keys.length ? keys.map((k) => t(k)).join(' · ') : '—';
+}
 
 /** "4 months" / "4 חודשים", and Hebrew's own word for two. */
 function monthsCount(t: T, n: number) {
@@ -502,6 +509,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
                   </span>
                 </th>
                 <th>{t('col.building')}</th>
+                <th>{t('tenants.role')}</th>
                 <th className="num">{t('debts.owed')}</th>
                 <th>{t('col.status')}</th>
                 <th><span className="sr-only">{t('debts.call')}</span></th>
@@ -532,6 +540,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
                           </span>
                         )}
                       </td>
+                      <td data-label={t('tenants.role')}>{roleText(t, r.roles)}</td>
                       <td className="num" data-label={t('debts.owed')}>
                         <span className="mono">{shekels(r.owed)}</span>
                         {r.months.length > 0 && (

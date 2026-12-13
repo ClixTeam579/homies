@@ -136,6 +136,22 @@ test("groupOwing: a couple on one phone is one row, under the one who owes more;
   assert.equal(list.blockOf(row, undefined, "2026-11-25"), "dnc");
 });
 
+test("groupOwing: renter or owner in OXS, each once per number, none when OXS gave none (the owner, 13 Dec)", () => {
+  const charges = [
+    { resident_id: "r", period: "2026-10-01", amount: 300, attempts: 0, unit: "3", residents: person("+972545555555", "אבי", { payer_role: "renter" }) },
+    { resident_id: "r", period: "2026-11-01", amount: 300, attempts: 0, unit: "3", residents: person("+972545555555", "אבי", { payer_role: "renter" }) },
+    { resident_id: "o", period: null, amount: 950, attempts: 0, unit: "3", kind: "special", label: "מצלמות לבניין", residents: person("+972546666666", "משה", { payer_role: "owner" }) },
+    { resident_id: "o2", period: "2026-10-01", amount: 500, attempts: 0, unit: "8", residents: person("+972546666666", "משה", { payer_role: "renter" }) },
+    { resident_id: "n", period: "2026-10-01", amount: 100, attempts: 0, unit: "1", residents: person("+972547777777", "בלי תפקיד", { payer_role: null }) },
+    { resident_id: "x", period: "2026-10-01", amount: 50, attempts: 0, unit: "2", residents: person("+972548888888", "בלי שדה") },
+  ];
+  const by = new Map(list.groupOwing(charges as any, []).map((r) => [r.phone, r.roles]));
+  assert.deepEqual(by.get("+972545555555"), ["renter"]);
+  assert.deepEqual(by.get("+972546666666"), ["owner", "renter"]);
+  assert.deepEqual(by.get("+972547777777"), []);
+  assert.deepEqual(by.get("+972548888888"), []);
+});
+
 test("groupOwing: four tries on every open month means the row cannot be ticked", () => {
   const charges = [
     { resident_id: "x", period: "2026-09-01", amount: 100, attempts: 4, unit: "1", residents: person("+972545555555", "x") },
