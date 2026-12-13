@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### The specials still on renters, read straight from OXS (the owner: "can we double check this one again so that we understood whats in oxs 100%"), read only, 10:45-11:10 UTC
+- **How:** OXS's own API, GETs only (`/apartments/:id/debts` and `/apartments/:id/tenants?history=true` per flat, `/buildings/:id/debts` and `/buildings/:id/tenants` where needed; never `/payment-link`, which mints a link per call), against which phone holds each flat's specials in our copy. No phone, name or id printed.
+- **The 13 flats (14 payments, ₪13,934):**
+  - **9 are what the message says.** 7: OXS lists the owner with no phone number at all; 1: OXS lists no owner (a tenant and a manager only); 1: the owner's number in OXS is one of the renter's own numbers (`payersOf` keeps a number once, renters first, so no owner is left). Our rule keeps the specials with the monthly payer then.
+  - **1 is ours:** OXS has the owner's number, but it is a foreign one (11 digits, starting with 1), and `e164()` takes Israeli numbers only, so the owner is not a payer for us.
+  - **3 are not with a renter at all:** OXS's debt record lists only an owner, and the specials are on that owner's number. Our `residents` keeps one row per number, and these people are tenants of another flat (2 of them seen in the same building's list as a tenant of another flat and the owner of others), so `payer_role` says renter. A label of ours, per person not per flat; nothing in OXS is wrong.
+- **Also confirmed in OXS's spec (rev 1.3, §6.2):** "Both open the same apartment debt; they differ only in which payer is identified" (the payment link). And OXS's debt detail keeps the monthly part (`regularPaymentsDebt`) apart from `specialPayments` (description, amount), with no payer on a charge: "specials to the owner" is Homies' rule, applied on OXS's owners and renters lists.
+
 ### "13 special payments are still with tenants, because the landlord's number is missing or wrong in OXS": is it true? (the owner), read only, 10:40 UTC
 - Read live, flat by flat (no phone or name printed): **14 unpaid special payments, ₪13,934, on 13 flats** sit with renters (13 / ₪13,849 this morning). On every one the monthly payer is the renter and no special phone is set. **10 flats:** OXS's debt record names no owner at all (for 2 of them OXS's tenant list, our `residents`, does have an owner with a phone). **3 flats:** OXS's debt record lists an owner whose phone is the renter's own number. So the sentence holds, as "14". This replaces 11 Dec's "not looked into" for the 3.
 
