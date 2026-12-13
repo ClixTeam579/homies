@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### "how to make it work" (the owner, on the stopped Dialer), answer only, 12:00 UTC
+
+- Steps given: press "המשך" in the red notice (this rings nobody), then tick the tenant and press "חייג למסומנים", or type the number in "חיוג למספר". It goes out within about 15 s, Sunday-Thursday 09:00-19:00 Israel.
+- Checked first: a lead that failed today does not block the row. `blockOf` blocks only active, scheduled, or rang today (`RANG_STATUSES`: ringing, answered, done, no_answer), and `dialer_queue` takes the number.
+- A Hebrew version was given for the group. Nothing pressed: it rings a real tenant.
+
 ### LIVE: the Dialer's resend after Omni's server error (052 applied 11:51:03 UTC, PR #65 merged 11:51:39, debt-tools v195 at 11:52:12) (the owner: "ok push the retry live and how do we make it activate the auto retry"), 11:48-11:55 UTC
 
 - **Before:**
