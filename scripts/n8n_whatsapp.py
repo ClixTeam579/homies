@@ -230,7 +230,12 @@ TEMPERATURE = 1.0
 # was minted for, and check_memory_epoch() refuses the deploy when the live text
 # has moved and the epoch has not. Same shape as check_greeting(), for the same
 # reason -- two things that must move together, asserted rather than trusted.
-MEMORY_EPOCH = 123
+MEMORY_EPOCH = 124
+# 123 -> 124, 13 Dec (n8n_whatsapp_case199.py; Chatwoot conversation 199, Yonatan: "The tenant is right; it doesn't
+# concern him"; the owner: "ok can we fix that", "test it first", then "yes" to putting it live): a special payment
+# (גבייה מיוחדת) is the flat owner's, told plainly to a renter who asks, with no note, and a card link sent to him
+# says that if the page shows it too, it is the owner's; a request for a person is noted with everything he told in
+# the conversation, and what he already told is never asked again, however often he asks for a person.
 # 122 -> 123, 9 Dec (n8n_whatsapp_payways.py; Homies on #186 and #182; the owner: "ok go fix all 4 in the sandbox", then
 # "yes" to putting them live): the dues are paid only by credit card or bank transfer, and Michael answers Bit, PayBox,
 # cash and cheques himself with the two ways; a tenant moving out or selling is asked for the incoming people's name,
@@ -871,7 +876,9 @@ MEMORY_TURNS = 12
 # sha256[:12] of the two texts a buffer can contradict. Update BOTH the epoch
 # and the hash it covers, together; check_memory_epoch prints the new value.
 EPOCH_COVERS = {
-    "prompt": "82df19ca65c0",   # docs/features/11-whatsapp-bot/prompt.md (9 Dec, epoch 123,
+    "prompt": "890e69eb1b24",   # docs/features/11-whatsapp-bot/prompt.md (13 Dec, epoch 124,
+    # n8n_whatsapp_case199.py: a special payment is the flat owner's; a told matter is never asked again). Before:
+    # 82df19ca65c0 (9 Dec, epoch 123,
     # n8n_whatsapp_payways.py: the two ways to pay, and the move-out asked about first). Before: c32462ad6409 (7 Dec, epoch 122,
     # n8n_whatsapp_askwho.py: every tenant is asked his name, address and flat). Before: 6daf6df4850c (3 Dec, evening,
     # epoch 121, n8n_whatsapp_recorded.py: a request is recorded as a request, #140). Before: 03b347284eae (epoch 120,
@@ -913,7 +920,10 @@ EPOCH_COVERS = {
     # empty note (n8n_whatsapp_procedure.py).
     # 19 Oct: get_request_status is called first, with nothing; the number they
     # write from finds their tickets (n8n_whatsapp_norepeat.py).
-    "tools": "d263d4d7df44",  # 9 Dec, epoch 123 (n8n_whatsapp_payways.py): get_payment_link and notify_team say another
+    "tools": "bbabf1bc7874",  # 13 Dec, epoch 124 (n8n_whatsapp_case199.py): notify_team: a renter's special payment
+    # is the owner's, told with no note, a caller_request note carries every matter told, and a told matter is not
+    # asked again; get_payment_link: a renter who said he is charged a special hears the page may show it, the owner's.
+    # Before: d263d4d7df44, 9 Dec, epoch 123 (n8n_whatsapp_payways.py): get_payment_link and notify_team say another
     # way to pay is not possible and no note, and a move-out is asked about first, then handed to collections.
     # Before: 47696a7d8de3, 7 Dec, epoch 122 (n8n_whatsapp_askwho.py): open_request takes the name and flat the
     # tenant gave; get_balance, get_payment_link and get_request_status are called once the question is answered.

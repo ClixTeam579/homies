@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### LIVE 13:47 and 13:49 UTC: conversation 199's fixes on the WhatsApp bot (the owner: "yes" to putting both live), 13:20-13:55 UTC
+- **every note v1, live 13:47:10 UTC** (`n8n_whatsapp_everynote.py --apply --owner-approved`; snapshot `local/n8n-whatsapp-live-before-everynote.json`). Before it: `--dump`, then `check_whatsapp_rules.py --candidate --replay` all green (pins 17/17 unchanged, replay 0 changed) and `check_patchers_idle.py` 81 of 102 not idle, the earlier check's 80 plus case199, not yet applied. A re-run says nothing to do.
+- **Epoch 124, live 13:49:14 UTC** (`n8n_whatsapp_case199.py`): `--doc` (prompt.md 890e69eb1b24, 31,497 characters), `MEMORY_EPOCH` 124 with `EPOCH_COVERS` prompt 890e69eb1b24 and tools bbabf1bc7874 in `n8n_whatsapp.py`, the three pins in `check_whatsapp_rules.py` (Answer the resident 890e69eb1b24, get_payment_link ff2f92873155, notify_team 6226421569e2, with the Claude-played result), `--dump` from live with the note branch, the gate all green (848 PASS, pins 17/17 against the new values, replay 0 changed), patchers 80 of 102 not idle (only case199 turned idle), then `--apply --owner-approved` (snapshot `local/n8n-whatsapp-live-before-case199.json`). A re-run says nothing to do.
+- **Read back on live:** 75 nodes, active; `Reply usable?`'s yes -> Type for a moment, Log reply, Team note this turn?, Ticket opened now?, The other notes (last); `Let the team know` (once, no wait) and `Let the team know the rest` (each, wait) both call the live Hand to a person `oB66atFlWwtkSGgN`; the prompt equals prompt.md; the memory key `-124`, so every tenant's chat memory starts fresh.
+- **The watch:** `--watch 2026-12-13T13:49:11` saw 0 tenant turns yet. **Owed:** the watch again once tenants write; the phone agents' twins of the special payment and the told matter, on the owner's word.
+
 ### "ok is it live" (the owner), read only, 13:15 UTC
 - No. The live bot (`u2JjrbcNPYyyh3yl`, last saved 08:33 UTC) has neither fix: no `The other notes` branch, no special-payment text, memory epoch 123. Both fixes are in the sandbox only; the owner was asked for the go. Nothing changed.
 
