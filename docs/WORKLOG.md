@@ -11,7 +11,12 @@ conversation that produced it.
 
 ## 2026-12-13
 
-### Voice v6 in the sandbox: a ticket "waiting for them to handle it" (the owner: "ok fix the wording slip in the sandbox"), 08:50-09:40 UTC
+### LIVE 08:33:12 UTC: voice v6, a ticket "waiting for them to handle it" (the owner: "ok push it live")
+- **Before:** `n8n_whatsapp_voice6.py --dump` against live (Send v5 -> v6, 39,761 -> 40,213 characters; prompt, tools and memory unchanged), then `check_whatsapp_rules.py --candidate F --replay`: RESULT all green; pins 17/17 unchanged; the replay: 1 reply of 1,975 changes (255274's), every other section 0.
+- **Applied:** `--apply --owner-approved` at 08:33:12 UTC: snapshot `local/n8n-whatsapp-live-before-voice6.json`, 72 nodes written, active, Send read back as written; a re-run says "Nothing to do. Live already carries voice v6."
+- **After:** the gate on live: 848 PASS, RESULT all green, 255274's case among them. `--watch 2026-12-13T08:33:12`: 0 resident turns yet. No epoch (Send code only). **Owed:** the watch again once residents write. **Rollback:** `python scripts/n8n_whatsapp_voice6.py --restore`.
+
+### Voice v6 in the sandbox: a ticket "waiting for them to handle it" (the owner: "ok fix the wording slip in the sandbox"), 08:23-08:31 UTC
 - **The cause, read in execution 255274 (12 Dec 17:41 UTC):** the tenant answered "כן תרשום ותפתח על הדירה שלי" about a ticket already open; get_request_status answered only the facts (status open, type locksmith). The first draft ("מעולה, אז זה כבר טופל ...") went back for a retry, and the retry wrote "הקריאה כבר נפתחה ומחכה שיטפלו בה". The prompt already says nobody else is the one who handles, so, like voice v1-v5, it is mended in code.
 - **Measured first:** in `messages`, bot replies with a waiting verb + "ש": 2 ever (this one, and 5 Oct's "שאתה מחכה שיחזרו אליך", another shape); with "שיטפלו/שיטפל/שיבדקו/שיבדוק/שיתייחסו": 36, the rest "כדי ש..." (cut since v1) or a private professional "מטעמך שיבדוק" (must stay).
 - **The change, `scripts/n8n_whatsapp_voice6.py` (Send's voice block v5 -> v6, Send only, no epoch):** a waiting verb (with ו or ש before it) + "ש" + שיטפלו/שיטפל/שיתחילו לטפל/שיתייחסו (+ a pronoun object) -> "לטיפול"; + שיבדקו/שיבדוק (+ אותה/אותו/את זה/אותם/אותן) -> "לבדיקה". A noun after the handling verb stays; "שיבדקו את <noun>" is left as it is.
@@ -19,7 +24,7 @@ conversation that produced it.
 - **Sandbox:** `--sandbox` patched SANDBOX — WhatsApp bot (SI4iUJJnLG5ghY6n, active) in place, Send read back as written; a re-run says nothing to do. Its dump through `--candidate`: every v6 case passes; 7 failures, the same 7 as its pre-v6 copy (6 on the typing nodes, which do not call Meta in the sandbox, and "v8 prompt: our line word for word"). Live still voice v5 (39,761 characters). No paid run (OpenRouter) and no message sent.
 - **Live waits for the owner's go:** the steps in HANDOVER.
 
-### The three "Waiting on Homies" items tested, free and read only on live; the Supabase move put on hold (the owner: "hold this for now", then the list and "test everything"), 08:00-08:40 UTC
+### The three "Waiting on Homies" items tested, free and read only on live; the Supabase move put on hold (the owner: "hold this for now", then the list and "test everything"), 07:55-08:23 UTC
 - **On hold:** the Supabase move to Yariv's account. Nothing asked of Yariv, nothing moved.
 - **Unit tests, main 24dd116 in a clean worktree:** function syntax ok; `node --test scripts/*.test.ts` 212/215. The 3 (`check_route`'s dashboard texts) fail only on Windows: the checkout has CRLF (core.autocrlf), and the same regex matches with LF; CI passes them. compileall ok, name flow ok.
 - **Corner buildings, live `verify_address` (writes nothing), 5/5:** "מדובר בהשניים 23 גבעתיים", "השנים 23 גבעתיים" and "השניים 23, גבעתיים", flat 38: found ארלוזורוב 13, רמת גן, flat 38 found, with the note; "השניים 25 גבעתיים": street_unknown; "ארלוזורוב 13 רמת גן": found, no note.

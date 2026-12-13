@@ -290,7 +290,7 @@ The user is the builder. The client is Homies.
   - The clause cut knows "ככה ש", "כך ש" and "בשביל ש" beside "כדי ש" / "על מנת ש", with the same subjects: "…, ככה שהצוות יראה שהשירותים שם עדיין לא נוקו" goes. "כך שתוכל" (him) stays, and "לכך ש" is a word.
   - " כהערה (פנימית) (לצוות|למשרד)" after a recording verb goes: "רשמתי את זה אצלנו כהערה פנימית לצוות, במקום ..." -> "רשמתי את זה אצלנו, במקום ...". "השארתי הערה לצוות" keeps v1's "... במערכת".
   - The replay changes exactly #144's two replies of 1,884.
-- **voice v6 (13 Dec, execution 255274; SANDBOX ONLY, live waits for the owner; `scripts/n8n_whatsapp_voice6.py`):** a ticket "waiting for them".
+- **voice v6 (13 Dec, execution 255274; LIVE since 13 Dec 08:33:12 UTC, the owner: "ok push it live"; `scripts/n8n_whatsapp_voice6.py`):** a ticket "waiting for them".
   - A waiting verb (מחכה, ממתינה, ממתין, מחכים, ממתינים, מחכות, ממתינות, with ו or ש before it) then "ש" and a third person handling it becomes the status: "ומחכה שיטפלו בה" -> "ומחכה לטיפול" (also שיטפל, שיתחילו לטפל, שיתייחסו, with בה/בו/בזה/בהם/בהן/אליה/אליו/לזה); "ממתינה שיבדקו אותה" -> "ממתינה לבדיקה". A noun after the handling verb stays ("לטיפול בתקלה"); a noun after "שיבדקו את" is left as it is, so nothing reads "לבדיקה את".
   - The cause: get_request_status answered only "open"; the model's retry wrote "ומחכה שיטפלו בה" although the prompt already rules it out. Every bot reply since August has the shape once, this one.
   - The replay changes exactly 255274's reply of 1,975.
