@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### The service email's first live runs (read only), 10:20 UTC
+- Between 09:36 and 10:07 UTC account 2 had only two activity lines, which Chatwoot does not post. By 10:20:03 UTC the live workflow had 5 runs from real messages (5748-5753), all success, all "no email: not a private note" (WhatsApp messages, not notes). So Chatwoot account 2's webhook reaches it with the login. A real tag of Gila or Yonatan is still to come; it shows in `--runs`.
+
 ### An English message for Homies on tenants and landlords (the owner: "lets explain ... what we changed and what is left and whats the limitation in simple non tech english"), 10:00 UTC
 - Given, ready to paste, nothing sent: what changed on 11 Dec (the monthly fee to whoever pays it, special payments to the landlord; asked by address, the whole flat), what is left (13 specials, ₪13,849, 11 people, still on tenants until the landlord's number is right in OXS; Homies to confirm the rule in every building; whether the bot should ever ask landlords about special payments such as Weizmann 19's developer debt), and the limitation (OXS's payment link opens the flat's whole debt; only OXS can make a link for one part).
 
