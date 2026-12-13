@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### "13 special payments are still with tenants, because the landlord's number is missing or wrong in OXS": is it true? (the owner), read only, 10:40 UTC
+- Read live, flat by flat (no phone or name printed): **14 unpaid special payments, ₪13,934, on 13 flats** sit with renters (13 / ₪13,849 this morning). On every one the monthly payer is the renter and no special phone is set. **10 flats:** OXS's debt record names no owner at all (for 2 of them OXS's tenant list, our `residents`, does have an owner with a phone). **3 flats:** OXS's debt record lists an owner whose phone is the renter's own number. So the sentence holds, as "14". This replaces 11 Dec's "not looked into" for the 3.
+
 ### The service email's first live runs (read only), 10:20 UTC
 - Between 09:36 and 10:07 UTC account 2 had only two activity lines, which Chatwoot does not post. By 10:20:03 UTC the live workflow had 5 runs from real messages (5748-5753), all success, all "no email: not a private note" (WhatsApp messages, not notes). So Chatwoot account 2's webhook reaches it with the login. A real tag of Gila or Yonatan is still to come; it shows in `--runs`.
 
