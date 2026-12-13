@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### "is it live" (the owner, on the Dialer's renter-or-owner column), read only, 14:55 UTC
+- Yes. GitHub's deployments for the merge commit 4220760: "Production – homies-dashboard" success at 14:40:22 UTC, "Production – homies" at 14:39:46; main is still 4220760, so it is the newest production build. Nothing changed.
+
 ### LIVE 14:47 UTC: the Dialer shows renter or owner on every row (the owner, with a screenshot of the Dialer list: "this does not show the tenant or the landlord tho"), 14:15-14:50 UTC
 - **Why it was missing:** the role (`residents.payer_role`, 051, OXS's payerType copied every hour) was only on the Tenants page (PR #61, 10 Dec). The Dialer builds one row per phone from unpaid charges joined to the resident, and that read never asked for the role.
 - **The change** (`feat/dialer-role` from main, temporary worktree `D:/work/Homie-dialer-role`, PR #66): `dialer-queue.ts` reads `payer_role` with each charge's resident; `dialer-board.ts` keeps each number's roles once (`Owing.roles`); the page has a column "שוכר או בעלים" / "Renter or owner" in the Tenants page's words (`roleKey`): שוכר, בעלים, מנהל נכס, both for a number on two flats, a dash when OXS gave none.
