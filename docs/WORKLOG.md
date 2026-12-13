@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### An update for the Yariv group on what is done (the owner: "ok draft an update in the yariv gc on what is done"), 16:25 UTC
+- Given in chat, nothing sent: Hebrew in the Yariv shape ("היי יריב,", one plain paragraph per topic, "תודה!") with the same text in English, since today's group messages were English. Live items only: every note reaches Chatwoot, a special payment told as the owner's and nothing re-asked, the email on a tag of Gila or Yonatan, the Dialer's resend after Omnitelecom's glitch and its renter-or-owner column, and the OXS check of the special payments still on renters, with the ask to fix the owners' numbers there. The "monthly payment only" switch is left out: not live. `local/yariv/2026-12-13-update.txt`.
+
 ### The 12/13 report again, with the Dialer's switch (the owner: /reporter, at 00:15 on 14 Dec local time), 16:15 UTC
 - Given in chat. Still 13 Dec: the work ran past local midnight without a break. 8 one-sentence bullets, as at 15:05 UTC, with the "monthly payment only" switch (ready, not live yet) in place of the English-updates bullet. Nothing changed.
 
