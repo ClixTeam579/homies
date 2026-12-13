@@ -730,6 +730,15 @@ const S = {
   'dial.why.redialOff': { he: 'הניסיונות החוזרים כובו', en: 'next tries were switched off' },
   'dial.why.off':      { he: 'החייגן כובה', en: 'the dialer was switched off' },
   'dial.why.refused':  { he: 'טוקומני סירב', en: 'Tokomni refused it' },
+  'dial.why.specialOnly': { he: 'אין תשלום חודשי לגבות', en: 'no monthly payment to collect' },
+  // Migration 053 (13 Dec): the switch "monthly payment only" (Yonatan: Weizmann 19's special
+  // collection must stay out of the calls). Not "חודשיים": on this page that reads "two months".
+  'dial.scope':        { he: 'על מה מתקשרים', en: 'What the calls are about' },
+  'dial.scopeAll':     { he: 'כל החוב', en: 'Everything owed' },
+  'dial.scopeMonthly': { he: 'רק התשלום החודשי', en: 'Monthly payment only' },
+  'dial.monthlyNote':  { he: 'השיחות מכאן הן רק על התשלום החודשי. תשלום מיוחד לא מוזכר בשיחה, לא נכלל בסכום ולא נספר בניסיונות.',
+                         en: 'Calls from here are about the monthly payment only. A special payment is not mentioned on the call, not in the amount, and uses none of its tries.' },
+  'dial.monthlyTag':   { he: 'רק התשלום החודשי', en: 'monthly payment only' },
   // Migration 052 (13 Dec): a server error from Omni's system gets one more send a minute later.
   'dial.resend':       { he: 'תקלה במערכת של אומני, שולחים שוב בעוד כדקה', en: "Omni's system had an error; sending again in about a minute" },
   // Feature 24 (25 Nov): the amounts are OXS's own, and a number can be typed and called.

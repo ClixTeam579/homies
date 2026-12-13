@@ -34,6 +34,8 @@ export type DialerCall = {
   amount: number | string | null;
   /** Migration 049 (9 Dec): a next try after a call that reached nobody, and when it is due. */
   not_before?: string | null; redial_of?: string | null;
+  /** Migration 053 (13 Dec): the press asked for the monthly payment only. */
+  monthly_only?: boolean | null;
 };
 
 /** Migration 049: a next try waiting for its time (two hours after the last, inside calling hours). */
@@ -118,6 +120,15 @@ export function dayCounts(calls: DialerCall[], day: string): { called: number; a
     answered: rang.filter((c) => c.status === 'answered' || c.status === 'done').length,
     noAnswer: rang.filter((c) => c.status === 'no_answer').length,
   };
+}
+
+/**
+ * The switch "monthly payment only" (migration 053, 13 Dec; Yonatan: Weizmann 19's special collection
+ * must stay out of the calls): the list is then what such a call is about, the monthly charges alone.
+ * A tenant who owes only special payments drops off it, and nobody's amount counts one.
+ */
+export function monthlyCharges(charges: Charge[]): Charge[] {
+  return charges.filter((c) => c.kind !== 'special');
 }
 
 /**

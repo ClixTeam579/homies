@@ -2,7 +2,8 @@ import 'server-only';
 import { serverClient } from '@/lib/supabase-server';
 import { e164, inCallingHours, localForm } from '@/lib/dialer-rules';
 import {
-  ACTIVE_STATUSES, dayWindow, groupOwing, skipSummary, type Charge, type DialerCall, type Outcome, type Owing,
+  ACTIVE_STATUSES, dayWindow, groupOwing, monthlyCharges, skipSummary, type Charge, type DialerCall, type Outcome,
+  type Owing,
 } from '@/lib/dialer-board';
 
 // The real dialer (feature 23, 25 Nov): the page's reads, and the three things a person can do.
@@ -41,8 +42,11 @@ export type Board = {
   error: string | null;
 };
 
-/** Everything the page shows: who owes, the last day and a half of dialer calls, and the pause. */
-export async function board(): Promise<Board> {
+/**
+ * Everything the page shows: who owes, the last day and a half of dialer calls, and the pause. With
+ * `monthlyOnly` (the page's switch, migration 053) the list counts the monthly charges alone.
+ */
+export async function board(monthlyOnly = false): Promise<Board> {
   const db = serverClient();
   try {
     const since = new Date(Date.now() - 36 * 3600_000).toISOString();
@@ -70,7 +74,7 @@ export async function board(): Promise<Board> {
     }
     const calls = [...byId.values()].sort((a, b) => (a.pressed_at < b.pressed_at ? 1 : -1));
     return {
-      owing: groupOwing(charges, (outcomes.data ?? []) as Outcome[]),
+      owing: groupOwing(monthlyOnly ? monthlyCharges(charges) : charges, (outcomes.data ?? []) as Outcome[]),
       calls,
       state: (state.data as Board['state']) ?? null,
       oxs: oxs.error ? null : ((oxs.data as OxsSync) ?? null),
@@ -99,14 +103,19 @@ export async function callsAround(day: string): Promise<{ calls: DialerCall[]; e
   }
 }
 
-/** A press: these phones into the queue. The outcome goes back in the page's URL. Never throws. */
-export async function queueCalls(phones: string[]): Promise<Record<string, string>> {
+/**
+ * A press: these phones into the queue. The outcome goes back in the page's URL. Never throws.
+ * `monthlyOnly` marks each call as about the monthly payment alone (migration 053); without it the
+ * function is called exactly as before 053, so a database without 053 never sees the new argument.
+ */
+export async function queueCalls(phones: string[], monthlyOnly = false): Promise<Record<string, string>> {
   const list = [...new Set(phones.map((p) => String(p ?? '').trim()).filter(Boolean))].slice(0, 300);
   if (!list.length) return { r: 'none' };
   // The tick cancels anything outside the hours anyway; refusing here says so at the press.
   if (!inCallingHours(new Date())) return { r: 'hours' };
   try {
-    const { data, error } = await serverClient().rpc('dialer_queue', { p_phones: list });
+    const args = monthlyOnly ? { p_phones: list, p_monthly_only: true } : { p_phones: list };
+    const { data, error } = await serverClient().rpc('dialer_queue', args);
     if (error) return { r: 'db', b: String(error.message ?? '').slice(0, 200) };
     if (data?.error) return { r: 'db', b: String(data.error).slice(0, 200) };
     const skipped = Array.isArray(data?.skipped) ? data.skipped : [];
@@ -168,7 +177,7 @@ async function oxsLookup(phone: string): Promise<{ ok: boolean; owed: number; er
  * A number typed on the page: its debt read from OXS now, then queued like a row's Call. A number
  * OXS lists with nothing overdue is not queued: Michael would have nothing to call about. Never throws.
  */
-export async function callNumber(typed: string): Promise<Record<string, string>> {
+export async function callNumber(typed: string, monthlyOnly = false): Promise<Record<string, string>> {
   const local = localForm(typed);
   if (!local) return { r: 'badnumber' };
   if (!inCallingHours(new Date())) return { r: 'hours' };
@@ -176,5 +185,5 @@ export async function callNumber(typed: string): Promise<Record<string, string>>
   const looked = await oxsLookup(phone);
   if (!looked.ok) return { r: 'oxs', b: looked.error ?? '' };
   if (!(looked.owed > 0)) return { r: 'nodebt', p: local };
-  return queueCalls([phone]);
+  return queueCalls([phone], monthlyOnly);
 }
