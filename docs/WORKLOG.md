@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### "does it work now" (the owner), read only, 11:46 UTC
+
+- Omni's own check (`POST []`) answered 400 "No JSON data provided" at 11:46:17 UTC, as it should: their lead API is up.
+- The live Dialer is still paused since 11:05 UTC (`paused_why` tokomni), and nobody has pressed Resume.
+- PR #65 (the resend) is open, a draft, not merged: not live.
+- Answered: Omni works, the Dialer waits for "המשך", and the resend works in the sandbox only. Whether a call goes through can only be proven with a real call, and every lead needs the owner's go.
+
 ### The Dialer's resend after Omni's server error: built and tested in the sandbox, NOT live (the owner: "build the automatic retry in the sandbox first"), 11:35-12:25 UTC
 
 - **The sandbox here.** The Dialer has no copy of its own like the WhatsApp bot: `debt-tools-sandbox`'s guard answers every RPC null and refuses Tokomni. So the sandbox is a branch, `feat/dialer-resend` (worktree `D:/work/Homie-resend`, from main 24dd116), plus a local database. The real migration files are played in PGlite (Postgres in WebAssembly, in memory, installed in the session's scratchpad). Nothing reached the live database, Omni or Vapi.
