@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### The Yariv group update, shortened (the owner: "make it short and no end space to separate sentence"), 16:30 UTC
+- Given again, Hebrew and English: one line per topic and no blank lines between them, same live items, nothing sent. `local/yariv/2026-12-13-update.txt` holds it.
+
 ### An update for the Yariv group on what is done (the owner: "ok draft an update in the yariv gc on what is done"), 16:25 UTC
 - Given in chat, nothing sent: Hebrew in the Yariv shape ("היי יריב,", one plain paragraph per topic, "תודה!") with the same text in English, since today's group messages were English. Live items only: every note reaches Chatwoot, a special payment told as the owner's and nothing re-asked, the email on a tag of Gila or Yonatan, the Dialer's resend after Omnitelecom's glitch and its renter-or-owner column, and the OXS check of the special payments still on renters, with the ask to fix the owners' numbers there. The "monthly payment only" switch is left out: not live. `local/yariv/2026-12-13-update.txt`.
 
