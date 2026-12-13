@@ -452,3 +452,51 @@ test("migration 052 and the tick: the minute, the kept lead id, a pickup in the 
   assert.match(src, /const after = afterSend\(status, body, externalId, resent, new Date\(\)\);/);
   assert.match(src, /if \(after\.pause\) \{/);
 });
+
+test("monthly payment only (053, 13 Dec): the list is the monthly charges alone, and a specials-only tenant drops off", () => {
+  const charges = [
+    { resident_id: "a", period: "2026-10-01", amount: 600, attempts: 1, unit: "7", kind: "monthly", residents: person("+972541111111", "דנה לוי") },
+    { resident_id: "a", period: null, amount: 1273, attempts: 0, unit: "7", kind: "special", label: "חוב עבר - יזם", residents: person("+972541111111", "דנה לוי") },
+    { resident_id: "b", period: null, amount: 5000, attempts: 0, unit: "2", kind: "special", label: "חוב עבר - יזם", residents: person("+972542222222", "משה כהן") },
+    { resident_id: "c", period: "2026-11-01", amount: 300, attempts: 0, unit: "4", residents: person("+972543333333", "רון בר") },
+  ];
+  assert.deepEqual(list.groupOwing(charges as any, []).map((r) => [r.phone, r.owed]),
+    [["+972542222222", 5000], ["+972541111111", 1873], ["+972543333333", 300]]);
+  const rows = list.groupOwing(list.monthlyCharges(charges as any), []);
+  assert.deepEqual(rows.map((r) => [r.phone, r.owed, r.special]), [["+972541111111", 600, 0], ["+972543333333", 300, 0]]);
+  assert.deepEqual(rows[0].specials, []);
+});
+
+test("monthly payment only (053): the switch reaches the press, the tick, the call and its balance", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  // The page: the switch is in the URL, the list follows it, and both presses carry it.
+  const page = read("dashboard/app/(app)/dialer/page.tsx");
+  assert.match(page, /const monthlyOnly = q\.only === 'monthly';/);
+  assert.match(page, /board\(monthlyOnly\)/);
+  assert.equal(page.match(/\{monthlyOnly && <input type="hidden" name="monthly" value="1" \/>\}/g)?.length, 2);
+  assert.match(page, /await queueCalls\(phones, formData\.get\('monthly'\) === '1'\)/);
+  assert.match(page, /formData\.get\('monthly'\) === '1'\)\)\);/);
+  assert.match(page, /special_only: 'dial\.why\.specialOnly'/);
+  // Every link and GET form keeps the switch.
+  assert.match(page, /if \(\(over\.only \?\? \(monthlyOnly \? 'monthly' : ''\)\) === 'monthly'\) p\.set\('only', 'monthly'\);/);
+  assert.equal(page.match(/\{monthlyOnly && <input type="hidden" name="only" value="monthly" \/>\}/g)?.length, 2);
+  // The press: the new argument only when marked, so an unmarked press is the call made before 053.
+  const queue = read("dashboard/lib/dialer-queue.ts");
+  assert.match(queue, /const args = monthlyOnly \? \{ p_phones: list, p_monthly_only: true \} : \{ p_phones: list \};/);
+  assert.match(queue, /return queueCalls\(\[phone\], monthlyOnly\);/);
+  // The database: one dialer_queue, with the mark, for signed-in people only.
+  const sql = read("supabase/053_dialer_monthly_only.sql");
+  assert.match(sql, /drop function if exists dialer_queue\(text\[\]\);\ncreate or replace function dialer_queue\(p_phones text\[\], p_monthly_only boolean default false\)/);
+  assert.match(sql, /revoke all on function dialer_queue\(text\[\], boolean\)\s+from public, anon;/);
+  assert.match(sql, /why', 'special_only'/);
+  // The tick: a marked lead's amount is the months', and one owing only special payments is not rung.
+  const fn = read("supabase/functions/debt-tools/index.ts");
+  assert.match(fn, /db\.from\("dialer_calls"\)\.select\("monthly_only"\)\.eq\("id", next\.id\)/);
+  assert.match(fn, /why: "special_only"/);
+  // The call: the monthly view when marked, the mark handed to the tools, and get_balance keeps to it.
+  assert.match(fn, /const \{ data, error \} = monthlyOnly \? months : full;/);
+  assert.match(fn, /if \(monthlyOnly\) variableValues\.monthly_only = "1";/);
+  assert.match(fn, /monthlyOnly: String\(v\.monthly_only \?\? ""\) === "1",/);
+  assert.match(fn, /const charges = ctx\.monthlyOnly \? \(read \?\? \[\]\)\.filter\(\(c\) => c\.kind !== "special"\) : read;/);
+});

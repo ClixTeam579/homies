@@ -131,6 +131,11 @@ type CallContext = {
   assistantId: string | null;
   /** Every open charge this call covers. The whitelist. Never empty on a real call. */
   charges: Charge[];
+  /**
+   * Migration 053 (13 Dec): a Dialer press marked "monthly fee only". The call is told, and asked
+   * about, the open months alone, so get_balance leaves the special payments out too.
+   */
+  monthlyOnly: boolean;
 };
 
 /**
@@ -223,6 +228,7 @@ function context(message: any): CallContext {
     // customer.number, and returns nothing for a Homies internal extension.
     callerPhone: phoneOf(callNumberOf(call)) ?? phoneOf(v.caller_phone) ?? phoneOf(v.phone),
     assistantId: String(call?.assistantId ?? message?.assistant?.id ?? "").trim() || null,
+    monthlyOnly: String(v.monthly_only ?? "") === "1",
     charges,
   };
 }
@@ -3953,8 +3959,11 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
       .select("period,amount,status,unit,kind,label");
     q = flatRef ? q.or(`resident_id.eq.${resident.id},apartment_ref.eq.${flatRef}`) : q.eq("resident_id", resident.id);
     if (askedUnit !== null) q = q.eq("unit", askedUnit);
-    const { data: charges, error } = await q.order("period", { ascending: true, nullsFirst: false });
+    const { data: read, error } = await q.order("period", { ascending: true, nullsFirst: false });
     if (error) return { ok: false, error: error.message };
+    // Migration 053: a Dialer call marked "monthly fee only" is about the months alone. A special
+    // payment is neither counted, listed nor shown as in review: the call does not raise it.
+    const charges = ctx.monthlyOnly ? (read ?? []).filter((c) => c.kind !== "special") : read;
 
     // THIS MONTH, WHEN IT IS STILL OPEN (29 Nov; Yariv: a tenant was told "אין לך חוב כרגע והכול
     // מאופס" while OXS showed her November open). The tenant is answered from OXS's payments screen,
@@ -5679,6 +5688,28 @@ async function dialerTick(): Promise<Record<string, unknown>> {
       console.warn("dialer: oxs refresh failed, sending on the last sync's figures", fresh.error);
     }
 
+    // Migration 053 (13 Dec, Yonatan: Weizmann 19's special collection must stay out of the calls): a
+    // press marked "monthly fee only" is about the open months alone. A tenant who now owes nothing
+    // but special payments is not rung, and the row's amount is the months', the figure the call is
+    // told (assistantFor reads the same view). A database before 053 has no mark: nothing changes.
+    const marked = await db.from("dialer_calls").select("monthly_only").eq("id", next.id).maybeSingle();
+    if (!marked.error && marked.data?.monthly_only === true) {
+      const months = await db.from("v_debt_call_queue_person_monthly").select("amount")
+        .eq("phone", String(next.phone ?? "")).limit(2);
+      if (months.error) throw new Error(`monthly: ${months.error.message}`);
+      if (!months.data?.length) {
+        await db.from("dialer_calls")
+          .update({ status: "skipped", why: "special_only", ended_at: new Date().toISOString() })
+          .eq("id", next.id);
+        await dialerNote(null);
+        return { ok: true, state: "skipped", why: "special_only" };
+      }
+      const amount = Number(months.data[0].amount);
+      if (Number.isFinite(amount) && amount > 0) {
+        await db.from("dialer_calls").update({ amount }).eq("id", next.id);
+      }
+    }
+
     const local = localOf(String(next.phone ?? ""));
     // Migration 052: a lead Tokomni answered with a server error is sent once more, with the same
     // external_id, which the claim hands back. A claim without the key (a database before 052) never
@@ -6000,6 +6031,24 @@ async function dialerAnswered(phone: string, callId: string): Promise<void> {
   }
 }
 
+/**
+ * Migration 053: whether the Dialer lead this tenant is answering was marked "monthly fee only". The
+ * lead is the newest one sent to this number in the last 15 minutes, as dialer_answered finds it,
+ * whatever its status by now (the answer is marked in the background). Never throws: false.
+ */
+async function dialerMonthlyOnly(phone: string): Promise<boolean> {
+  try {
+    const { data, error } = await db.from("dialer_calls").select("monthly_only")
+      .eq("phone", phone).not("sent_at", "is", null)
+      .gte("sent_at", new Date(Date.now() - 15 * 60_000).toISOString())
+      .order("sent_at", { ascending: false }).limit(1);
+    if (error) return false;
+    return data?.[0]?.monthly_only === true;
+  } catch {
+    return false;
+  }
+}
+
 async function assistantFor(message: any): Promise<Record<string, unknown>> {
   const intake = { assistantId: INTAKE_ASSISTANT_YARIV };
   try {
@@ -6014,9 +6063,18 @@ async function assistantFor(message: any): Promise<Record<string, unknown>> {
     // two, not both. A man's call never waits for it. Never throws.
     const voiceRead = phone ? liveDebtVoice() : Promise.resolve(null);
     let rows: unknown[] = [];
+    let monthlyOnly = false;
     if (phone) {
-      const { data, error } = await db.from("v_debt_call_queue_person")
-        .select("*").eq("phone", phone).limit(2);
+      // Migration 053: a lead marked "monthly fee only" is told the months alone, from the view
+      // without the special payments. Both views and the mark are read at once, so a call waits for
+      // the slowest of the three, not their sum. Before 053 the mark's read fails: the full view.
+      const [full, months, mark] = await Promise.all([
+        db.from("v_debt_call_queue_person").select("*").eq("phone", phone).limit(2),
+        db.from("v_debt_call_queue_person_monthly").select("*").eq("phone", phone).limit(2),
+        dialerMonthlyOnly(phone),
+      ]);
+      monthlyOnly = mark;
+      const { data, error } = monthlyOnly ? months : full;
       if (error) console.error("route: queue read failed", String(error.message ?? error));
       rows = data ?? [];
     }
@@ -6031,6 +6089,8 @@ async function assistantFor(message: any): Promise<Record<string, unknown>> {
       alt_payment: Deno.env.get("HOMIES_ALT_PAYMENT") ?? FIXED_DEFAULTS.alt_payment,
     };
     const variableValues = debtVariables(route.row, route.phone, fixed);
+    if (monthlyOnly) variableValues.monthly_only = "1";   // 053: get_balance leaves specials out
+    console.log("route figures", monthlyOnly ? "monthly fee only" : "everything owed");
     const assistantOverrides: Record<string, unknown> = { variableValues };
     if (variableValues.gender === "f") {
       const voice = voiceForGender("f", await voiceRead,

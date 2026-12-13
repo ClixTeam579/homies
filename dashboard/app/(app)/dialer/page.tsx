@@ -39,7 +39,7 @@ import { IconAlert, IconCheck, IconInbox, IconInfo, IconOpenLink, IconPhoneOut }
 // any earlier date, above the cards. The cards and the calls under the list are that day's; the line,
 // the queue and who may be called stay on now.
 
-type Q = Partial<Record<'month' | 'q' | 'page' | 'per' | 'day' | 'r' | 'n' | 'k' | 'w' | 'b' | 'p', string>>;
+type Q = Partial<Record<'month' | 'q' | 'page' | 'per' | 'day' | 'only' | 'r' | 'n' | 'k' | 'w' | 'b' | 'p', string>>;
 
 const OUTCOME_PARAMS = ['r', 'n', 'k', 'w', 'b', 'p'] as const;
 
@@ -61,19 +61,20 @@ function withOutcome(back: string, outcome: Record<string, string>): string {
 
 // The forms come back to the page with the outcome in the URL, as on the Debts page, so a refresh
 // cannot press again. The per-row Call button sends `one`; the button above the list sends the
-// ticked boxes.
+// ticked boxes. With the switch on, the form also sends monthly=1 (migration 053).
 async function call(formData: FormData) {
   'use server';
   const one = String(formData.get('one') ?? '');
   const phones = one ? [one] : formData.getAll('phone').map(String);
-  redirect(withOutcome(backTo(formData.get('back')), await queueCalls(phones)));
+  redirect(withOutcome(backTo(formData.get('back')), await queueCalls(phones, formData.get('monthly') === '1')));
 }
 
 // Feature 24: a number typed above the list. Its debt is read from OXS now, then it is queued as a
 // row's Call would be (lib/dialer-queue.ts, callNumber).
 async function callTyped(formData: FormData) {
   'use server';
-  redirect(withOutcome(backTo(formData.get('back')), await callNumber(String(formData.get('number') ?? ''))));
+  redirect(withOutcome(backTo(formData.get('back')),
+    await callNumber(String(formData.get('number') ?? ''), formData.get('monthly') === '1')));
 }
 
 async function stop(formData: FormData) {
@@ -99,6 +100,7 @@ const WHY: Record<string, Key> = {
   eligible: 'dial.why.eligible', shared: 'dial.why.shared', hours: 'dial.why.hours',
   not_connected: 'dial.why.notConnected', lost: 'dial.why.lost', no_report: 'dial.why.noReport',
   stopped: 'dial.why.stopped', off: 'dial.why.off', answered: 'dial.why.answered', redial_off: 'dial.why.redialOff',
+  special_only: 'dial.why.specialOnly',
 };
 const OUTCOME: Record<string, Key> = {
   authorized: 'outcome.authorized', promised: 'outcome.promised', disputed: 'outcome.disputed',
@@ -277,6 +279,8 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
   const page = pageFrom(q);
   const size = sizeFrom(q);
   const search = (q.q ?? '').trim().slice(0, 80);
+  // Migration 053 (13 Dec): the switch. On, the list and every press are about the monthly payment only.
+  const monthlyOnly = q.only === 'monthly';
 
   const now = new Date();
   const open = inCallingHours(now);
@@ -290,7 +294,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
   }).format(now);
 
   const [{ owing, calls, state, oxs, error }, earlier] = await Promise.all([
-    board(), isToday ? null : callsAround(shown),
+    board(monthlyOnly), isToday ? null : callsAround(shown),
   ]);
   // Times on the day being read as the time alone; anything else keeps its date.
   const clockFmt = new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', {
@@ -342,8 +346,9 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
   const totalOwed = rows.reduce((s, r) => s + r.owed, 0);
 
   // Every link and form carries the filters it is not changing, as the Debts page's do.
-  const params = (over: Partial<Record<'month' | 'q' | 'page' | 'day', string>>) => {
+  const params = (over: Partial<Record<'month' | 'q' | 'page' | 'day' | 'only', string>>) => {
     const p = new URLSearchParams();
+    if ((over.only ?? (monthlyOnly ? 'monthly' : '')) === 'monthly') p.set('only', 'monthly');
     const m = over.month ?? month;
     if (m !== 'all') p.set('month', m);
     const s = over.q ?? search;
@@ -356,7 +361,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
     if (d !== day) p.set('day', d);
     return p;
   };
-  const href = (over: Partial<Record<'month' | 'q' | 'page' | 'day', string>>) => {
+  const href = (over: Partial<Record<'month' | 'q' | 'page' | 'day' | 'only', string>>) => {
     const s = params(over).toString();
     return s ? `/dialer?${s}` : '/dialer';
   };
@@ -429,6 +434,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
           </Link>
         </nav>
         <form method="get" action="/dialer" className="rangeform">
+          {monthlyOnly && <input type="hidden" name="only" value="monthly" />}
           {month !== 'all' && <input type="hidden" name="month" value={month} />}
           {search && <input type="hidden" name="q" value={search} />}
           {perParam(size) && <input type="hidden" name="per" value={perParam(size)!} />}
@@ -461,6 +467,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
       <OxsNote t={t} oxs={oxs} at={at} />
       <form action={callTyped} className="search dialtyped">
         <input type="hidden" name="back" value={back} />
+        {monthlyOnly && <input type="hidden" name="monthly" value="1" />}
         <input name="number" type="tel" inputMode="tel" dir="ltr" autoComplete="off" required
                aria-label={t('dial.typedLabel')} aria-describedby="dial-typed-note"
                placeholder={t('dial.typedHint')} />
@@ -470,6 +477,12 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
       </form>
       <p id="dial-typed-note" className="dialhint">{t('dial.typedNote')}</p>
       <div className="filters">
+        <nav className="seg" aria-label={t('dial.scope')}>
+          <Link href={href({ only: '', page: '1' })} aria-current={monthlyOnly ? undefined : 'true'}>{t('dial.scopeAll')}</Link>
+          <Link href={href({ only: 'monthly', page: '1' })} aria-current={monthlyOnly ? 'true' : undefined}>
+            {t('dial.scopeMonthly')}
+          </Link>
+        </nav>
         <nav className="seg" aria-label={t('col.period')}>
           {['all', ...months].map((m) => (
             <Link key={m} href={href({ month: m, page: '1' })} aria-current={month === m ? 'true' : undefined}>
@@ -478,7 +491,9 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
           ))}
         </nav>
       </div>
+      {monthlyOnly && <p className="dialhint">{t('dial.monthlyNote')}</p>}
       <form method="get" action="/dialer" className="search">
+        {monthlyOnly && <input type="hidden" name="only" value="monthly" />}
         {month !== 'all' && <input type="hidden" name="month" value={month} />}
         {perParam(size) && <input type="hidden" name="per" value={perParam(size)!} />}
         {!isToday && <input type="hidden" name="day" value={shown} />}
@@ -488,11 +503,13 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
       </form>
 
       <Pager page={page} size={size} total={rows.length} basePath="/dialer"
-             params={{ month: month === 'all' ? undefined : month, q: search || undefined, day: isToday ? undefined : shown }}
+             params={{ month: month === 'all' ? undefined : month, q: search || undefined, day: isToday ? undefined : shown,
+                       only: monthlyOnly ? 'monthly' : undefined }}
              unit={t('dial.unit')} t={t} />
 
       <form id="dialer-list" action={call} className="panel">
         <input type="hidden" name="back" value={back} />
+        {monthlyOnly && <input type="hidden" name="monthly" value="1" />}
         <div className="panelhead">
           <span>{t('dial.listCount', { n: rows.length, total: iso(shekels(totalOwed)) })}</span>
           <CallSelected form="dialer-list" name="phone" label={t('dial.callSelected')} busy={t('dial.adding')}
@@ -613,6 +630,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
                           <td data-label={t('dial.colPressed')}>
                             <span className="mono">{atShown(c.pressed_at)}</span>
                             {c.attempt ? <span className="sub">{t('dial.tryN', { n: c.attempt, max: MAX_TRIES })}</span> : null}
+                            {c.monthly_only ? <span className="sub">{t('dial.monthlyTag')}</span> : null}
                           </td>
                           <td className="muted" data-label={t('dial.colBy')}><bdi>{by(c.pressed_by)}</bdi></td>
                           <td className="dialact">
