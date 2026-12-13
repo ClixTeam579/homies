@@ -697,8 +697,8 @@ const S = {
   'dial.callName':     { he: 'חייג ל{name}', en: 'Call {name}' },
   'dial.empty':        { he: 'אף אחד לא חייב כרגע.', en: 'Nobody owes anything right now.' },
   'dial.emptySearch':  { he: 'אף דייר לא תואם ל"{q}".', en: 'No tenant matches “{q}”.' },
-  'dial.rules':        { he: 'מיכאל מקבל את הסכום והחודשים של כל דייר, כמו בשיחות הבדיקה. שיחה שאף אחד לא ענה לה תוך 2 דקות נרשמת "לא ענה" ונספרת כניסיון. כשאין מענה, מיכאל מנסה שוב בעצמו כעבור שעתיים, רק בשעות החיוג, עד 4 ניסיונות לחוב. מי שביקש שלא יתקשרו אליו, או ששילם בינתיים, מדולג.',
-                         en: "Michael is given each tenant's amount and months, as on the test calls. A call nobody picks up within 2 minutes is marked no answer and counts as a try. When nobody answers, Michael tries again by himself two hours later, only in calling hours, up to 4 tries per debt. Anyone who asked not to be called, or who has paid since, is skipped." },
+  'dial.rules':        { he: 'מיכאל מקבל את הסכום והחודשים של כל דייר, כמו בשיחות הבדיקה. שיחה שאף אחד לא ענה לה תוך 2 דקות נרשמת "לא ענה" ונספרת כניסיון. כשאין מענה, מיכאל מנסה שוב בעצמו כעבור שעתיים, רק בשעות החיוג, עד 4 ניסיונות לחוב. אם יש תקלה במערכת של אומני, החייגן שולח את השיחה שוב אחרי דקה, ואם התקלה נמשכת, הוא עוצר עד שלוחצים "המשך". שיחה שלא נשלחה לא נספרת כניסיון. מי שביקש שלא יתקשרו אליו, או ששילם בינתיים, מדולג.',
+                         en: "Michael is given each tenant's amount and months, as on the test calls. A call nobody picks up within 2 minutes is marked no answer and counts as a try. When nobody answers, Michael tries again by himself two hours later, only in calling hours, up to 4 tries per debt. If Omni's system has an error, the dialer sends the call again a minute later, and if the error continues, it pauses until someone presses Resume. A call that was never sent does not count as a try. Anyone who asked not to be called, or who has paid since, is skipped." },
   'dial.st.waiting':   { he: 'ממתין בתור', en: 'Waiting' },
   'dial.st.scheduled': { he: 'ניסיון חוזר', en: 'Next try' },
   'dial.nextTry':      { he: 'ב-{at}', en: 'at {at}' },
@@ -730,6 +730,8 @@ const S = {
   'dial.why.redialOff': { he: 'הניסיונות החוזרים כובו', en: 'next tries were switched off' },
   'dial.why.off':      { he: 'החייגן כובה', en: 'the dialer was switched off' },
   'dial.why.refused':  { he: 'טוקומני סירב', en: 'Tokomni refused it' },
+  // Migration 052 (13 Dec): a server error from Omni's system gets one more send a minute later.
+  'dial.resend':       { he: 'תקלה במערכת של אומני, שולחים שוב בעוד כדקה', en: "Omni's system had an error; sending again in about a minute" },
   // Feature 24 (25 Nov): the amounts are OXS's own, and a number can be typed and called.
   'dial.special1':     { he: 'תשלום מיוחד', en: 'special payment' },
   'dial.specialN':     { he: '{n} תשלומים מיוחדים', en: '{n} special payments' },

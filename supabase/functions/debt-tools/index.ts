@@ -66,7 +66,7 @@ import { callDirection, debtVariables, FEMININE_DICT, FIXED_DEFAULTS, isDialerCa
 // The dashboard's dialer (feature 23, 25 Nov): one tenant at a time to Omni's dialer. Pure, so
 // Node can test it: scripts/check_dialer_queue.test.ts.
 import {
-  externalIdFor, inCallingHours, LINE_208, lineOf, localOf, answerText, nextCallingStart, sendResult,
+  afterSend, externalIdFor, inCallingHours, LINE_208, lineOf, localOf, nextCallingStart,
   TOKOMNI_INSERT, TOKOMNI_WAIT_MS,
 } from "./dialer.ts";
 import { sameNameAnyScript } from "./names.ts";
@@ -5680,7 +5680,13 @@ async function dialerTick(): Promise<Record<string, unknown>> {
     }
 
     const local = localOf(String(next.phone ?? ""));
-    const externalId = externalIdFor(next.resident_id ?? null, now);
+    // Migration 052: a lead Tokomni answered with a server error is sent once more, with the same
+    // external_id, which the claim hands back. A claim without the key (a database before 052) never
+    // resends, so the lead cannot come back every 15 s.
+    const known = Object.prototype.hasOwnProperty.call(next, "external_id");
+    const kept = typeof next.external_id === "string" && next.external_id !== "" ? next.external_id : null;
+    const resent = !known || kept !== null;
+    const externalId = kept ?? externalIdFor(next.resident_id ?? null, now);
     if (!local) {
       await db.from("dialer_calls").update({ status: "failed", why: "number", ended_at: now.toISOString() })
         .eq("id", next.id);
@@ -5701,26 +5707,18 @@ async function dialerTick(): Promise<Record<string, unknown>> {
     } catch (e) {
       body = String(e);
     }
-    const result = sendResult(status, body);
-    const answer = status ? `${status}: ${answerText(body)}` : `no answer: ${body.slice(0, 120)}`;
-    await db.from("dialer_calls").update({
-      status: result,
-      external_id: externalId,
-      tokomni_status: status || null,
-      why: answer.slice(0, 240),
-      ...(result === "failed" ? { ended_at: new Date().toISOString() } : {}),
-    }).eq("id", next.id);
+    // ringing, failed, or (052) waiting a minute for its one resend; dialer.ts says which, and
+    // whether the dialer pauses (Tokomni's or the token's refusal, not this lead's).
+    const after = afterSend(status, body, externalId, resent, new Date());
+    await db.from("dialer_calls").update(after.row).eq("id", next.id);
     // Numbers are never logged; the row id and the lead id say which press it was.
-    console.log("dialer sent", String(next.id), externalId, status, result);
-    // A refusal that is Tokomni's or the token's, not this lead's (blacklisted or a bad number
-    // answer 200 or 400), would refuse every tenant behind it one by one, every 15 s. So the
-    // dialer pauses, and the rest wait for a person to press Resume.
-    if (result === "failed" && (status === 401 || status === 403 || status === 404 || status >= 500)) {
+    console.log("dialer sent", String(next.id), externalId, status, after.state, resent ? "resent" : "first");
+    if (after.pause) {
       await db.from("dialer_state").update({ paused_at: new Date().toISOString(), paused_why: "tokomni" })
         .eq("id", 1);
     }
     await dialerNote(null);
-    return { ok: true, state: result, tokomni: status };
+    return { ok: true, state: after.state, tokomni: status };
   } catch (e) {
     console.error("dialer tick threw", String(e));
     try {

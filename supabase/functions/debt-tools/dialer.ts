@@ -129,6 +129,67 @@ export function sendResult(status: number, body: string): "ringing" | "failed" {
   return status === 200 && leadsAdded(body) !== 0 ? "ringing" : "failed";
 }
 
+/** How long a lead that Tokomni answered with a server error waits for its one resend (052). */
+export const TOKOMNI_RESEND_AFTER_MS = 60_000;
+
+/**
+ * A refusal that is Tokomni's or the token's, not this lead's (a blacklisted or bad number answers
+ * 200 or 400), would refuse every tenant behind it one by one, every 15 s. So it pauses the dialer,
+ * and the rest wait for a person to press Resume.
+ */
+export function pausesDialer(status: number): boolean {
+  return status === 401 || status === 403 || status === 404 || status >= 500;
+}
+
+/**
+ * Migration 052 (13 Dec 2026). At 11:04:57 UTC Tokomni answered a press with "500: 500 Internal Server
+ * Error"; the lead failed, the dialer paused, and the tenant waited for a person, while Omni's own
+ * check answered as it should at 11:19 UTC. The owner: "build the automatic retry in the sandbox
+ * first". So a server error (5xx) on a lead's first send gets one more send, a minute later; a second
+ * one pauses the dialer as before. A 401, 403 or 404 (the token or the address) and a 400 (the lead
+ * itself) get none: a minute changes nothing about them.
+ */
+export function resendAfter(status: number, resent: boolean): boolean {
+  return !resent && status >= 500 && status <= 599;
+}
+
+/** What one send does to its dialer row, and whether the dialer pauses. */
+export type AfterSend = {
+  row: Record<string, unknown>;
+  pause: boolean;
+  state: "ringing" | "failed" | "resend";
+};
+
+/**
+ * The row's fields after Tokomni's answer `status`/`body` to the lead `externalId`. `resent`: this
+ * was the lead's second send, or the claim did not say (a database before 052), and there is none
+ * after it. A resend waits in the queue as `waiting` with `not_before` a minute ahead, keeping its
+ * external_id for the second send, which the claim hands back (052).
+ */
+export function afterSend(status: number, body: string, externalId: string, resent: boolean, at: Date): AfterSend {
+  const answer = status ? `${status}: ${answerText(body)}` : `no answer: ${String(body ?? "").slice(0, 120)}`;
+  const why = answer.slice(0, 240);
+  if (resendAfter(status, resent)) {
+    return {
+      row: {
+        status: "waiting", not_before: new Date(at.getTime() + TOKOMNI_RESEND_AFTER_MS).toISOString(),
+        external_id: externalId, tokomni_status: status, why,
+      },
+      pause: false,
+      state: "resend",
+    };
+  }
+  const result = sendResult(status, body);
+  return {
+    row: {
+      status: result, external_id: externalId, tokomni_status: status || null, why,
+      ...(result === "failed" ? { ended_at: at.toISOString() } : {}),
+    },
+    pause: result === "failed" && pausesDialer(status),
+    state: result,
+  };
+}
+
 /**
  * The bot's line from Vapi's newest calls on it (`GET /call?phoneNumberId=…`): busy while any
  * call has not ended, and otherwise quiet since the newest one ended. No calls at all: quiet
