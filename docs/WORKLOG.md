@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-13
 
+### LIVE 14:47 UTC: the Dialer shows renter or owner on every row (the owner, with a screenshot of the Dialer list: "this does not show the tenant or the landlord tho"), 14:15-14:50 UTC
+- **Why it was missing:** the role (`residents.payer_role`, 051, OXS's payerType copied every hour) was only on the Tenants page (PR #61, 10 Dec). The Dialer builds one row per phone from unpaid charges joined to the resident, and that read never asked for the role.
+- **The change** (`feat/dialer-role` from main, temporary worktree `D:/work/Homie-dialer-role`, PR #66): `dialer-queue.ts` reads `payer_role` with each charge's resident; `dialer-board.ts` keeps each number's roles once (`Owing.roles`); the page has a column "שוכר או בעלים" / "Renter or owner" in the Tenants page's words (`roleKey`): שוכר, בעלים, מנהל נכס, both for a number on two flats, a dash when OXS gave none.
+- **Checked:** `check_dialer_queue.test.ts` 25/25 (one new test: one role, two roles on one number, a null role, no field); `tsc --noEmit` clean (the main checkout's node_modules through a junction, removed after); the PR's `checks` 17 s and both Vercel previews green. Today's rows, read only: 1,522 numbers, 1,030 owners, 483 renters, 3 property managers, 6 with no role.
+- **Live:** squash-merged 14:39:39 UTC (main 4220760); main's `checks`, `deploy-function` and both Vercel production deploys green by 14:47 UTC. The function did not change. The page itself needs a login, so it was not opened here. The worktree was removed.
+
 ### An update for Yonatan on chat 199 (the owner: "ok give me update to yonathan", then "shorten it", then the open point "in human, short and easy to understand"), 14:00 UTC
 - Given in chat, short and in English, ready to paste, nothing sent: live on the WhatsApp bot, every note of one reply now shows in Chatwoot (before, only the first, so the camera note was lost); a special payment like the cameras is the landlord's, told to a renter with no note, and the link comes with a line saying so; a request for a person carries everything already said, and nothing told is asked again. The gap: the payment link still shows the flat's whole debt, specials included, which only OXS can change.
 
