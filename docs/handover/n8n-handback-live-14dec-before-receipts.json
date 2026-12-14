@@ -1,0 +1,1037 @@
+{
+ "updatedAt": "2026-12-14T11:19:18.919Z",
+ "createdAt": "2026-08-21T11:28:36.758Z",
+ "id": "IVNR5iNn7bQS8JgP",
+ "name": "Homies — Chatwoot handback",
+ "description": null,
+ "active": true,
+ "isArchived": false,
+ "nodes": [
+  {
+   "id": "hb-sticky",
+   "name": "Sticky Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -40,
+    -20
+   ],
+   "parameters": {
+    "content": "### Hand quiet conversations back to the bot\n\nAn agent takes a conversation (assign / `bot-off` label) and the bot goes\nquiet on it. If the thread then sits silent for **15 minutes**, this hands it\nback -- unassigns and strips the label -- so the resident's next message gets\nanswered instead of waiting on someone who left.\n\n15 min was chosen 21 Aug over the proposed 2: `last_activity_at` only moves on\nmessages, so a short limit steals threads from agents who are typing or on the\nphone. Resolved conversations are never touched.\n\nReads the first page of open conversations (25). Fine at today's volume;\npaginate before the pilot if handovers exceed that.\n\nThere is deliberately NO permanent opt-out yet: every handover expires. If a\nthread must stay human forever, that is a feature request, not a label.",
+    "height": 420,
+    "width": 480,
+    "color": 4
+   }
+  },
+  {
+   "id": "hb-tick",
+   "name": "Every minute",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    460
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "hb-fetch",
+   "name": "Fetch open conversations",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    460
+   ],
+   "parameters": {
+    "url": "https://chat.srv1879140.hstgr.cloud/api/v1/accounts/2/conversations",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "status",
+       "value": "open"
+      }
+     ]
+    },
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 15000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "1qfgfvxwZ4MsUBBh",
+     "name": "Chatwoot admin (api_access_token)"
+    }
+   }
+  },
+  {
+   "id": "hb-filter",
+   "name": "Quiet for 15 minutes?",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    440,
+    460
+   ],
+   "parameters": {
+    "jsCode": "\n// Which handed-over conversations have gone quiet?\n//\n// The bot is off on a conversation labelled bot-off (reply takeover v1, 14 Dec: a\n// person's reply puts it there; a name on the chat no longer counts). The same\n// signal the WhatsApp workflow's gate reads -- keep them in step.\n// 15 minutes of silence hands it back. last_activity_at moves on every\n// message either way, so an agent mid-conversation is never interrupted;\n// an agent who took a thread and left is overridden a quarter hour later.\n// --- labels in Hebrew (6 Dec) ---\n// 6 Dec (Homies' onboarding meeting: the labels in Hebrew): Chatwoot shows each label by its Hebrew name, and\n// the code keeps its English key. labelKey() reads a Hebrew name, or the old English one, as the key, and\n// labelHe() writes a key as its Hebrew name. The same three functions sit in every Code node that reads or\n// writes a label (scripts/n8n_labels_he.py pastes them; scripts/check_labels_he.test.ts holds them equal).\nfunction labelNames() {\n  return { 'handover': 'הועבר-לנציג', 'handover-collections': 'הועבר-לגבייה', 'handover-operations': 'הועבר-לתפעול',\n           'handover-management': 'הועבר-להנהלה', 'handover-service': 'הועבר-לשירות', 'after-hours': 'מחוץ-לשעות',\n           'escalated': 'לא-נענה-בזמן', 'bank-transfer': 'העברה-בנקאית', 'bot-off': 'בוט-כבוי' };\n}\nfunction labelKey(label) {\n  const names = labelNames();\n  return Object.keys(names).find((key) => names[key] === label) || label;\n}\nfunction labelHe(key) {\n  return labelNames()[key] || key;\n}\n// --- end labels ---\nconst LIMIT = 15 * 60;\nconst now = Math.floor(Date.now() / 1000);\nconst out = [];\nfor (const c of ($input.first().json.data?.payload ?? [])) {\n  // reply takeover v1 (14 Dec): only bot-off means the bot is off. A chat a person holds without having\n  // replied is the bot's already, so there is nothing to hand back, and it stays under that person's \"שלי\".\n  const labels = (c.labels ?? []).map(labelKey);\n  if (!labels.includes('bot-off')) continue;   // bot already on\n  // A handover keeps its labels, its team and its place in the ladder until a\n  // person ANSWERS it, and only the row below can tell: it reads the messages\n  // and marks it served, which strips the labels. A name on the thread is not\n  // an answer, and waiting_since is no sign of one (3 Dec: Chatwoot clears it\n  // on the bot's replies too).\n  if (labels.includes('handover')) continue;\n  const quiet = now - (c.last_activity_at ?? now);\n  if (quiet < LIMIT) continue;                              // still being worked\n  out.push({ json: {\n    conv_id: c.id,\n    // A person answered, so the handover is served: its labels go with bot-off.\n    keep_labels: labels.filter(l => l !== 'bot-off' && l !== 'after-hours' && l !== 'escalated' && !l.startsWith('handover')).map(labelHe),\n    quiet_minutes: Math.floor(quiet / 60),\n  }});\n}\nreturn out;\n"
+   }
+  },
+  {
+   "id": "hb-unassign",
+   "name": "Unassign",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    460
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=https://chat.srv1879140.hstgr.cloud/api/v1/accounts/2/conversations/{{ $json.conv_id }}/assignments",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ assignee_id: null }) }}",
+    "options": {
+     "timeout": 15000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "1qfgfvxwZ4MsUBBh",
+     "name": "Chatwoot admin (api_access_token)"
+    }
+   }
+  },
+  {
+   "id": "hb-strip",
+   "name": "Strip the bot-off label",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    460
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=https://chat.srv1879140.hstgr.cloud/api/v1/accounts/2/conversations/{{ $('Quiet for 15 minutes?').item.json.conv_id }}/labels",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ labels: $('Quiet for 15 minutes?').item.json.keep_labels }) }}",
+    "options": {
+     "timeout": 15000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "1qfgfvxwZ4MsUBBh",
+     "name": "Chatwoot admin (api_access_token)"
+    }
+   }
+  },
+  {
+   "id": "hb-fetch-waiting",
+   "name": "Fetch waiting handovers",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    240,
+    660
+   ],
+   "parameters": {
+    "url": "https://chat.srv1879140.hstgr.cloud/api/v1/accounts/2/conversations",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "status",
+       "value": "open"
+      },
+      {
+       "name": "labels[]",
+       "value": "הועבר-לנציג"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 15000,
+     "pagination": {
+      "pagination": {
+       "paginationMode": "updateAParameterInEachRequest",
+       "parameters": {
+        "parameters": [
+         {
+          "type": "qs",
+          "name": "page",
+          "value": "={{ $pageCount + 1 }}"
+         }
+        ]
+       },
+       "paginationCompleteWhen": "other",
+       "completeExpression": "={{ ($response.body.data?.payload ?? []).length < 25 }}",
+       "limitPagesFetched": true,
+       "maxRequests": 20
+      }
+     }
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "1qfgfvxwZ4MsUBBh",
+     "name": "Chatwoot admin (api_access_token)"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "id": "hb-waiting",
+   "name": "Waiting for a person?",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    960,
+    660
+   ],
+   "parameters": {
+    "jsCode": "// The hand-over rules of the minute ticker (\"Homies — Chatwoot handback\"), in one place.\n//\n//   \"Handovers to check\" and \"Waiting for a person?\"   scripts/n8n_handback_escalate.py\n//   \"Decide what to tell\" in \"Homies — Bot health watch\" scripts/n8n_bot_health.py (neverPaged)\n//   scripts/check_handover_sweep.test.ts                  CI, on every PR to main\n//\n// The scripts paste this whole file ahead of a one-line call in each Code node, so it holds\n// function declarations only: no imports, no exports, nothing at the top level that runs.\n//\n// 3 Dec 2026, chat #135. A hand-over is ANSWERED when a person (a Chatwoot user) sends the\n// resident a public reply after it started. It used to be \"waiting_since is empty\", and Chatwoot\n// 4.16.2 clears waiting_since on the agent bot's replies too. The bot keeps answering while a\n// hand-over waits (the owner's decision, 3 Sep), so the 09:00 sweep read every after-hours\n// hand-over as answered, marked it served and paged nobody: 5 dropped on 1-2 Dec. The test pins\n// that no code here reads waiting_since again.\n\n// --- labels in Hebrew (6 Dec) ---\n// 6 Dec (Homies' onboarding meeting: the labels in Hebrew): Chatwoot shows each label by its Hebrew name, and\n// the code keeps its English key. labelKey() reads a Hebrew name, or the old English one, as the key, and\n// labelHe() writes a key as its Hebrew name. The same three functions sit in every Code node that reads or\n// writes a label (scripts/n8n_labels_he.py pastes them; scripts/check_labels_he.test.ts holds them equal).\nfunction labelNames() {\n  return { 'handover': 'הועבר-לנציג', 'handover-collections': 'הועבר-לגבייה', 'handover-operations': 'הועבר-לתפעול',\n           'handover-management': 'הועבר-להנהלה', 'handover-service': 'הועבר-לשירות', 'after-hours': 'מחוץ-לשעות',\n           'escalated': 'לא-נענה-בזמן', 'bank-transfer': 'העברה-בנקאית', 'bot-off': 'בוט-כבוי' };\n}\nfunction labelKey(label) {\n  const names = labelNames();\n  return Object.keys(names).find((key) => names[key] === label) || label;\n}\nfunction labelHe(key) {\n  return labelNames()[key] || key;\n}\n// --- end labels ---\n\n// Israel's clock at a moment: day ('Sun'..'Sat'), hour 0-23, minute.\nfunction israelClock(ms) {\n  const parts = new Intl.DateTimeFormat('en-US', {\n    timeZone: 'Asia/Jerusalem', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',\n  }).formatToParts(new Date(ms));\n  const part = (type) => (parts.find((p) => p.type === type) || {}).value;\n  return { day: part('weekday'), hour: Number(part('hour')) % 24, minute: Number(part('minute')) };\n}\n\n// Office hours: Sunday to Thursday, 09:00-17:00 Israel time. The same line as the\n// sub-workflow's (scripts/n8n_handover.py): change one, change both.\nfunction inOfficeHours(ms) {\n  const t = israelClock(ms);\n  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(t.day) && t.hour >= 9 && t.hour < 17;\n}\n\n// An open conversation carrying the `handover` label (הועבר-לנציג).\nfunction isOpenHandover(conv) {\n  const c = conv || {};\n  return c.status === 'open' && Array.isArray(c.labels) && c.labels.map(labelKey).includes('handover');\n}\n\n// A stamp (custom attribute) as ms; NaN when it is missing or not a date.\nfunction stampMs(conv, key) {\n  const v = ((conv || {}).custom_attributes || {})[key];\n  return v ? Date.parse(String(v)) : NaN;\n}\n\n// A person answered the resident: a public reply from a Chatwoot user (not the agent bot, not a\n// private note, not a reply WhatsApp refused) sent at or after the hand-over's start. With no\n// start there is no \"after\", so nothing counts and the hand-over stays loud (it gets paged).\nfunction personAnswered(messages, sinceMs) {\n  if (!Number.isFinite(sinceMs)) return false;\n  const since = Math.floor(sinceMs / 1000);\n  return (messages || []).some((m) => !!m && m.message_type === 1 && !m.private\n    && (m.sender || {}).type === 'user' && m.status !== 'failed' && Number(m.created_at) >= since);\n}\n\n// What the sweep does about one hand-over now, from its messages: null, or { mode, waiting_minutes }.\n//   served     a person answered: the hand-over is over, at any hour (no note; its labels go)\n//   page       never paged and nobody answered: office hours only, so the 09:00 sweep\n//   escalate1  an emergency paged 10+ minutes ago, at level 0: team again + Management\n//   escalate2  an emergency paged 15+ minutes ago, at level 1: every team; the last step\n// Any other reason is paged once and then left for the team to work through (14 Sep).\nfunction waitingDecision(conv, messages, nowMs) {\n  if (!isOpenHandover(conv)) return null;\n  if (personAnswered(messages, stampMs(conv, 'handover_at'))) return { mode: 'served', waiting_minutes: null };\n  if (!inOfficeHours(nowMs)) return null;\n  const paged = stampMs(conv, 'handover_paged_at');\n  if (!Number.isFinite(paged)) return { mode: 'page', waiting_minutes: null };\n  const ca = conv.custom_attributes || {};\n  if (String(ca.handover_reason || '') !== 'emergency') return null;\n  const minutes = (nowMs - paged) / 60000;\n  const level = Number(ca.handover_escalation || 0);\n  if (level === 0 && minutes >= 10) return { mode: 'escalate1', waiting_minutes: Math.round(minutes) };\n  if (level === 1 && minutes >= 15) return { mode: 'escalate2', waiting_minutes: Math.round(minutes) };\n  return null;\n}\n\n// Whose messages the sweep reads this minute. Reading every open hand-over every minute would\n// store about 30 KB a hand-over in every run, so only those whose answer can change anything:\n//   - in office hours, one never paged (page it, unless a person answered) and an emergency\n//     still on the ladder;\n//   - at any hour, one with activity in the last 30 minutes, since a person's reply is activity.\nfunction worthReading(conv, nowMs) {\n  if (!isOpenHandover(conv)) return false;\n  if (inOfficeHours(nowMs)) {\n    if (!Number.isFinite(stampMs(conv, 'handover_paged_at'))) return true;\n    const ca = conv.custom_attributes || {};\n    if (String(ca.handover_reason || '') === 'emergency' && Number(ca.handover_escalation || 0) < 2) return true;\n  }\n  return nowMs - Number(conv.last_activity_at || 0) * 1000 <= 30 * 60000;\n}\n\n// The conversations in \"Fetch waiting handovers\": one item per page, each Chatwoot's\n// { data: { meta, payload } }. A conversation on two pages (activity reorders the list\n// between reads) is kept once.\nfunction conversationsIn(pages) {\n  const byId = new Map();\n  for (const page of pages || []) {\n    const payload = ((((page || {}).json || {}).data) || {}).payload;\n    for (const c of Array.isArray(payload) ? payload : []) if (c && !byId.has(c.id)) byId.set(c.id, c);\n  }\n  return [...byId.values()];\n}\n\n// Node \"Handovers to check\": one item per open hand-over worth reading this minute.\nfunction handoversToCheck(pages, nowMs) {\n  return conversationsIn(pages).filter((c) => worthReading(c, nowMs)).map((c) => ({ json: { conv_id: c.id } }));\n}\n\n// Node \"Waiting for a person?\": one item per hand-over to act on, for \"Hand to a person\".\n// `reads` are \"Read the messages\"' items, Chatwoot's { meta, payload } per conversation; one\n// that failed (no payload) is left for the next minute.\nfunction waitingActions(pages, reads, nowMs) {\n  const convs = new Map(conversationsIn(pages).map((c) => [c.id, c]));\n  const out = [];\n  const done = new Set();\n  for (const read of reads || []) {\n    const messages = ((read || {}).json || {}).payload;\n    if (!Array.isArray(messages) || !messages.length) continue;\n    const conv = convs.get(messages[0].conversation_id);\n    if (!conv || done.has(conv.id)) continue;\n    done.add(conv.id);\n    const d = waitingDecision(conv, messages, nowMs);\n    if (!d) continue;\n    out.push({ json: { conv_id: conv.id, mode: d.mode,\n                       phone: (((conv.meta || {}).sender || {}).phone_number) || '',\n                       waiting_minutes: d.waiting_minutes } });\n  }\n  return out;\n}\n\n// For the bot health watch: an open hand-over the team was never told about, 10 minutes or more\n// into office hours. The sweep pages within a minute of 09:00, or of the hand-over itself in\n// office hours, so one of these means the sweep is broken again.\nfunction neverPaged(conv, nowMs) {\n  if (!isOpenHandover(conv)) return false;\n  if (Number.isFinite(stampMs(conv, 'handover_paged_at'))) return false;\n  if (!inOfficeHours(nowMs) || !inOfficeHours(nowMs - 10 * 60000)) return false;\n  const at = stampMs(conv, 'handover_at');\n  return !Number.isFinite(at) || nowMs - at >= 10 * 60000;\n}\n\nreturn waitingActions($('Fetch waiting handovers').all(), $input.all(), Date.now());"
+   }
+  },
+  {
+   "id": "hb-hand-to-person",
+   "name": "Hand to a person",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    1200,
+    660
+   ],
+   "parameters": {
+    "workflowId": {
+     "__rl": true,
+     "value": "oB66atFlWwtkSGgN",
+     "mode": "id"
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "conv_id": "={{ $('Waiting for a person?').item.json.conv_id }}",
+      "phone": "={{ $('Waiting for a person?').item.json.phone }}",
+      "reason": "",
+      "department": "",
+      "description": "",
+      "source": "",
+      "mode": "={{ $('Waiting for a person?').item.json.mode }}",
+      "now_override": ""
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "conv_id",
+       "displayName": "conv_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "number"
+      },
+      {
+       "id": "phone",
+       "displayName": "phone",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "reason",
+       "displayName": "reason",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "department",
+       "displayName": "department",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "description",
+       "displayName": "description",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "source",
+       "displayName": "source",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "mode",
+       "displayName": "mode",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "now_override",
+       "displayName": "now_override",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      },
+      {
+       "id": "channel",
+       "displayName": "channel",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string"
+      }
+     ]
+    },
+    "mode": "each",
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "hb-sticky-escalation",
+   "name": "Waiting handovers",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    240,
+    840
+   ],
+   "parameters": {
+    "width": 1180,
+    "height": 200,
+    "color": 4,
+    "content": "### Waiting handovers\nSecond job, same tick. Open conversations labelled `handover`, every page. A person ANSWERING (a Chatwoot user's public reply to the resident after the handover) ends it, at any hour -> `served`, which strips the handover labels. Not `waiting_since`: Chatwoot clears that on the bot's replies too, and that dropped 5 after-hours handovers on 1-2 Dec. Still waiting, in office hours: never paged -> page (the 09:00 sweep). An EMERGENCY only (14 Sep): 10 quiet minutes -> escalate1 (team + Management); 15 more -> escalate2 (every team). A name on the thread is NOT an answer. Rules: scripts/n8n_handover_rules.js, tested in CI; built by scripts/n8n_handback_escalate.py, so edit there."
+   }
+  },
+  {
+   "id": "hb-pick",
+   "name": "Handovers to check",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    480,
+    660
+   ],
+   "parameters": {
+    "jsCode": "// The hand-over rules of the minute ticker (\"Homies — Chatwoot handback\"), in one place.\n//\n//   \"Handovers to check\" and \"Waiting for a person?\"   scripts/n8n_handback_escalate.py\n//   \"Decide what to tell\" in \"Homies — Bot health watch\" scripts/n8n_bot_health.py (neverPaged)\n//   scripts/check_handover_sweep.test.ts                  CI, on every PR to main\n//\n// The scripts paste this whole file ahead of a one-line call in each Code node, so it holds\n// function declarations only: no imports, no exports, nothing at the top level that runs.\n//\n// 3 Dec 2026, chat #135. A hand-over is ANSWERED when a person (a Chatwoot user) sends the\n// resident a public reply after it started. It used to be \"waiting_since is empty\", and Chatwoot\n// 4.16.2 clears waiting_since on the agent bot's replies too. The bot keeps answering while a\n// hand-over waits (the owner's decision, 3 Sep), so the 09:00 sweep read every after-hours\n// hand-over as answered, marked it served and paged nobody: 5 dropped on 1-2 Dec. The test pins\n// that no code here reads waiting_since again.\n\n// --- labels in Hebrew (6 Dec) ---\n// 6 Dec (Homies' onboarding meeting: the labels in Hebrew): Chatwoot shows each label by its Hebrew name, and\n// the code keeps its English key. labelKey() reads a Hebrew name, or the old English one, as the key, and\n// labelHe() writes a key as its Hebrew name. The same three functions sit in every Code node that reads or\n// writes a label (scripts/n8n_labels_he.py pastes them; scripts/check_labels_he.test.ts holds them equal).\nfunction labelNames() {\n  return { 'handover': 'הועבר-לנציג', 'handover-collections': 'הועבר-לגבייה', 'handover-operations': 'הועבר-לתפעול',\n           'handover-management': 'הועבר-להנהלה', 'handover-service': 'הועבר-לשירות', 'after-hours': 'מחוץ-לשעות',\n           'escalated': 'לא-נענה-בזמן', 'bank-transfer': 'העברה-בנקאית', 'bot-off': 'בוט-כבוי' };\n}\nfunction labelKey(label) {\n  const names = labelNames();\n  return Object.keys(names).find((key) => names[key] === label) || label;\n}\nfunction labelHe(key) {\n  return labelNames()[key] || key;\n}\n// --- end labels ---\n\n// Israel's clock at a moment: day ('Sun'..'Sat'), hour 0-23, minute.\nfunction israelClock(ms) {\n  const parts = new Intl.DateTimeFormat('en-US', {\n    timeZone: 'Asia/Jerusalem', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',\n  }).formatToParts(new Date(ms));\n  const part = (type) => (parts.find((p) => p.type === type) || {}).value;\n  return { day: part('weekday'), hour: Number(part('hour')) % 24, minute: Number(part('minute')) };\n}\n\n// Office hours: Sunday to Thursday, 09:00-17:00 Israel time. The same line as the\n// sub-workflow's (scripts/n8n_handover.py): change one, change both.\nfunction inOfficeHours(ms) {\n  const t = israelClock(ms);\n  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(t.day) && t.hour >= 9 && t.hour < 17;\n}\n\n// An open conversation carrying the `handover` label (הועבר-לנציג).\nfunction isOpenHandover(conv) {\n  const c = conv || {};\n  return c.status === 'open' && Array.isArray(c.labels) && c.labels.map(labelKey).includes('handover');\n}\n\n// A stamp (custom attribute) as ms; NaN when it is missing or not a date.\nfunction stampMs(conv, key) {\n  const v = ((conv || {}).custom_attributes || {})[key];\n  return v ? Date.parse(String(v)) : NaN;\n}\n\n// A person answered the resident: a public reply from a Chatwoot user (not the agent bot, not a\n// private note, not a reply WhatsApp refused) sent at or after the hand-over's start. With no\n// start there is no \"after\", so nothing counts and the hand-over stays loud (it gets paged).\nfunction personAnswered(messages, sinceMs) {\n  if (!Number.isFinite(sinceMs)) return false;\n  const since = Math.floor(sinceMs / 1000);\n  return (messages || []).some((m) => !!m && m.message_type === 1 && !m.private\n    && (m.sender || {}).type === 'user' && m.status !== 'failed' && Number(m.created_at) >= since);\n}\n\n// What the sweep does about one hand-over now, from its messages: null, or { mode, waiting_minutes }.\n//   served     a person answered: the hand-over is over, at any hour (no note; its labels go)\n//   page       never paged and nobody answered: office hours only, so the 09:00 sweep\n//   escalate1  an emergency paged 10+ minutes ago, at level 0: team again + Management\n//   escalate2  an emergency paged 15+ minutes ago, at level 1: every team; the last step\n// Any other reason is paged once and then left for the team to work through (14 Sep).\nfunction waitingDecision(conv, messages, nowMs) {\n  if (!isOpenHandover(conv)) return null;\n  if (personAnswered(messages, stampMs(conv, 'handover_at'))) return { mode: 'served', waiting_minutes: null };\n  if (!inOfficeHours(nowMs)) return null;\n  const paged = stampMs(conv, 'handover_paged_at');\n  if (!Number.isFinite(paged)) return { mode: 'page', waiting_minutes: null };\n  const ca = conv.custom_attributes || {};\n  if (String(ca.handover_reason || '') !== 'emergency') return null;\n  const minutes = (nowMs - paged) / 60000;\n  const level = Number(ca.handover_escalation || 0);\n  if (level === 0 && minutes >= 10) return { mode: 'escalate1', waiting_minutes: Math.round(minutes) };\n  if (level === 1 && minutes >= 15) return { mode: 'escalate2', waiting_minutes: Math.round(minutes) };\n  return null;\n}\n\n// Whose messages the sweep reads this minute. Reading every open hand-over every minute would\n// store about 30 KB a hand-over in every run, so only those whose answer can change anything:\n//   - in office hours, one never paged (page it, unless a person answered) and an emergency\n//     still on the ladder;\n//   - at any hour, one with activity in the last 30 minutes, since a person's reply is activity.\nfunction worthReading(conv, nowMs) {\n  if (!isOpenHandover(conv)) return false;\n  if (inOfficeHours(nowMs)) {\n    if (!Number.isFinite(stampMs(conv, 'handover_paged_at'))) return true;\n    const ca = conv.custom_attributes || {};\n    if (String(ca.handover_reason || '') === 'emergency' && Number(ca.handover_escalation || 0) < 2) return true;\n  }\n  return nowMs - Number(conv.last_activity_at || 0) * 1000 <= 30 * 60000;\n}\n\n// The conversations in \"Fetch waiting handovers\": one item per page, each Chatwoot's\n// { data: { meta, payload } }. A conversation on two pages (activity reorders the list\n// between reads) is kept once.\nfunction conversationsIn(pages) {\n  const byId = new Map();\n  for (const page of pages || []) {\n    const payload = ((((page || {}).json || {}).data) || {}).payload;\n    for (const c of Array.isArray(payload) ? payload : []) if (c && !byId.has(c.id)) byId.set(c.id, c);\n  }\n  return [...byId.values()];\n}\n\n// Node \"Handovers to check\": one item per open hand-over worth reading this minute.\nfunction handoversToCheck(pages, nowMs) {\n  return conversationsIn(pages).filter((c) => worthReading(c, nowMs)).map((c) => ({ json: { conv_id: c.id } }));\n}\n\n// Node \"Waiting for a person?\": one item per hand-over to act on, for \"Hand to a person\".\n// `reads` are \"Read the messages\"' items, Chatwoot's { meta, payload } per conversation; one\n// that failed (no payload) is left for the next minute.\nfunction waitingActions(pages, reads, nowMs) {\n  const convs = new Map(conversationsIn(pages).map((c) => [c.id, c]));\n  const out = [];\n  const done = new Set();\n  for (const read of reads || []) {\n    const messages = ((read || {}).json || {}).payload;\n    if (!Array.isArray(messages) || !messages.length) continue;\n    const conv = convs.get(messages[0].conversation_id);\n    if (!conv || done.has(conv.id)) continue;\n    done.add(conv.id);\n    const d = waitingDecision(conv, messages, nowMs);\n    if (!d) continue;\n    out.push({ json: { conv_id: conv.id, mode: d.mode,\n                       phone: (((conv.meta || {}).sender || {}).phone_number) || '',\n                       waiting_minutes: d.waiting_minutes } });\n  }\n  return out;\n}\n\n// For the bot health watch: an open hand-over the team was never told about, 10 minutes or more\n// into office hours. The sweep pages within a minute of 09:00, or of the hand-over itself in\n// office hours, so one of these means the sweep is broken again.\nfunction neverPaged(conv, nowMs) {\n  if (!isOpenHandover(conv)) return false;\n  if (Number.isFinite(stampMs(conv, 'handover_paged_at'))) return false;\n  if (!inOfficeHours(nowMs) || !inOfficeHours(nowMs - 10 * 60000)) return false;\n  const at = stampMs(conv, 'handover_at');\n  return !Number.isFinite(at) || nowMs - at >= 10 * 60000;\n}\n\nreturn handoversToCheck($input.all(), Date.now());"
+   }
+  },
+  {
+   "id": "hb-read-messages",
+   "name": "Read the messages",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    720,
+    660
+   ],
+   "parameters": {
+    "url": "=https://chat.srv1879140.hstgr.cloud/api/v1/accounts/2/conversations/{{ $json.conv_id }}/messages",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 15000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "1qfgfvxwZ4MsUBBh",
+     "name": "Chatwoot admin (api_access_token)"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "onError": "continueRegularOutput"
+  }
+ ],
+ "connections": {
+  "Every minute": {
+   "main": [
+    [
+     {
+      "node": "Fetch open conversations",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Fetch waiting handovers",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Fetch open conversations": {
+   "main": [
+    [
+     {
+      "node": "Quiet for 15 minutes?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Quiet for 15 minutes?": {
+   "main": [
+    [
+     {
+      "node": "Unassign",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unassign": {
+   "main": [
+    [
+     {
+      "node": "Strip the bot-off label",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Fetch waiting handovers": {
+   "main": [
+    [
+     {
+      "node": "Handovers to check",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Waiting for a person?": {
+   "main": [
+    [
+     {
+      "node": "Hand to a person",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Handovers to check": {
+   "main": [
+    [
+     {
+      "node": "Read the messages",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read the messages": {
+   "main": [
+    [
+     {
+      "node": "Waiting for a person?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Jerusalem",
+  "errorWorkflow": "3Y5tKdDoXBcqgXxl"
+ },
+ "staticData": "<stripped: runtime state>",
+ "meta": null,
+ "nodeGroups": [],
+ "pinData": null,
+ "versionId": "14234fdf-b88b-453f-a778-ab1b30bfc981",
+ "activeVersionId": "14234fdf-b88b-453f-a778-ab1b30bfc981",
+ "versionCounter": 10,
+ "triggerCount": 1,
+ "sourceWorkflowId": null,
+ "shared": [
+  {
+   "updatedAt": "2026-08-21T11:28:36.760Z",
+   "createdAt": "2026-08-21T11:28:36.760Z",
+   "role": "workflow:owner",
+   "workflowId": "IVNR5iNn7bQS8JgP",
+   "projectId": "JMOPxETCwOLjmlSs",
+   "project": {
+    "updatedAt": "2026-08-04T14:53:36.559Z",
+    "createdAt": "2026-08-04T14:52:27.565Z",
+    "id": "JMOPxETCwOLjmlSs",
+    "name": "Assaf Clix <ygrant.gatchalian@gmail.com>",
+    "type": "personal",
+    "icon": null,
+    "description": null,
+    "customTelemetryTags": [],
+    "creatorId": "d0ae602a-3532-40ba-a87b-ff5617aa3ca5"
+   }
+  }
+ ],
+ "tags": [],
+ "activeVersion": {
+  "updatedAt": "2026-12-14T11:19:18.920Z",
+  "createdAt": "2026-12-14T11:19:18.920Z",
+  "versionId": "14234fdf-b88b-453f-a778-ab1b30bfc981",
+  "workflowId": "IVNR5iNn7bQS8JgP",
+  "nodes": [
+   {
+    "id": "hb-sticky",
+    "name": "Sticky Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -20
+    ],
+    "parameters": {
+     "content": "### Hand quiet conversations back to the bot\n\nAn agent takes a conversation (assign / `bot-off` label) and the bot goes\nquiet on it. If the thread then sits silent for **15 minutes**, this hands it\nback -- unassigns and strips the label -- so the resident's next message gets\nanswered instead of waiting on someone who left.\n\n15 min was chosen 21 Aug over the proposed 2: `last_activity_at` only moves on\nmessages, so a short limit steals threads from agents who are typing or on the\nphone. Resolved conversations are never touched.\n\nReads the first page of open conversations (25). Fine at today's volume;\npaginate before the pilot if handovers exceed that.\n\nThere is deliberately NO permanent opt-out yet: every handover expires. If a\nthread must stay human forever, that is a feature request, not a label.",
+     "height": 420,
+     "width": 480,
+     "color": 4
+    }
+   },
+   {
+    "id": "hb-tick",
+    "name": "Every minute",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     460
+    ],
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "minutes",
+        "minutesInterval": 1
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "hb-fetch",
+    "name": "Fetch open conversations",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     220,
+     460
+    ],
+    "parameters": {
+     "url": "https://chat.srv1879140.hstgr.cloud/api/v1/accounts/2/conversations",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "status",
+        "value": "open"
+       }
+      ]
+     },
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 15000
+     }
+    },
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "1qfgfvxwZ4MsUBBh",
+      "name": "Chatwoot admin (api_access_token)"
+     }
+    }
+   },
+   {
+    "id": "hb-filter",
+    "name": "Quiet for 15 minutes?",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+     440,
+     460
+    ],
+    "parameters": {
+     "jsCode": "\n// Which handed-over conversations have gone quiet?\n//\n// The bot is off on a conversation labelled bot-off (reply takeover v1, 14 Dec: a\n// person's reply puts it there; a name on the chat no longer counts). The same\n// signal the WhatsApp workflow's gate reads -- keep them in step.\n// 15 minutes of silence hands it back. last_activity_at moves on every\n// message either way, so an agent mid-conversation is never interrupted;\n// an agent who took a thread and left is overridden a quarter hour later.\n// --- labels in Hebrew (6 Dec) ---\n// 6 Dec (Homies' onboarding meeting: the labels in Hebrew): Chatwoot shows each label by its Hebrew name, and\n// the code keeps its English key. labelKey() reads a Hebrew name, or the old English one, as the key, and\n// labelHe() writes a key as its Hebrew name. The same three functions sit in every Code node that reads or\n// writes a label (scripts/n8n_labels_he.py pastes them; scripts/check_labels_he.test.ts holds them equal).\nfunction labelNames() {\n  return { 'handover': 'הועבר-לנציג', 'handover-collections': 'הועבר-לגבייה', 'handover-operations': 'הועבר-לתפעול',\n           'handover-management': 'הועבר-להנהלה', 'handover-service': 'הועבר-לשירות', 'after-hours': 'מחוץ-לשעות',\n           'escalated': 'לא-נענה-בזמן', 'bank-transfer': 'העברה-בנקאית', 'bot-off': 'בוט-כבוי' };\n}\nfunction labelKey(label) {\n  const names = labelNames();\n  return Object.keys(names).find((key) => names[key] === label) || label;\n}\nfunction labelHe(key) {\n  return labelNames()[key] || key;\n}\n// --- end labels ---\nconst LIMIT = 15 * 60;\nconst now = Math.floor(Date.now() / 1000);\nconst out = [];\nfor (const c of ($input.first().json.data?.payload ?? [])) {\n  // reply takeover v1 (14 Dec): only bot-off means the bot is off. A chat a person holds without having\n  // replied is the bot's already, so there is nothing to hand back, and it stays under that person's \"שלי\".\n  const labels = (c.labels ?? []).map(labelKey);\n  if (!labels.includes('bot-off')) continue;   // bot already on\n  // A handover keeps its labels, its team and its place in the ladder until a\n  // person ANSWERS it, and only the row below can tell: it reads the messages\n  // and marks it served, which strips the labels. A name on the thread is not\n  // an answer, and waiting_since is no sign of one (3 Dec: Chatwoot clears it\n  // on the bot's replies too).\n  if (labels.includes('handover')) continue;\n  const quiet = now - (c.last_activity_at ?? now);\n  if (quiet < LIMIT) continue;                              // still being worked\n  out.push({ json: {\n    conv_id: c.id,\n    // A person answered, so the handover is served: its labels go with bot-off.\n    keep_labels: labels.filter(l => l !== 'bot-off' && l !== 'after-hours' && l !== 'escalated' && !l.startsWith('handover')).map(labelHe),\n    quiet_minutes: Math.floor(quiet / 60),\n  }});\n}\nreturn out;\n"
+    }
+   },
+   {
+    "id": "hb-unassign",
+    "name": "Unassign",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     660,
+     460
+    ],
+    "parameters": {
+     "method": "POST",
+     "url": "=https://chat.srv1879140.hstgr.cloud/api/v1/accounts/2/conversations/{{ $json.conv_id }}/assignments",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify({ assignee_id: null }) }}",
+     "options": {
+      "timeout": 15000
+     }
+    },
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "1qfgfvxwZ4MsUBBh",
+      "name": "Chatwoot admin (api_access_token)"
+     }
+    }
+   },
+   {
+    "id": "hb-strip",
+    "name": "Strip the bot-off label",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     880,
+     460
+    ],
+    "parameters": {
+     "method": "POST",
+     "url": "=https://chat.srv1879140.hstgr.cloud/api/v1/accounts/2/conversations/{{ $('Quiet for 15 minutes?').item.json.conv_id }}/labels",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify({ labels: $('Quiet for 15 minutes?').item.json.keep_labels }) }}",
+     "options": {
+      "timeout": 15000
+     }
+    },
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "1qfgfvxwZ4MsUBBh",
+      "name": "Chatwoot admin (api_access_token)"
+     }
+    }
+   },
+   {
+    "id": "hb-fetch-waiting",
+    "name": "Fetch waiting handovers",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     240,
+     660
+    ],
+    "parameters": {
+     "url": "https://chat.srv1879140.hstgr.cloud/api/v1/accounts/2/conversations",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "status",
+        "value": "open"
+       },
+       {
+        "name": "labels[]",
+        "value": "הועבר-לנציג"
+       }
+      ]
+     },
+     "options": {
+      "timeout": 15000,
+      "pagination": {
+       "pagination": {
+        "paginationMode": "updateAParameterInEachRequest",
+        "parameters": {
+         "parameters": [
+          {
+           "type": "qs",
+           "name": "page",
+           "value": "={{ $pageCount + 1 }}"
+          }
+         ]
+        },
+        "paginationCompleteWhen": "other",
+        "completeExpression": "={{ ($response.body.data?.payload ?? []).length < 25 }}",
+        "limitPagesFetched": true,
+        "maxRequests": 20
+       }
+      }
+     }
+    },
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "1qfgfvxwZ4MsUBBh",
+      "name": "Chatwoot admin (api_access_token)"
+     }
+    },
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 3000
+   },
+   {
+    "id": "hb-waiting",
+    "name": "Waiting for a person?",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+     960,
+     660
+    ],
+    "parameters": {
+     "jsCode": "// The hand-over rules of the minute ticker (\"Homies — Chatwoot handback\"), in one place.\n//\n//   \"Handovers to check\" and \"Waiting for a person?\"   scripts/n8n_handback_escalate.py\n//   \"Decide what to tell\" in \"Homies — Bot health watch\" scripts/n8n_bot_health.py (neverPaged)\n//   scripts/check_handover_sweep.test.ts                  CI, on every PR to main\n//\n// The scripts paste this whole file ahead of a one-line call in each Code node, so it holds\n// function declarations only: no imports, no exports, nothing at the top level that runs.\n//\n// 3 Dec 2026, chat #135. A hand-over is ANSWERED when a person (a Chatwoot user) sends the\n// resident a public reply after it started. It used to be \"waiting_since is empty\", and Chatwoot\n// 4.16.2 clears waiting_since on the agent bot's replies too. The bot keeps answering while a\n// hand-over waits (the owner's decision, 3 Sep), so the 09:00 sweep read every after-hours\n// hand-over as answered, marked it served and paged nobody: 5 dropped on 1-2 Dec. The test pins\n// that no code here reads waiting_since again.\n\n// --- labels in Hebrew (6 Dec) ---\n// 6 Dec (Homies' onboarding meeting: the labels in Hebrew): Chatwoot shows each label by its Hebrew name, and\n// the code keeps its English key. labelKey() reads a Hebrew name, or the old English one, as the key, and\n// labelHe() writes a key as its Hebrew name. The same three functions sit in every Code node that reads or\n// writes a label (scripts/n8n_labels_he.py pastes them; scripts/check_labels_he.test.ts holds them equal).\nfunction labelNames() {\n  return { 'handover': 'הועבר-לנציג', 'handover-collections': 'הועבר-לגבייה', 'handover-operations': 'הועבר-לתפעול',\n           'handover-management': 'הועבר-להנהלה', 'handover-service': 'הועבר-לשירות', 'after-hours': 'מחוץ-לשעות',\n           'escalated': 'לא-נענה-בזמן', 'bank-transfer': 'העברה-בנקאית', 'bot-off': 'בוט-כבוי' };\n}\nfunction labelKey(label) {\n  const names = labelNames();\n  return Object.keys(names).find((key) => names[key] === label) || label;\n}\nfunction labelHe(key) {\n  return labelNames()[key] || key;\n}\n// --- end labels ---\n\n// Israel's clock at a moment: day ('Sun'..'Sat'), hour 0-23, minute.\nfunction israelClock(ms) {\n  const parts = new Intl.DateTimeFormat('en-US', {\n    timeZone: 'Asia/Jerusalem', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',\n  }).formatToParts(new Date(ms));\n  const part = (type) => (parts.find((p) => p.type === type) || {}).value;\n  return { day: part('weekday'), hour: Number(part('hour')) % 24, minute: Number(part('minute')) };\n}\n\n// Office hours: Sunday to Thursday, 09:00-17:00 Israel time. The same line as the\n// sub-workflow's (scripts/n8n_handover.py): change one, change both.\nfunction inOfficeHours(ms) {\n  const t = israelClock(ms);\n  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(t.day) && t.hour >= 9 && t.hour < 17;\n}\n\n// An open conversation carrying the `handover` label (הועבר-לנציג).\nfunction isOpenHandover(conv) {\n  const c = conv || {};\n  return c.status === 'open' && Array.isArray(c.labels) && c.labels.map(labelKey).includes('handover');\n}\n\n// A stamp (custom attribute) as ms; NaN when it is missing or not a date.\nfunction stampMs(conv, key) {\n  const v = ((conv || {}).custom_attributes || {})[key];\n  return v ? Date.parse(String(v)) : NaN;\n}\n\n// A person answered the resident: a public reply from a Chatwoot user (not the agent bot, not a\n// private note, not a reply WhatsApp refused) sent at or after the hand-over's start. With no\n// start there is no \"after\", so nothing counts and the hand-over stays loud (it gets paged).\nfunction personAnswered(messages, sinceMs) {\n  if (!Number.isFinite(sinceMs)) return false;\n  const since = Math.floor(sinceMs / 1000);\n  return (messages || []).some((m) => !!m && m.message_type === 1 && !m.private\n    && (m.sender || {}).type === 'user' && m.status !== 'failed' && Number(m.created_at) >= since);\n}\n\n// What the sweep does about one hand-over now, from its messages: null, or { mode, waiting_minutes }.\n//   served     a person answered: the hand-over is over, at any hour (no note; its labels go)\n//   page       never paged and nobody answered: office hours only, so the 09:00 sweep\n//   escalate1  an emergency paged 10+ minutes ago, at level 0: team again + Management\n//   escalate2  an emergency paged 15+ minutes ago, at level 1: every team; the last step\n// Any other reason is paged once and then left for the team to work through (14 Sep).\nfunction waitingDecision(conv, messages, nowMs) {\n  if (!isOpenHandover(conv)) return null;\n  if (personAnswered(messages, stampMs(conv, 'handover_at'))) return { mode: 'served', waiting_minutes: null };\n  if (!inOfficeHours(nowMs)) return null;\n  const paged = stampMs(conv, 'handover_paged_at');\n  if (!Number.isFinite(paged)) return { mode: 'page', waiting_minutes: null };\n  const ca = conv.custom_attributes || {};\n  if (String(ca.handover_reason || '') !== 'emergency') return null;\n  const minutes = (nowMs - paged) / 60000;\n  const level = Number(ca.handover_escalation || 0);\n  if (level === 0 && minutes >= 10) return { mode: 'escalate1', waiting_minutes: Math.round(minutes) };\n  if (level === 1 && minutes >= 15) return { mode: 'escalate2', waiting_minutes: Math.round(minutes) };\n  return null;\n}\n\n// Whose messages the sweep reads this minute. Reading every open hand-over every minute would\n// store about 30 KB a hand-over in every run, so only those whose answer can change anything:\n//   - in office hours, one never paged (page it, unless a person answered) and an emergency\n//     still on the ladder;\n//   - at any hour, one with activity in the last 30 minutes, since a person's reply is activity.\nfunction worthReading(conv, nowMs) {\n  if (!isOpenHandover(conv)) return false;\n  if (inOfficeHours(nowMs)) {\n    if (!Number.isFinite(stampMs(conv, 'handover_paged_at'))) return true;\n    const ca = conv.custom_attributes || {};\n    if (String(ca.handover_reason || '') === 'emergency' && Number(ca.handover_escalation || 0) < 2) return true;\n  }\n  return nowMs - Number(conv.last_activity_at || 0) * 1000 <= 30 * 60000;\n}\n\n// The conversations in \"Fetch waiting handovers\": one item per page, each Chatwoot's\n// { data: { meta, payload } }. A conversation on two pages (activity reorders the list\n// between reads) is kept once.\nfunction conversationsIn(pages) {\n  const byId = new Map();\n  for (const page of pages || []) {\n    const payload = ((((page || {}).json || {}).data) || {}).payload;\n    for (const c of Array.isArray(payload) ? payload : []) if (c && !byId.has(c.id)) byId.set(c.id, c);\n  }\n  return [...byId.values()];\n}\n\n// Node \"Handovers to check\": one item per open hand-over worth reading this minute.\nfunction handoversToCheck(pages, nowMs) {\n  return conversationsIn(pages).filter((c) => worthReading(c, nowMs)).map((c) => ({ json: { conv_id: c.id } }));\n}\n\n// Node \"Waiting for a person?\": one item per hand-over to act on, for \"Hand to a person\".\n// `reads` are \"Read the messages\"' items, Chatwoot's { meta, payload } per conversation; one\n// that failed (no payload) is left for the next minute.\nfunction waitingActions(pages, reads, nowMs) {\n  const convs = new Map(conversationsIn(pages).map((c) => [c.id, c]));\n  const out = [];\n  const done = new Set();\n  for (const read of reads || []) {\n    const messages = ((read || {}).json || {}).payload;\n    if (!Array.isArray(messages) || !messages.length) continue;\n    const conv = convs.get(messages[0].conversation_id);\n    if (!conv || done.has(conv.id)) continue;\n    done.add(conv.id);\n    const d = waitingDecision(conv, messages, nowMs);\n    if (!d) continue;\n    out.push({ json: { conv_id: conv.id, mode: d.mode,\n                       phone: (((conv.meta || {}).sender || {}).phone_number) || '',\n                       waiting_minutes: d.waiting_minutes } });\n  }\n  return out;\n}\n\n// For the bot health watch: an open hand-over the team was never told about, 10 minutes or more\n// into office hours. The sweep pages within a minute of 09:00, or of the hand-over itself in\n// office hours, so one of these means the sweep is broken again.\nfunction neverPaged(conv, nowMs) {\n  if (!isOpenHandover(conv)) return false;\n  if (Number.isFinite(stampMs(conv, 'handover_paged_at'))) return false;\n  if (!inOfficeHours(nowMs) || !inOfficeHours(nowMs - 10 * 60000)) return false;\n  const at = stampMs(conv, 'handover_at');\n  return !Number.isFinite(at) || nowMs - at >= 10 * 60000;\n}\n\nreturn waitingActions($('Fetch waiting handovers').all(), $input.all(), Date.now());"
+    }
+   },
+   {
+    "id": "hb-hand-to-person",
+    "name": "Hand to a person",
+    "type": "n8n-nodes-base.executeWorkflow",
+    "typeVersion": 1.2,
+    "position": [
+     1200,
+     660
+    ],
+    "parameters": {
+     "workflowId": {
+      "__rl": true,
+      "value": "oB66atFlWwtkSGgN",
+      "mode": "id"
+     },
+     "workflowInputs": {
+      "mappingMode": "defineBelow",
+      "value": {
+       "conv_id": "={{ $('Waiting for a person?').item.json.conv_id }}",
+       "phone": "={{ $('Waiting for a person?').item.json.phone }}",
+       "reason": "",
+       "department": "",
+       "description": "",
+       "source": "",
+       "mode": "={{ $('Waiting for a person?').item.json.mode }}",
+       "now_override": ""
+      },
+      "matchingColumns": [],
+      "schema": [
+       {
+        "id": "conv_id",
+        "displayName": "conv_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "number"
+       },
+       {
+        "id": "phone",
+        "displayName": "phone",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string"
+       },
+       {
+        "id": "reason",
+        "displayName": "reason",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string"
+       },
+       {
+        "id": "department",
+        "displayName": "department",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string"
+       },
+       {
+        "id": "description",
+        "displayName": "description",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string"
+       },
+       {
+        "id": "source",
+        "displayName": "source",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string"
+       },
+       {
+        "id": "mode",
+        "displayName": "mode",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string"
+       },
+       {
+        "id": "now_override",
+        "displayName": "now_override",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string"
+       },
+       {
+        "id": "channel",
+        "displayName": "channel",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "canBeUsedToMatch": true,
+        "type": "string"
+       }
+      ]
+     },
+     "mode": "each",
+     "options": {
+      "waitForSubWorkflow": true
+     }
+    },
+    "onError": "continueRegularOutput"
+   },
+   {
+    "id": "hb-sticky-escalation",
+    "name": "Waiting handovers",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     240,
+     840
+    ],
+    "parameters": {
+     "width": 1180,
+     "height": 200,
+     "color": 4,
+     "content": "### Waiting handovers\nSecond job, same tick. Open conversations labelled `handover`, every page. A person ANSWERING (a Chatwoot user's public reply to the resident after the handover) ends it, at any hour -> `served`, which strips the handover labels. Not `waiting_since`: Chatwoot clears that on the bot's replies too, and that dropped 5 after-hours handovers on 1-2 Dec. Still waiting, in office hours: never paged -> page (the 09:00 sweep). An EMERGENCY only (14 Sep): 10 quiet minutes -> escalate1 (team + Management); 15 more -> escalate2 (every team). A name on the thread is NOT an answer. Rules: scripts/n8n_handover_rules.js, tested in CI; built by scripts/n8n_handback_escalate.py, so edit there."
+    }
+   },
+   {
+    "id": "hb-pick",
+    "name": "Handovers to check",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+     480,
+     660
+    ],
+    "parameters": {
+     "jsCode": "// The hand-over rules of the minute ticker (\"Homies — Chatwoot handback\"), in one place.\n//\n//   \"Handovers to check\" and \"Waiting for a person?\"   scripts/n8n_handback_escalate.py\n//   \"Decide what to tell\" in \"Homies — Bot health watch\" scripts/n8n_bot_health.py (neverPaged)\n//   scripts/check_handover_sweep.test.ts                  CI, on every PR to main\n//\n// The scripts paste this whole file ahead of a one-line call in each Code node, so it holds\n// function declarations only: no imports, no exports, nothing at the top level that runs.\n//\n// 3 Dec 2026, chat #135. A hand-over is ANSWERED when a person (a Chatwoot user) sends the\n// resident a public reply after it started. It used to be \"waiting_since is empty\", and Chatwoot\n// 4.16.2 clears waiting_since on the agent bot's replies too. The bot keeps answering while a\n// hand-over waits (the owner's decision, 3 Sep), so the 09:00 sweep read every after-hours\n// hand-over as answered, marked it served and paged nobody: 5 dropped on 1-2 Dec. The test pins\n// that no code here reads waiting_since again.\n\n// --- labels in Hebrew (6 Dec) ---\n// 6 Dec (Homies' onboarding meeting: the labels in Hebrew): Chatwoot shows each label by its Hebrew name, and\n// the code keeps its English key. labelKey() reads a Hebrew name, or the old English one, as the key, and\n// labelHe() writes a key as its Hebrew name. The same three functions sit in every Code node that reads or\n// writes a label (scripts/n8n_labels_he.py pastes them; scripts/check_labels_he.test.ts holds them equal).\nfunction labelNames() {\n  return { 'handover': 'הועבר-לנציג', 'handover-collections': 'הועבר-לגבייה', 'handover-operations': 'הועבר-לתפעול',\n           'handover-management': 'הועבר-להנהלה', 'handover-service': 'הועבר-לשירות', 'after-hours': 'מחוץ-לשעות',\n           'escalated': 'לא-נענה-בזמן', 'bank-transfer': 'העברה-בנקאית', 'bot-off': 'בוט-כבוי' };\n}\nfunction labelKey(label) {\n  const names = labelNames();\n  return Object.keys(names).find((key) => names[key] === label) || label;\n}\nfunction labelHe(key) {\n  return labelNames()[key] || key;\n}\n// --- end labels ---\n\n// Israel's clock at a moment: day ('Sun'..'Sat'), hour 0-23, minute.\nfunction israelClock(ms) {\n  const parts = new Intl.DateTimeFormat('en-US', {\n    timeZone: 'Asia/Jerusalem', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',\n  }).formatToParts(new Date(ms));\n  const part = (type) => (parts.find((p) => p.type === type) || {}).value;\n  return { day: part('weekday'), hour: Number(part('hour')) % 24, minute: Number(part('minute')) };\n}\n\n// Office hours: Sunday to Thursday, 09:00-17:00 Israel time. The same line as the\n// sub-workflow's (scripts/n8n_handover.py): change one, change both.\nfunction inOfficeHours(ms) {\n  const t = israelClock(ms);\n  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(t.day) && t.hour >= 9 && t.hour < 17;\n}\n\n// An open conversation carrying the `handover` label (הועבר-לנציג).\nfunction isOpenHandover(conv) {\n  const c = conv || {};\n  return c.status === 'open' && Array.isArray(c.labels) && c.labels.map(labelKey).includes('handover');\n}\n\n// A stamp (custom attribute) as ms; NaN when it is missing or not a date.\nfunction stampMs(conv, key) {\n  const v = ((conv || {}).custom_attributes || {})[key];\n  return v ? Date.parse(String(v)) : NaN;\n}\n\n// A person answered the resident: a public reply from a Chatwoot user (not the agent bot, not a\n// private note, not a reply WhatsApp refused) sent at or after the hand-over's start. With no\n// start there is no \"after\", so nothing counts and the hand-over stays loud (it gets paged).\nfunction personAnswered(messages, sinceMs) {\n  if (!Number.isFinite(sinceMs)) return false;\n  const since = Math.floor(sinceMs / 1000);\n  return (messages || []).some((m) => !!m && m.message_type === 1 && !m.private\n    && (m.sender || {}).type === 'user' && m.status !== 'failed' && Number(m.created_at) >= since);\n}\n\n// What the sweep does about one hand-over now, from its messages: null, or { mode, waiting_minutes }.\n//   served     a person answered: the hand-over is over, at any hour (no note; its labels go)\n//   page       never paged and nobody answered: office hours only, so the 09:00 sweep\n//   escalate1  an emergency paged 10+ minutes ago, at level 0: team again + Management\n//   escalate2  an emergency paged 15+ minutes ago, at level 1: every team; the last step\n// Any other reason is paged once and then left for the team to work through (14 Sep).\nfunction waitingDecision(conv, messages, nowMs) {\n  if (!isOpenHandover(conv)) return null;\n  if (personAnswered(messages, stampMs(conv, 'handover_at'))) return { mode: 'served', waiting_minutes: null };\n  if (!inOfficeHours(nowMs)) return null;\n  const paged = stampMs(conv, 'handover_paged_at');\n  if (!Number.isFinite(paged)) return { mode: 'page', waiting_minutes: null };\n  const ca = conv.custom_attributes || {};\n  if (String(ca.handover_reason || '') !== 'emergency') return null;\n  const minutes = (nowMs - paged) / 60000;\n  const level = Number(ca.handover_escalation || 0);\n  if (level === 0 && minutes >= 10) return { mode: 'escalate1', waiting_minutes: Math.round(minutes) };\n  if (level === 1 && minutes >= 15) return { mode: 'escalate2', waiting_minutes: Math.round(minutes) };\n  return null;\n}\n\n// Whose messages the sweep reads this minute. Reading every open hand-over every minute would\n// store about 30 KB a hand-over in every run, so only those whose answer can change anything:\n//   - in office hours, one never paged (page it, unless a person answered) and an emergency\n//     still on the ladder;\n//   - at any hour, one with activity in the last 30 minutes, since a person's reply is activity.\nfunction worthReading(conv, nowMs) {\n  if (!isOpenHandover(conv)) return false;\n  if (inOfficeHours(nowMs)) {\n    if (!Number.isFinite(stampMs(conv, 'handover_paged_at'))) return true;\n    const ca = conv.custom_attributes || {};\n    if (String(ca.handover_reason || '') === 'emergency' && Number(ca.handover_escalation || 0) < 2) return true;\n  }\n  return nowMs - Number(conv.last_activity_at || 0) * 1000 <= 30 * 60000;\n}\n\n// The conversations in \"Fetch waiting handovers\": one item per page, each Chatwoot's\n// { data: { meta, payload } }. A conversation on two pages (activity reorders the list\n// between reads) is kept once.\nfunction conversationsIn(pages) {\n  const byId = new Map();\n  for (const page of pages || []) {\n    const payload = ((((page || {}).json || {}).data) || {}).payload;\n    for (const c of Array.isArray(payload) ? payload : []) if (c && !byId.has(c.id)) byId.set(c.id, c);\n  }\n  return [...byId.values()];\n}\n\n// Node \"Handovers to check\": one item per open hand-over worth reading this minute.\nfunction handoversToCheck(pages, nowMs) {\n  return conversationsIn(pages).filter((c) => worthReading(c, nowMs)).map((c) => ({ json: { conv_id: c.id } }));\n}\n\n// Node \"Waiting for a person?\": one item per hand-over to act on, for \"Hand to a person\".\n// `reads` are \"Read the messages\"' items, Chatwoot's { meta, payload } per conversation; one\n// that failed (no payload) is left for the next minute.\nfunction waitingActions(pages, reads, nowMs) {\n  const convs = new Map(conversationsIn(pages).map((c) => [c.id, c]));\n  const out = [];\n  const done = new Set();\n  for (const read of reads || []) {\n    const messages = ((read || {}).json || {}).payload;\n    if (!Array.isArray(messages) || !messages.length) continue;\n    const conv = convs.get(messages[0].conversation_id);\n    if (!conv || done.has(conv.id)) continue;\n    done.add(conv.id);\n    const d = waitingDecision(conv, messages, nowMs);\n    if (!d) continue;\n    out.push({ json: { conv_id: conv.id, mode: d.mode,\n                       phone: (((conv.meta || {}).sender || {}).phone_number) || '',\n                       waiting_minutes: d.waiting_minutes } });\n  }\n  return out;\n}\n\n// For the bot health watch: an open hand-over the team was never told about, 10 minutes or more\n// into office hours. The sweep pages within a minute of 09:00, or of the hand-over itself in\n// office hours, so one of these means the sweep is broken again.\nfunction neverPaged(conv, nowMs) {\n  if (!isOpenHandover(conv)) return false;\n  if (Number.isFinite(stampMs(conv, 'handover_paged_at'))) return false;\n  if (!inOfficeHours(nowMs) || !inOfficeHours(nowMs - 10 * 60000)) return false;\n  const at = stampMs(conv, 'handover_at');\n  return !Number.isFinite(at) || nowMs - at >= 10 * 60000;\n}\n\nreturn handoversToCheck($input.all(), Date.now());"
+    }
+   },
+   {
+    "id": "hb-read-messages",
+    "name": "Read the messages",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     660
+    ],
+    "parameters": {
+     "url": "=https://chat.srv1879140.hstgr.cloud/api/v1/accounts/2/conversations/{{ $json.conv_id }}/messages",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 15000
+     }
+    },
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "1qfgfvxwZ4MsUBBh",
+      "name": "Chatwoot admin (api_access_token)"
+     }
+    },
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 3000,
+    "onError": "continueRegularOutput"
+   }
+  ],
+  "connections": {
+   "Every minute": {
+    "main": [
+     [
+      {
+       "node": "Fetch open conversations",
+       "type": "main",
+       "index": 0
+      },
+      {
+       "node": "Fetch waiting handovers",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Fetch open conversations": {
+    "main": [
+     [
+      {
+       "node": "Quiet for 15 minutes?",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Quiet for 15 minutes?": {
+    "main": [
+     [
+      {
+       "node": "Unassign",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Unassign": {
+    "main": [
+     [
+      {
+       "node": "Strip the bot-off label",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Fetch waiting handovers": {
+    "main": [
+     [
+      {
+       "node": "Handovers to check",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Waiting for a person?": {
+    "main": [
+     [
+      {
+       "node": "Hand to a person",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Handovers to check": {
+    "main": [
+     [
+      {
+       "node": "Read the messages",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Read the messages": {
+    "main": [
+     [
+      {
+       "node": "Waiting for a person?",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  },
+  "nodeGroups": [],
+  "authors": "Assaf Clix",
+  "name": null,
+  "description": null,
+  "autosaved": false,
+  "workflowPublishHistory": [
+   {
+    "createdAt": "2026-12-14T11:19:18.982Z",
+    "id": 2332,
+    "workflowId": "IVNR5iNn7bQS8JgP",
+    "versionId": "14234fdf-b88b-453f-a778-ab1b30bfc981",
+    "event": "activated",
+    "userId": "d0ae602a-3532-40ba-a87b-ff5617aa3ca5"
+   },
+   {
+    "createdAt": "2026-12-14T11:19:18.960Z",
+    "id": 2331,
+    "workflowId": "IVNR5iNn7bQS8JgP",
+    "versionId": "14234fdf-b88b-453f-a778-ab1b30bfc981",
+    "event": "deactivated",
+    "userId": "d0ae602a-3532-40ba-a87b-ff5617aa3ca5"
+   }
+  ]
+ }
+}
