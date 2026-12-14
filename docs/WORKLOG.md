@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-14
 
+### The template video, made (the owner: "ok continue the video"), 16:12-16:55 UTC
+- `local/chatwoot-video/chatwoot-template-2026-12-14-he.mp4`: 83 s, 1920x1080, Hebrew, Ayala (sonic-3.6), for Homies' staff: why the template in chat 223 never arrived and what to send instead. The scenes: the title; the Dialer's note in a demo chat 223, whose "מה לעשות" names homies_request_update_he; the template the tenant was sent, with one grey tick, and a legend (one grey: WhatsApp accepted it; two grey: delivered; two blue: read); the template window, where hyy_h_m_pnyytk_dyyn_rlwwntyt reads MARKETING (WhatsApp limits those per person and holds some back); the two service templates, homies_request_update_he and homies_request_followup_he, both UTILITY; the update template sent with a one-line text; one tick, then two; the chat keeps הועבר-לנציג until then; still one tick after a few minutes, or an error: phone the tenant; the end card. Contact sheet `sheet-template-2026-12-14-he.png`.
+- Demo data only: the tenant, phone, address, amount, call time and staff are invented (`build_template.py`, on `build_week.py`'s pattern). The browser was never signed in. Guard proof 0: 6 non-GETs, none reached the server (the send answered in the browser, 5 aborted); the admin token, used on read-only GETs only, was absent from the page. Nothing went to WhatsApp or Chatwoot.
+- Voice (`voice_template.py`): 8 clips, 982 characters; "end" copied from voice-week. The Ronit guides' key answered 402 quota_exceeded (nothing charged), so the script now moves to the next key in the rule's order, Clix's main key, and the clips went on it. Transcribed back with faster-whisper: 88-100% word match, every miss a transcriber spelling (הגיעה→הגיע, וי אחד→V1); not re-voiced.
+- Two fixes along the way. Chatwoot draws a status tick only on a message with a WhatsApp id, so the demo messages carry a made-up one. The host's big script files stalled the first load (6 timeouts of 60 s), so the recorder now serves them from a local copy of the same build (`--asset-cache`, 237 files, checked against the host's manifest).
+- Not sent: the owner sends it to the group.
+
 ### The 12/14 report (the owner: /reporter, just after midnight on 15 Dec local time), 16:10 UTC
 - Through the reporter skill: 8 bullets and one "Will" line, in the day's order: the checks of 13 Dec's changes on real use, the tag rule, reply takeover v1, withteam v1 (test version), the Calls page, the Dialer hand-overs paging Collections, receipts v1, the template finding (WhatsApp refused 5 of the 16 marketing templates staff sent since 26 Nov), and the template video still to finish. Given in chat, nothing sent.
 

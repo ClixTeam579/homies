@@ -697,8 +697,9 @@ takeover v1 and would undo both. Why the template in 223 never arrived: it is
 MARKETING (`hyy_h_m_pnyytk_dyyn_rlwwntyt`), and Meta's per-user marketing
 limit refused it (131049); an approved template's category cannot be changed,
 so staff use the two UTILITY ones (`homies_request_update_he`, which the
-Dialer note names, and `homies_request_followup_he`). A short video on this
-is owed to the group (HANDOVER).
+Dialer note names, and `homies_request_followup_he`). A short Hebrew video
+for staff shows this on a demo copy of chat 223
+(`local/chatwoot-video/chatwoot-template-2026-12-14-he.mp4`, 14 Dec).
 Answering fires the ticker's
 `served` mode, which ENDS the handover by removing its labels, because merely
 skipping the tick would let the resident's next message restart the ladder on
