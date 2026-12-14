@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Build "Homies — Service email on a tag": a private note in Chatwoot that tags Gila or Yonatan emails the service mailbox.
+"""Build "Homies — Service email on a tag": a private note in Chatwoot that tags Gila or Yonatan emails the service mailbox,
+and (14 Dec) a note that tags a person gives a chat nobody holds to that person.
 
     python scripts/n8n_service_tag_email.py                     # dry run
     python scripts/n8n_service_tag_email.py --apply             # create, or update in place
@@ -7,7 +8,7 @@
     python scripts/n8n_service_tag_email.py --hook              # Chatwoot account 2 posts each new message to it
     python scripts/n8n_service_tag_email.py --prove             # end to end on a temporary copy and the SANDBOX
                                                                 # Chatwoot account: nothing emailed, nothing live touched
-    python scripts/n8n_service_tag_email.py --runs [N]          # the live workflow's last N runs, which ones emailed
+    python scripts/n8n_service_tag_email.py --runs [N]          # the live workflow's last N runs: emailed? assigned?
     python scripts/n8n_service_tag_email.py --unhook            # rollback: Chatwoot stops posting to it
     python scripts/n8n_service_tag_email.py --deactivate        # rollback: the workflow is switched off
 
@@ -18,12 +19,27 @@ it on), and the service mailbox's login (#24, מחלקת גבייה כללי) si
 ever get every tag of that whole team, which Yonatan asked not to have (10 Dec). So the tag is read here and the
 email is ours.
 
+WHY THE CHAT GOES TO THE PERSON TAGGED (14 Dec 2026, Eden in the Homies group; the owner: "can we fix that")
+"אני רואה שיונתן הקצה לי שיחה, בפועל היא מופיעה תחת "לא הוקצתה" ולא תחת שיחות "שלי"." Chat 207: the bot handed it
+to the שירות וגבייה team (team assigned, team tagged, no person), and Yonatan tagged Eden. A tag assigns nothing in
+Chatwoot, and "שלי" lists only chats assigned to you, so it sat under "לא הוקצתה" until Yonatan assigned it by hand.
+Now a private note written by a person that tags someone gives the chat to the first person tagged (never the
+writer), when no person holds the chat (the agent bot holding it, as Chatwoot does on a bot inbox, is no person). A
+chat a person already holds is never taken, team tags and the bot's own notes assign nothing, and the assignment is
+the bot's (the activity reads "...על ידי Homies bot"), which also sends Chatwoot's own "assigned to you" notice.
+A chat a person holds is a chat the WhatsApp bot stays quiet in (Sort's gate), exactly as when Yonatan assigns by
+hand; "Homies — Chatwoot handback" gives it back after 15 quiet minutes, or, while a hand-over waits (its label),
+once a person has answered the tenant.
+
 THE SHAPE
   Chatwoot account webhook, message_created only (one per account; --hook)
   -> "Chatwoot: a new message" (Webhook, basic auth from n8n's credential store, 200 on receipt)
-  -> "Read the note" (Edit Fields: is it a private note that tags Gila or Yonatan? the email's subject and text)
+  -> "Read the note" (Edit Fields: is it a private note that tags Gila or Yonatan? the email's subject and text;
+                      and does it tag a person on a chat nobody holds?)
   -> "Tags Gila or Yonatan?" (If; anything else ends here)
-  -> "Email the service mailbox" (SMTP, Brevo, three tries five seconds apart)
+     -> "Email the service mailbox" (SMTP, Brevo, three tries five seconds apart)
+  -> "Tags a person on a chat nobody holds?" (If, the second branch, run after the email's)
+     -> "Give the chat to the person tagged" (Chatwoot's assignments API, the bot's token, three tries)
 A run that fails goes to "Homies — Bot error alert" (feature 25), which emails ALERT_EMAIL.
 
 WHAT COUNTS
@@ -72,6 +88,8 @@ HOOK = "Chatwoot: a new message"
 READ = "Read the note"
 GATE = "Tags Gila or Yonatan?"
 MAIL = "Email the service mailbox"
+ASSIGN_GATE = "Tags a person on a chat nobody holds?"
+ASSIGN = "Give the chat to the person tagged"
 CHATWOOT_BASE = H.CHATWOOT.split("/api/", 1)[0]
 LIVE_ACCOUNT = 2
 # Chatwoot user id -> the name used when the tag's own text has none. Ids from GET /agents (13 Dec).
@@ -136,6 +154,42 @@ READ_JS = r"""={{ (() => {
 })() }}"""
 
 
+# 14 Dec: the second question about the same note (see WHY THE CHAT GOES TO THE PERSON TAGGED). It returns
+# {to: null, why} for anything else, else {to: <user id>, conversation: <display id>}.
+ASSIGN_JS = r"""={{ (() => {
+  const ACCOUNT = __ACCOUNT__;
+  const b = $json.body || {};
+  if (b.event !== 'message_created' || b.private !== true || Number((b.account || {}).id) !== ACCOUNT) {
+    return { to: null, why: 'not a private note in account ' + ACCOUNT };
+  }
+  const writer = b.sender || {};
+  if (writer.type !== 'user') return { to: null, why: 'not written by a person' };
+  const conv = b.conversation || {};
+  const meta = conv.meta || {};
+  const a = meta.assignee;
+  const t = meta.assignee_type || conv.assignee_type;
+  // Only a PERSON holds a chat: Chatwoot gives a bot-inbox chat to the agent bot itself. The same three-way test as
+  // the hand-over's and the handback's (scripts/n8n_handover.py).
+  if (a && (a.type ? a.type === 'user' : (t ? t === 'User' : !a.outgoing_url))) {
+    return { to: null, why: 'a person already holds the chat' };
+  }
+  const re = /\[[^\]]*\]\(mention:\/\/user\/(\d+)\/[^)]*\)/g;
+  let m;
+  while ((m = re.exec(String(b.content || ''))) !== null) {
+    if (m[1] !== String(writer.id)) {
+      return { to: Number(m[1]), conversation: conv.id, why: 'a person tagged on a chat nobody holds' };
+    }
+  }
+  return { to: null, why: 'no tag of a person' };
+})() }}"""
+
+
+def assign_expr(account):
+    body = ASSIGN_JS.replace("__ACCOUNT__", str(int(account)))
+    assert "}}" not in body[:-2], "a '}}' inside the expression would end it early"
+    return body
+
+
 def read_expr(account, targets=None, teams=None):
     body = (READ_JS.replace("__TARGETS__", json.dumps(targets or TARGETS, ensure_ascii=False))
             .replace("__TEAMS__", json.dumps(TEAM_TAGS if teams is None else teams, ensure_ascii=False))
@@ -145,17 +199,21 @@ def read_expr(account, targets=None, teams=None):
     return body
 
 
-def workflow(to, smtp_id, cred_id, account=LIVE_ACCOUNT, error_wf=None):
+def workflow(to, smtp_id, cred_id, account=LIVE_ACCOUNT, error_wf=None, conversations=None, cw_cred=None):
+    conversations = conversations or H.CHATWOOT      # .../accounts/2/conversations/
+    cw_cred = cw_cred or H.BOT_CRED                  # the agent bot's token: the activity says "Homies bot"
     nodes = [
         {"id": "svctag-sticky", "name": "Why the service mailbox gets an email",
          "type": "n8n-nodes-base.stickyNote", "typeVersion": 1, "position": [0, -300],
-         "parameters": {"width": 960, "height": 240, "color": 4, "content":
-             "### Service email on a tag (13 Dec)\n"
+         "parameters": {"width": 960, "height": 260, "color": 4, "content":
+             "### Service email on a tag (13 Dec), and the chat to the person tagged (14 Dec)\n"
              "Yonatan: the service email should be told when Gila or Yonatan is tagged, so nothing handled "
-             "online falls through. Chatwoot emails a tag only to the person tagged, so Chatwoot's account "
-             "webhook posts every new message here (basic auth) and a private note that tags Gila (user 26) or "
-             "Yonatan (user 25), by someone else, becomes one email to SERVICE_EMAIL with the note and the "
-             "chat's link. Team tags do not count (Homies to say). Built by scripts/n8n_service_tag_email.py."}},
+             "online falls through. Chatwoot's account webhook posts every new message here (basic auth) and a "
+             "private note that tags Gila (user 26) or Yonatan (user 25), by someone else, becomes one email to "
+             "SERVICE_EMAIL with the note and the chat's link. Team tags do not count (Homies to say).\n"
+             "Eden: a tag sat under 'unassigned', since a tag assigns nothing. So a person's note that tags "
+             "someone gives a chat no person holds to the first one tagged (never the writer, never a chat "
+             "someone holds). Built by scripts/n8n_service_tag_email.py."}},
         {"id": "svctag-webhook", "name": HOOK, "type": "n8n-nodes-base.webhook",
          "typeVersion": 2, "position": [0, 0], "webhookId": "homies-service-tag-v1",
          "parameters": {"httpMethod": "POST", "path": WEBHOOK_PATH,
@@ -164,7 +222,8 @@ def workflow(to, smtp_id, cred_id, account=LIVE_ACCOUNT, error_wf=None):
         {"id": "svctag-read", "name": READ, "type": "n8n-nodes-base.set", "typeVersion": 3.4,
          "position": [240, 0],
          "parameters": {"assignments": {"assignments": [
-             {"id": "alert", "name": "alert", "type": "object", "value": read_expr(account)}]},
+             {"id": "alert", "name": "alert", "type": "object", "value": read_expr(account)},
+             {"id": "assign", "name": "assign", "type": "object", "value": assign_expr(account)}]},
              "includeOtherFields": False, "options": {}}},
         H.if_node(GATE, (480, 0), "={{ $json.alert.send === true }}", "svctag-gate"),
         {"id": "svctag-mail", "name": MAIL, "type": "n8n-nodes-base.emailSend",
@@ -174,14 +233,25 @@ def workflow(to, smtp_id, cred_id, account=LIVE_ACCOUNT, error_wf=None):
                         "subject": "={{ $json.alert.subject }}", "emailFormat": "text",
                         "text": "={{ $json.alert.text }}", "options": {"appendAttribution": False}},
          "credentials": {"smtp": {"id": smtp_id, "name": "Homies Brevo SMTP"}}},
+        H.if_node(ASSIGN_GATE, (480, 240), "={{ $json.assign.to != null }}", "svctag-assign-gate"),
+        {"id": "svctag-assign", "name": ASSIGN, "type": "n8n-nodes-base.httpRequest",
+         "typeVersion": 4.2, "position": [720, 240],
+         "retryOnFail": True, "maxTries": 3, "waitBetweenTries": 5000,
+         "parameters": {"method": "POST",
+                        "url": "=" + conversations + "{{ $json.assign.conversation }}/assignments",
+                        "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
+                        "sendBody": True, "specifyBody": "json",
+                        "jsonBody": "={{ JSON.stringify({ assignee_id: $json.assign.to }) }}",
+                        "options": {"timeout": 15000}},
+         "credentials": cw_cred},
     ]
     link = lambda name: [{"node": name, "type": "main", "index": 0}]  # noqa: E731
     settings = {"executionOrder": "v1", "timezone": "Asia/Jerusalem"}
     if error_wf:
         settings["errorWorkflow"] = error_wf
     return {"name": WF_NAME, "nodes": nodes, "settings": settings,
-            "connections": {HOOK: {"main": [link(READ)]}, READ: {"main": [link(GATE)]},
-                            GATE: {"main": [link(MAIL), []]}}}
+            "connections": {HOOK: {"main": [link(READ)]}, READ: {"main": [link(GATE) + link(ASSIGN_GATE)]},
+                            GATE: {"main": [link(MAIL), []]}, ASSIGN_GATE: {"main": [link(ASSIGN), []]}}}
 
 
 def find(name=WF_NAME):
@@ -286,6 +356,7 @@ def run_view(run):
     body = out(HOOK).get("body") or {}
     return {"id": run.get("id"), "status": run.get("status"), "msg": body.get("id"), "body": body,
             "alert": out(READ).get("alert") or {}, "mailed": MAIL in ran, "mail": out(MAIL),
+            "assign": out(READ).get("assign") or {}, "assigned": ASSIGN in ran, "assigned_to": out(ASSIGN),
             "error": ((((run.get("data") or {}).get("resultData") or {}).get("error") or {}).get("message"))}
 
 
@@ -303,13 +374,20 @@ def show_runs(e):
     print("%s (%s, on=%s): last %d runs" % (WF_NAME, live["id"], live.get("active"), len(rs)))
     for r in rs:
         a = r["alert"]
-        print("  run %s %-7s message %-8s %s" % (r["id"], r["status"], r["msg"],
+        g = r["assign"]
+        print("  run %s %-7s message %-8s %s | %s" % (r["id"], r["status"], r["msg"],
               ("EMAILED, chat %s, accepted=%s" % (a.get("conversation"), bool(r["mail"].get("accepted"))))
-              if r["mailed"] else ("no email: %s" % (a.get("why") or r["error"] or "-"))))
+              if r["mailed"] else ("no email: %s" % (a.get("why") or r["error"] or "-")),
+              ("CHAT %s GIVEN to user %s" % (g.get("conversation"), g.get("to"))) if r["assigned"]
+              else ("no assignment: %s" % (g.get("why") or "-"))))
 
 
 def prove(e):
     """End to end on a temporary copy pointed at the SANDBOX Chatwoot account. Nothing is emailed.
+
+    14 Dec: the email's notes go on a chat the writer already holds, so the new branch leaves them alone; then a
+    second part writes as the owner's login (user 2, an administrator of the sandbox too) and tags the sandbox's own
+    admin seat, so the assignment's notices go to our own seats only, and reads each chat's holder back.
 
     The copy's email node is a pass-through of the same name and its webhook has a path of its own; a temporary
     account webhook in the sandbox account posts to it; both are deleted at the end. The notes tag users 25 and 26,
@@ -328,7 +406,9 @@ def prove(e):
     e = W.env()
 
     path = "homies-service-tag-test-" + secrets.token_hex(6)
-    wf = workflow("service@example.invalid", "UNUSED", cred, account=int(acct))
+    wf = workflow("service@example.invalid", "UNUSED", cred, account=int(acct),
+                  conversations="%s/api/v1/accounts/%s/conversations/" % (CHATWOOT_BASE, acct),
+                  cw_cred={"httpHeaderAuth": {"id": e["SANDBOX_N8N_CRED_BOT"].strip(), "name": "SANDBOX Chatwoot bot"}})
     for n in wf["nodes"]:
         if n["name"] == MAIL:
             n.clear()
@@ -348,7 +428,9 @@ def prove(e):
               or made["contact"]["contact_inboxes"][0]["source_id"])
     conv = cw_call(base, tok, "POST", "/conversations", {"source_id": source, "inbox_id": inbox,
                                                          "contact_id": contact, "status": "open"})["id"]
-    print("sandbox  : test contact, chat %d" % conv)
+    seat = int(e["SANDBOX_CW_ADMIN_USER_ID"])       # the sandbox's own admin seat, who writes the email's notes
+    cw_call(base, tok, "POST", "/conversations/%d/assignments" % conv, {"assignee_id": seat})
+    print("sandbox  : test contact, chat %d, held by the writer (user %d)" % (conv, seat))
     gila = "[@גילה](mention://user/26/%D7%92%D7%99%D7%9C%D7%94)"
     yonatan = "[@יונתן ניוברג](mention://user/25/%D7%99%D7%95%D7%A0%D7%AA%D7%9F)"
     notes = [  # (what, text, emails?, names the email must carry)
@@ -361,6 +443,7 @@ def prove(e):
     hid = W.api("POST", "/api/v1/workflows", wf)["id"]
     hook_id = None
     good = True
+    chats = [conv]
     try:
         W.api("POST", "/api/v1/workflows/%s/activate" % hid)
         time.sleep(2)
@@ -463,13 +546,124 @@ def prove(e):
                 said = ("email: %s" % a.get("subject")) if r["mailed"] else "no email (%s)" % a.get("why")
             good = good and ok
             print("%s %s: %s" % ("PASS" if ok else "FAIL", what, said))
+        quiet = [r for r in seen.values() if r["assigned"]] + [r for r in by_msg.values() if r["assigned"]]
+        ok = not quiet
+        good = good and ok
+        print("%s the email's notes, on a chat someone holds, assigned nothing%s"
+              % ("PASS" if ok else "FAIL", "" if ok else ": %s" % [r["msg"] for r in quiet]))
+
+        # 14 Dec, the second branch, on real Chatwoot posts.
+        live_tok = e["CHATWOOT_API_TOKEN"].strip()
+        writer = cw_call(e["CHATWOOT_URL"].strip().rstrip("/"), live_tok, "GET", "/api/v1/profile")["id"]
+        if writer == seat or writer not in members or seat not in members:
+            raise SystemExit("REFUSING: the writer and the seat tagged must be two people of the sandbox account")
+        team = json.loads(e["SANDBOX_CW_TEAMS"])["service"]
+
+        def new_chat(label):
+            made2 = cw_call(base, tok, "POST", "/contacts", {
+                "name": "Service tag assign test %s %s" % (label, time.strftime("%H%M%S")), "inbox_id": inbox,
+                "phone_number": "+972501%06d" % secrets.randbelow(1000000)})["payload"]
+            src2 = ((made2.get("contact_inbox") or {}).get("source_id")
+                    or made2["contact"]["contact_inboxes"][0]["source_id"])
+            return cw_call(base, tok, "POST", "/conversations", {"source_id": src2, "inbox_id": inbox,
+                                                                 "contact_id": made2["contact"]["id"],
+                                                                 "status": "open"})["id"]
+
+        def holder(chat):
+            """The PERSON holding the chat, or None (Chatwoot gives a bot-inbox chat to the agent bot itself)."""
+            meta = (cw_call(base, tok, "GET", "/conversations/%d" % chat) or {}).get("meta") or {}
+            a = meta.get("assignee") or {}
+            person = a and (a.get("type") == "user" if a.get("type") else meta.get("assignee_type") == "User")
+            return a.get("id") if person else None
+
+        chat_a, chat_b = new_chat("A"), new_chat("B")
+        chats += [chat_a, chat_b]
+        cw_call(base, tok, "POST", "/conversations/%d/assignments" % chat_a, {"team_id": team})
+        print("sandbox  : chat %d with a team and no person (chat 207's case), chat %d with neither; writer user %d,"
+              " the seat tagged user %d" % (chat_a, chat_b, writer, seat))
+        seat_tag = "[@בדיקה](mention://user/%d/x)" % seat
+        self_tag = "[@אני](mention://user/%d/x)" % writer
+        real = [  # (what, chat, text, given to)
+            ("a tag of a person on a chat with a team and no person", chat_a, seat_tag + " בדיקה: השיחה אמורה לעבור אליך",
+             seat),
+            ("a team tag on a chat nobody holds", chat_b, "[@צוות](mention://team/999999/x) בדיקה", None),
+            ("a note with no tag on a chat nobody holds", chat_b, "בדיקה בלי תיוג", None),
+            ("a self-tag on a chat nobody holds", chat_b, self_tag + " בדיקה", None),
+        ]
+        aids = {}
+        for what, chat, text, _ in real:
+            aids[what] = cw_call(base, live_tok, "POST", "/conversations/%d/messages" % chat,
+                                 {"content": text, "message_type": "outgoing", "private": True})["id"]
+        got = {}
+        for _ in range(20):
+            time.sleep(3)
+            got = {r["msg"]: r for r in runs(hid)}
+            if all(i in got for i in aids.values()):
+                break
+        for what, chat, text, to in real:
+            r = got.get(aids[what])
+            if r is None:
+                ok, said = False, "no run"
+            else:
+                now = holder(chat)
+                g = r["assign"]
+                ok = (r["status"] == "success" and r["assigned"] == (to is not None) and now == to
+                      and (to is None or (g.get("to") == to and g.get("conversation") == chat)))
+                said = (("given to user %s; Chatwoot now shows user %s" % (g.get("to"), now)) if r["assigned"]
+                        else ("nothing assigned (%s); Chatwoot shows %s" % (g.get("why"), now)))
+            good = good and ok
+            print("%s %s: %s" % ("PASS" if ok else "FAIL", what, said))
+        first_a = (got.get(aids[real[0][0]]) or {}).get("body")
+        if not first_a:
+            raise SystemExit("\nRESULT: NOT as it should be, see FAIL")
+
+        def avariant(n, **change):
+            v = json.loads(json.dumps(first_a))
+            v["id"] = 990000100 + n
+            for k, val in change.items():
+                v[k] = val
+            return v
+
+        held = json.loads(json.dumps(first_a.get("conversation") or {}))
+        held.setdefault("meta", {})["assignee"] = {"id": writer, "name": "x", "type": "user"}
+        held["meta"]["assignee_type"] = "User"
+        made_up_a = [  # (what, body, given to)
+            ("the bot's own note tagging a person", avariant(1, sender={"id": 1, "type": "agent_bot"}), None),
+            ("a tag of a person on a chat someone holds", avariant(2, conversation=held), None),
+            ("a public message tagging a person", avariant(3, private=False), None),
+            ("the writer tags himself, then the seat", avariant(4, content=self_tag + " " + seat_tag), seat),
+        ]
+        for _, body, _ in made_up_a:
+            post(body)
+        seen_a = {}
+        for _ in range(10):
+            time.sleep(2)
+            seen_a = {r["msg"]: r for r in runs(hid)}
+            if all(body["id"] in seen_a for _, body, _ in made_up_a):
+                break
+        for what, body, to in made_up_a:
+            r = seen_a.get(body["id"])
+            if r is None:
+                ok, said = False, "no run"
+            else:
+                g = r["assign"]
+                ok = r["status"] == "success" and r["assigned"] == (to is not None) and g.get("to") == to
+                said = ("given to user %s" % g.get("to")) if r["assigned"] else "nothing assigned (%s)" % g.get("why")
+            good = good and ok
+            print("%s %s: %s" % ("PASS" if ok else "FAIL", what, said))
+        ok = holder(chat_a) == seat
+        good = good and ok
+        print("%s chat %d is still the seat's after the second assignment: user %s" % ("PASS" if ok else "FAIL",
+                                                                                      chat_a, holder(chat_a)))
     finally:
         if hook_id:
             cw_call(base, tok, "DELETE", "/webhooks/%s" % hook_id)
         W.api("DELETE", "/api/v1/workflows/%s" % hid)
-        cw_call(base, tok, "POST", "/conversations/%d/toggle_status" % conv, {"status": "resolved"})
-        print("cleanup  : sandbox webhook and temporary workflow deleted, chat %d resolved" % conv)
-    print("\nRESULT: %s" % ("a tag of Gila or Yonatan emails, and nothing else does" if good
+        for c in chats:
+            cw_call(base, tok, "POST", "/conversations/%d/toggle_status" % c, {"status": "resolved"})
+        print("cleanup  : sandbox webhook and temporary workflow deleted, chats %s resolved" % chats)
+    print("\nRESULT: %s" % ("a tag of Gila or Yonatan emails, a person's tag gives a chat nobody holds to the person"
+                            " tagged, and nothing else does either" if good
                             else "NOT as it should be, see FAIL"))
     if not good:
         raise SystemExit(1)
