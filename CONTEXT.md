@@ -4457,7 +4457,7 @@ the reason for Claude-played runs is the owner's rule on OpenRouter credit, not 
       - Read it through `https://vercel.com/api/logs/request-logs?projectId=…&ownerId=<team>&deploymentId=…&startDate=…&endDate=…` with `VERCEL_ADMIN_KEY`.
       - Vercel refuses `VERCEL_TOKEN` and `VERCEL_API` since at least 2 Nov. The runtime-logs API only streams new lines.
     - **Tokomni has no status API, and the page does not store presses.** Whether an accepted press rang and was answered shows only as a call on Yariv's Vapi (`scripts/tokomni_lead.py --check`, the last two hours). No call means nobody pressed, List 2 is stopped, or nobody answered.
-    - **An answered dialer call lands in the dashboard's call log as outgoing (since v132, 29 Oct).** Vapi calls every call on 208 `inboundPhoneCall`, so `callDirection` in `route.ts` takes a dialer call by its `dialer-` name first, then Vapi's type, then the assistant for a web call. The tenant (`resident_id` from the router), the transcript and the summary come with it. A ring nobody answers never reaches Vapi and leaves no row.
+    - **An answered dialer call lands in the dashboard's call log as outgoing (since v132, 29 Oct).** Vapi calls every call on 208 `inboundPhoneCall`, so `callDirection` in `route.ts` takes a dialer call by its `dialer-` name first, then Vapi's type, then the assistant for a web call. The tenant (`resident_id` from the router), the transcript and the summary come with it. Since 14 Dec (PR #68) the Calls page shows that tenant's name, building and flat, and a summary's Hebrew sentence only: Vapi's summary model (our `summaryPlan` prompt, Vapi's default model) twice wrote its English check of the prompt's rules first, and `dashboard/lib/summary.ts` takes it off on display; the stored summary is untouched. A ring nobody answers never reaches Vapi and leaves no row.
   - **One bot extension means one call at a time.** While the bot talks, the dialer rings nobody. List 2 rings 2 numbers per free agent, so a second tenant who answers waits in Omni's queue until the bot is free. The alternatives are a ratio of 1 (nobody waits, slower) or more extensions as agents (calls in parallel, more cost). Not decided yet. **Since 25 Nov the dashboard's dialer (feature 23) never puts a second lead in List 2**, so the ratio no longer matters for it.
   - **The dashboard's dialer (feature 23, LIVE 25 Nov, PR #23): real tenants who owe, one at a time** (the owner: *"we need to have an actual dialer section there not just the dialer test"*, then *"ok build it"*).
     - **A press is the only way in.** A signed-in person ticks tenants on `/dialer` (or presses Call on one row); each becomes a waiting row in `dialer_calls` (migration 043). Nothing else adds to it, and the email that pressed is read from the session.
@@ -6446,7 +6446,11 @@ gitignored; the v5 file we had was rev 1.9).
     UTC** (the owner: "ok apply the chatbot rule to the voice agent as well"): the same words, and
     `transfer_to_human` with `bank_transfer` pages Collections in the Voice inbox (debt-tools v162, PR #17),
     written from the call because that tool has no free text. The debt agent's other hand-overs still page
-    nobody; they reach `call_outcomes` and the call list only.
+    nobody; they reach `call_outcomes` and the call list only. **14 Dec (Yariv: "where did the bot pass it to the team? to whom?"):** nor is a
+    promise with no tool caught on a Dialer call, because debt-tools' end-of-call backstop runs only for the incoming agent
+    (`if (isIntake(ctx))`). That day three Dialer tenants were told someone would get back to them and nobody was paged
+    (07:44 language, 08:56 ownership, 11:13 UTC no tool). Paging Collections for every Dialer hand-over, and the backstop
+    on Dialer calls, wait on the owner's go.
     - **When a turn has two notes** ("a representative, and I want to pay by transfer" calls notify_team
       with caller_request and bank_transfer), "Let the team know" takes the bank_transfer call, so the
       note still goes to Collections. Any other turn takes the first call, as before.
