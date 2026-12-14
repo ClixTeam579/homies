@@ -13,6 +13,11 @@
 // hand-over waits (the owner's decision, 3 Sep), so the 09:00 sweep read every after-hours
 // hand-over as answered, marked it served and paged nobody: 5 dropped on 1-2 Dec. The test pins
 // that no code here reads waiting_since again.
+//
+// 14 Dec 2026, chats 223 and 224 (receipts v1). On WhatsApp the reply must also have REACHED the
+// resident: WhatsApp's receipt says delivered or read. Two Dialer hand-overs went to tenants who had
+// never written on WhatsApp; a person sent each a template, WhatsApp accepted it ("sent") and never
+// delivered it, and the sweep closed both hand-overs a minute later, labels and all.
 
 // --- labels in Hebrew (6 Dec) ---
 // 6 Dec (Homies' onboarding meeting: the labels in Hebrew): Chatwoot shows each label by its Hebrew name, and
@@ -61,14 +66,30 @@ function stampMs(conv, key) {
   return v ? Date.parse(String(v)) : NaN;
 }
 
+// A WhatsApp conversation: there WhatsApp reports what became of each message (sent, delivered,
+// read, failed). The Voice inbox reports nothing after "sent".
+function isWhatsapp(conv) {
+  return (((conv || {}).meta || {}).channel) === 'Channel::Whatsapp';
+}
+
+// A message from our side reached the resident. On WhatsApp only WhatsApp's receipt says so:
+// delivered or read. "sent" means WhatsApp accepted it and no more: a template to a tenant who
+// never wrote can stay "sent" for good (14 Dec, chats 223 and 224), and a refusal can turn it
+// "failed" minutes later (29 Nov, chats 114 and 117, after the sweep had closed them). A receipt
+// that never comes keeps the hand-over open: loud, never silent. Elsewhere, anything not refused.
+function reachedResident(m, conv) {
+  if (isWhatsapp(conv)) return m.status === 'delivered' || m.status === 'read';
+  return m.status !== 'failed';
+}
+
 // A person answered the resident: a public reply from a Chatwoot user (not the agent bot, not a
-// private note, not a reply WhatsApp refused) sent at or after the hand-over's start. With no
+// private note) sent at or after the hand-over's start, that reached the resident (above). With no
 // start there is no "after", so nothing counts and the hand-over stays loud (it gets paged).
-function personAnswered(messages, sinceMs) {
+function personAnswered(messages, sinceMs, conv) {
   if (!Number.isFinite(sinceMs)) return false;
   const since = Math.floor(sinceMs / 1000);
   return (messages || []).some((m) => !!m && m.message_type === 1 && !m.private
-    && (m.sender || {}).type === 'user' && m.status !== 'failed' && Number(m.created_at) >= since);
+    && (m.sender || {}).type === 'user' && Number(m.created_at) >= since && reachedResident(m, conv));
 }
 
 // What the sweep does about one hand-over now, from its messages: null, or { mode, waiting_minutes }.
@@ -79,7 +100,7 @@ function personAnswered(messages, sinceMs) {
 // Any other reason is paged once and then left for the team to work through (14 Sep).
 function waitingDecision(conv, messages, nowMs) {
   if (!isOpenHandover(conv)) return null;
-  if (personAnswered(messages, stampMs(conv, 'handover_at'))) return { mode: 'served', waiting_minutes: null };
+  if (personAnswered(messages, stampMs(conv, 'handover_at'), conv)) return { mode: 'served', waiting_minutes: null };
   if (!inOfficeHours(nowMs)) return null;
   const paged = stampMs(conv, 'handover_paged_at');
   if (!Number.isFinite(paged)) return { mode: 'page', waiting_minutes: null };

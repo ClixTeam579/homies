@@ -1,9 +1,20 @@
 # -*- coding: utf-8 -*-
 """Teach the minute ticker to page waiting handovers, and never to steal them.
 
-    python scripts/n8n_handback_escalate.py              # dry run
-    python scripts/n8n_handback_escalate.py --apply      # write it
-    python scripts/n8n_handback_escalate.py --restore    # put the 3 Dec snapshot back
+    python scripts/n8n_handback_escalate.py                            # dry run
+    python scripts/n8n_handback_escalate.py --apply --owner-approved   # write it (live only on the owner's word)
+    python scripts/n8n_handback_escalate.py --restore                  # put the latest snapshot back
+
+14 DEC 2026, RECEIPTS V1 (chats 223 and 224)
+On WhatsApp a person's reply ends a hand-over only once WhatsApp delivered it
+(its receipt reads delivered or read). Two Dialer hand-overs went to tenants who
+had never written on WhatsApp; a person sent each a template, WhatsApp accepted
+it ("sent") and never delivered it (223's was refused, then a late "sent" notice
+overwrote the refusal), and the sweep closed both a minute later, labels and all.
+The rule is reachedResident() in scripts/n8n_handover_rules.js. --apply snapshots
+live first (docs/handover/n8n-handback-live-14dec-before-receipts.json), and
+--restore puts that back: the 3 Dec snapshot predates the Hebrew labels and
+reply takeover v1, so it is kept for the record only.
 
 WHY
 "Homies — Chatwoot handback" runs every minute and hands a quiet conversation
@@ -23,7 +34,8 @@ WHAT IT CHANGES
      answer can change this minute) -> `Read the messages` (each one's latest
      20) -> `Waiting for a person?` -> `Hand to a person` with the mode:
        served     a person sent the resident a public reply after the handover,
-                  at any hour: the handover is over and its labels go;
+                  and on WhatsApp WhatsApp delivered it (14 Dec), at any
+                  hour: the handover is over and its labels go;
        page       never paged and nobody answered, in office hours: the 09:00
                   sweep of everything that arrived out of hours;
        escalate1  an emergency paged 10 minutes ago that nobody answered;
@@ -50,6 +62,7 @@ both.
 
 Idempotent. Running it twice reports nothing to do.
 """
+import copy
 import json
 import os
 import sys
@@ -63,8 +76,10 @@ from n8n_whatsapp_patch import layout_complaints  # noqa: E402
 import n8n_handover as H  # noqa: E402
 
 WORKFLOW_ID = "IVNR5iNn7bQS8JgP"
-SNAPSHOT = os.path.join(W.ROOT, "docs", "handover",
-                        "n8n-handback-live-03dec-before-sweepfix.json")
+# 3 Dec's snapshot is kept for the record only: it predates the Hebrew labels and reply takeover v1, so putting
+# it back now would undo both. --apply writes a fresh one first, and --restore puts the newest back.
+SNAPSHOT_3DEC = os.path.join(W.ROOT, "docs", "handover", "n8n-handback-live-03dec-before-sweepfix.json")
+SNAPSHOT = os.path.join(W.ROOT, "docs", "handover", "n8n-handback-live-14dec-before-receipts.json")
 ALERT_WF_NAME = "Homies — Bot error alert"
 CHATWOOT = "https://chat.srv1879140.hstgr.cloud/api/v1/accounts/2"
 ADMIN_CRED = {"httpHeaderAuth": {"id": "1qfgfvxwZ4MsUBBh",
@@ -105,6 +120,10 @@ GUARD_NEW = (GUARD_ANCHOR + "\n"
              "  // an answer, and waiting_since is no sign of one (3 Dec: Chatwoot clears it\n"
              "  // on the bot's replies too).\n"
              "  if (labels.includes('handover')) continue;")
+# reply takeover v1 (14 Dec, scripts/n8n_whatsapp_reply_takeover.py) replaced GUARD_ANCHOR with its own line
+# (only bot-off means the bot is off) and kept the guard below it, so the guard is in place when this follows any
+# line at all.
+GUARD_TAIL = GUARD_NEW[len(GUARD_ANCHOR):]
 
 
 def wanted_nodes(sub_id):
@@ -182,7 +201,9 @@ def wanted_nodes(sub_id):
             "### Waiting handovers\n"
             "Second job, same tick. Open conversations labelled `handover`, every page. A person "
             "ANSWERING (a Chatwoot user's public reply to the resident after the handover) ends it, "
-            "at any hour -> `served`, which strips the handover labels. Not `waiting_since`: "
+            "at any hour -> `served`, which strips the handover labels. On WhatsApp only once "
+            "WhatsApp DELIVERED it (receipt delivered or read; `sent` is only accepted, 14 Dec, "
+            "chats 223-224). Not `waiting_since`: "
             "Chatwoot clears that on the bot's replies too, and that dropped 5 after-hours "
             "handovers on 1-2 Dec. Still waiting, in office hours: never paged -> page (the "
             "09:00 sweep). An EMERGENCY only (14 Sep): 10 quiet minutes -> escalate1 (team + "
@@ -241,6 +262,9 @@ def alert_workflow_id():
 
 
 def restore():
+    if not os.path.exists(SNAPSHOT):
+        sys.exit("No snapshot at %s (--apply writes it). Not putting 3 Dec's back: it would undo the Hebrew "
+                 "labels and reply takeover v1." % SNAPSHOT)
     snap = json.load(open(SNAPSHOT, encoding="utf-8"))
     W.api("PUT", "/api/v1/workflows/%s" % WORKFLOW_ID, {
         "name": snap["name"], "nodes": snap["nodes"],
@@ -259,6 +283,7 @@ def main():
                  "`python scripts/n8n_handover.py --apply` first." % H.WF_NAME)
 
     live = W.api("GET", "/api/v1/workflows/%s" % WORKFLOW_ID)
+    pristine = copy.deepcopy(live)          # what --restore puts back; the edits below change `live` in place
     nodes, conns = live["nodes"], live["connections"]
     by = {n["name"]: n for n in nodes}
     for need in ("Every minute", "Fetch open conversations", "Quiet for 15 minutes?",
@@ -278,7 +303,7 @@ def main():
         sys.exit("Anchor missing in `Quiet for 15 minutes?` -- refusing to guess:\n  %s" % KEEP_OLD)
 
     # 1b. a handover is never handed back while it carries its label
-    if GUARD_NEW not in code:
+    if GUARD_TAIL not in code:
         if GUARD_3SEP in code:
             code = code.replace(GUARD_3SEP, GUARD_NEW, 1)
         elif GUARD_ANCHOR in code and "waiting_since" not in code:
@@ -286,7 +311,7 @@ def main():
         else:
             sys.exit("Anchor missing in `Quiet for 15 minutes?` -- refusing to guess:\n  %s" % GUARD_ANCHOR)
         changes.append("Quiet for 15 minutes?: leave every conversation labelled handover to the row below")
-    if "waiting_since" in code.replace(GUARD_NEW, ""):
+    if "waiting_since" in code.replace(GUARD_TAIL, ""):
         sys.exit("`Quiet for 15 minutes?` still reads waiting_since somewhere -- refusing to guess.")
     by["Quiet for 15 minutes?"]["parameters"]["jsCode"] = code
 
@@ -326,8 +351,15 @@ def main():
                  "that are not already there:\n    " + "\n    ".join(worse))
 
     if not apply:
-        print("\nDry run. Re-run with --apply to write it.")
+        print("\nDry run. Re-run with --apply --owner-approved to write it.")
         return
+    if "--owner-approved" not in sys.argv:
+        sys.exit("Live only on the owner's word: --apply --owner-approved.")
+    if not os.path.exists(SNAPSHOT):
+        os.makedirs(os.path.dirname(SNAPSHOT), exist_ok=True)
+        json.dump(dict(pristine, staticData="<stripped: runtime state>"), open(SNAPSHOT, "w", encoding="utf-8"),
+                  ensure_ascii=False, indent=1)
+        print("\nsnapshot : %s" % SNAPSHOT)
 
     W.api("PUT", "/api/v1/workflows/%s" % live["id"], {
         "name": live["name"], "nodes": nodes, "connections": conns, "settings": settings})

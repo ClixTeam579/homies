@@ -15,8 +15,8 @@ const SCRIPT = read("./n8n_handback_escalate.py");
 const SUBWORKFLOW = read("./n8n_handover.py");
 
 const R = new Function(`${RULES}
-return { israelClock, inOfficeHours, isOpenHandover, stampMs, personAnswered, waitingDecision,
-         worthReading, conversationsIn, handoversToCheck, waitingActions, neverPaged };`)();
+return { israelClock, inOfficeHours, isOpenHandover, stampMs, isWhatsapp, reachedResident, personAnswered,
+         waitingDecision, worthReading, conversationsIn, handoversToCheck, waitingActions, neverPaged };`)();
 
 // The one line each Code node adds after the rules, read out of the script that deploys them.
 const callLine = (name: string) => {
@@ -229,4 +229,73 @@ test("node 'Waiting for a person?', as deployed: chat #135 is paged at 09:00, th
   assert.deepEqual(runNode(WAITING_CALL, reads, { "Fetch waiting handovers": PAGES }, at("2026-12-03T08:50:00+02:00")),
     [{ json: { conv_id: 136, mode: "served", phone: "TEST-PHONE-2", waiting_minutes: null } }],
     "before 09:00 only the answered one moves");
+});
+
+// 14 Dec (receipts v1), chats 223 and 224, made up: a Dialer hand-over to Collections on a Monday afternoon,
+// in a WhatsApp chat the tenant never wrote in. A person sent a template a minute later; WhatsApp accepted it
+// ("sent") and never delivered it. The sweep read that as an answer and closed the hand-over, labels and all.
+const MON_1620 = "2026-12-14T16:20:35.000+02:00";
+const WA_HANDOVER = {
+  id: 223, status: "open", inbox_id: 1, labels: ["הועבר-לנציג", "הועבר-לגבייה"],
+  custom_attributes: { handover_at: MON_1620, handover_paged_at: MON_1620, handover_reason: "other",
+                       handover_department: "collections", handover_escalation: 0 },
+  last_activity_at: sec("2026-12-14T16:21:32+02:00"),
+  meta: { channel: "Channel::Whatsapp", sender: { phone_number: "TEST-PHONE-3" } },
+};
+const waMsg = (status: string, iso = "2026-12-14T16:21:32+02:00", extra: object = {}) =>
+  ({ ...msg(1, "user", iso, { status, ...extra }), conversation_id: 223 });
+const NOTE_ONLY = [
+  { ...msg(2, null, "2026-12-14T16:20:33+02:00"), conversation_id: 223 },                     // reopened
+  { ...msg(1, "agent_bot", "2026-12-14T16:20:35+02:00", { private: true }), conversation_id: 223 }, // the note
+];
+const MON_1625 = at("2026-12-14T16:25:40+02:00");
+
+test("receipts v1: on WhatsApp a person's message counts once WhatsApp delivered it, not when it accepted it", () => {
+  const since = at(MON_1620);
+  assert.equal(R.isWhatsapp(WA_HANDOVER), true);
+  assert.equal(R.isWhatsapp(HANDOVER), false, "no channel: the old rule");
+  assert.equal(R.personAnswered([waMsg("sent")], since, WA_HANDOVER), false, "accepted is not delivered");
+  assert.equal(R.personAnswered([waMsg("delivered")], since, WA_HANDOVER), true);
+  assert.equal(R.personAnswered([waMsg("read")], since, WA_HANDOVER), true);
+  assert.equal(R.personAnswered([waMsg("failed")], since, WA_HANDOVER), false);
+  assert.equal(R.personAnswered([waMsg(undefined as unknown as string)], since, WA_HANDOVER), false, "no status");
+  assert.equal(R.personAnswered([waMsg("read", "2026-12-14T16:19:00+02:00")], since, WA_HANDOVER), false,
+    "delivered, but before the hand-over");
+  assert.equal(R.personAnswered([waMsg("read", "2026-12-14T16:22:00+02:00", { private: true })], since, WA_HANDOVER),
+    false, "a private note is never delivered to anyone");
+  assert.equal(R.personAnswered([{ ...waMsg("read"), sender: { type: "agent_bot" } }], since, WA_HANDOVER), false,
+    "the bot's delivered reply is still not a person's");
+  assert.equal(R.personAnswered([waMsg("sent"), waMsg("delivered", "2026-12-14T16:30:00+02:00")], since, WA_HANDOVER),
+    true, "one delivered message is enough");
+});
+
+test("receipts v1: the Voice inbox reports no receipts, so there a reply not refused still counts", () => {
+  const voice = { ...WA_HANDOVER, inbox_id: 3, meta: { channel: "Channel::Api", sender: { phone_number: "TEST-PHONE-4" } } };
+  assert.equal(R.personAnswered([waMsg("sent")], at(MON_1620), voice), true);
+  assert.equal(R.personAnswered([waMsg("failed")], at(MON_1620), voice), false);
+});
+
+test("chats 223 and 224: an undelivered template leaves the hand-over open; the receipt then closes it", () => {
+  const sentOnly = [...NOTE_ONLY, waMsg("sent")];
+  assert.equal(R.waitingDecision(WA_HANDOVER, sentOnly, MON_1625), null,
+    "paged at 16:20, not an emergency, nobody reached: nothing to do, and the labels stay");
+  assert.equal(R.waitingDecision(WA_HANDOVER, sentOnly, at("2026-12-14T22:00:00+02:00")), null, "nor at night");
+  const unpaged = { ...WA_HANDOVER, custom_attributes: { ...WA_HANDOVER.custom_attributes, handover_paged_at: "" } };
+  assert.deepEqual(R.waitingDecision(unpaged, sentOnly, MON_1625), { mode: "page", waiting_minutes: null },
+    "never paged: the team is paged, the template notwithstanding");
+  assert.deepEqual(R.waitingDecision(WA_HANDOVER, [...NOTE_ONLY, waMsg("delivered")], MON_1625),
+    { mode: "served", waiting_minutes: null });
+});
+
+test("node 'Waiting for a person?', as deployed: today's tick, 211's read reply served, 224's sent template not", () => {
+  const read211 = { ...WA_HANDOVER, id: 211, labels: ["הועבר-לנציג", "הועבר-לגבייה", "בוט-כבוי"],
+    meta: { ...WA_HANDOVER.meta, sender: { phone_number: "TEST-PHONE-5" } } };
+  const sent224 = { ...WA_HANDOVER, id: 224, meta: { ...WA_HANDOVER.meta, sender: { phone_number: "TEST-PHONE-6" } } };
+  const pages = [{ json: { data: { meta: { all_count: 2 }, payload: [read211, sent224] } } }];
+  const reads = [
+    { json: { payload: [{ ...waMsg("read", "2026-12-14T16:22:14+02:00"), conversation_id: 211 }] } },
+    { json: { payload: [{ ...waMsg("sent", "2026-12-14T16:21:42+02:00"), conversation_id: 224 }] } },
+  ];
+  assert.deepEqual(runNode(WAITING_CALL, reads, { "Fetch waiting handovers": pages }, at("2026-12-14T16:22:40+02:00")),
+    [{ json: { conv_id: 211, mode: "served", phone: "TEST-PHONE-5", waiting_minutes: null } }]);
 });

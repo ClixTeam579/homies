@@ -680,7 +680,16 @@ person's own public reply: a message from a Chatwoot user, not private, not
 refused, after `handover_at`, read from the conversation's messages (3 Dec,
 `scripts/n8n_handover_rules.js`). Until 3 Dec it was Chatwoot's
 `waiting_since`, which 4.16 also clears on the bot's replies, so the 09:00 sweep
-paged nobody about after-hours hand-overs (#135). Answering fires the ticker's
+paged nobody about after-hours hand-overs (#135). On WhatsApp the reply must
+also have REACHED the resident: its receipt reads delivered or read (14 Dec,
+receipts v1, `reachedResident()`). "sent" is only WhatsApp accepting it: on 14
+Dec a template to two Dialer tenants who had never written (chats 223, 224)
+stayed "sent" or was refused and then overwritten by a late "sent" notice, and
+the sweep closed both hand-overs. The messages list Chatwoot gives the ticker
+does not say which message is a template, so the receipt is the whole test; a
+lost receipt (chat 179, 8 Dec) keeps a hand-over open, which is the loud side.
+The Voice inbox gets no receipts, so there any reply not refused still counts.
+Answering fires the ticker's
 `served` mode, which ENDS the handover by removing its labels, because merely
 skipping the tick would let the resident's next message restart the ladder on
 a thread a rep is working. The same rule in one line: **a guard must key on
