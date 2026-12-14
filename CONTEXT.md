@@ -6455,7 +6455,8 @@ gitignored; the v5 file we had was rev 1.9).
     and distress → other) and the matter written from the call (bank_transfer and payment keep 19 Nov's words), and
     reads a debt call's end-of-call report for the promise with nothing behind it: not after a hand-over, a ticket, a
     standing order or a wrong party; a question is not one; `office_to_contact` logged alone is one. It runs after
-    `dialer_ended`, so the next lead never waits on Chatwoot.
+    `dialer_ended`, so the next lead never waits on Chatwoot. The day's three earlier calls were alerted by hand at
+    14:20-14:21 UTC, built the same way (chats 223, 224 and 211).
     - **When a turn has two notes** ("a representative, and I want to pay by transfer" calls notify_team
       with caller_request and bank_transfer), "Let the team know" takes the bank_transfer call, so the
       note still goes to Collections. Any other turn takes the first call, as before.
