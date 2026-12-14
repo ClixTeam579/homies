@@ -640,7 +640,10 @@ further.** 14 Sep. The bot is all of customer support; past its threshold
 it calls `notify_team` (a Chatwoot mention — feature 16's wire) and tells the
 resident the team knows. The tool comes BEFORE the sentence: saying it
 without the call is a lie the workflow's backstop repairs but the prompt
-forbids. Never who will call, never when, never office details unless asked,
+forbids. *A gap, found 14 Dec (chat 217):* the backstop reads only "I told or
+passed it to the team" shapes, so a matter handed over in a chat since closed,
+asked after in a new chat, gets "already recorded" from the bot's memory, no
+tool call and no page, and the chat sits only under "לא הוקצתה". Never who will call, never when, never office details unless asked,
 never the office line on an emergency. A declined ticket is not argued for.
 The paragraph below is the one-day state this replaced. *And the inbound
 voice agent, the same afternoon, by the same words:* `notify_team` on

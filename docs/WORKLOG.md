@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-14
 
+### "check this out" (the owner, a Chatwoot screenshot of chat 217 under "לא הוקצתה", Israel time), read only, 12:00 UTC
+- **When:** the screenshot shows the chat up to the bot's 11:01 UTC answer and the card reads "1m • now", so it was taken about 11:01-11:02 UTC, before both changes went live (11:19, 11:21).
+- **Who:** contact 202 is not a tenant but a contractor (an elevator-inspection office, about Golomb 17). Chat 213 (09:58 UTC): handed to operations, then management; at 10:08 a staff member from operations told her no quote and no inspection are needed, and closed it. Chat 215 (10:09, the manager's price offer): handed to management, taken and closed by Eden at 10:35.
+- **Chat 217:** 11:00:39 "אשמח לתשובה" opened a new chat; bot run 260852 answered with no tool call (`intermediateSteps` empty): the request and the quote "already recorded in the system and with the management team". The backstop ("Team note this turn?") did not fire: its TEAM words need "לצוות/להנהלה/..." and "אצל צוות ההנהלה" has none, and the closing "שאעדכן?" is on its offer list. The sent text lost "with the management team" to the voice cleanup. So no note, no team, no person: the chat showed only under "לא הוקצתה". A staff member (#20) answered at 11:10 (declined the offer) and closed it at 11:38.
+- **After go-live:** she wrote again at 11:45 and 11:52 (chat 218); both times the backstop handed it to the service team.
+- Nothing changed.
+
 ### "ok that is good" (the owner's go for both changes below): the reply takeover LIVE 11:19 UTC, the tag LIVE 11:21 UTC
 - **Reply takeover v1, 11:19:04-11:19:29 UTC:** `python scripts/n8n_whatsapp_reply_takeover.py --apply --owner-approved`. Snapshots in `local/n8n-{whatsapp,handback,health-watch,handover}-live-before-reply-takeover.json`; the bot, "Homies — Chatwoot handback", "Homies — Bot health watch" and "Homies — Hand to a person" written, each active and carrying the mark. **Backfill:** 1 chat a person held mid-conversation, chat 217 (a person had answered the tenant at 11:10 and the claim branch gave it to them; at 10:35 no chat was held), got בוט-כבוי at 11:19:29, so the bot stays out of it as before.
 - **The tag, 11:21:43 UTC:** snapshot `local/n8n-service-tag-live-before-assign.json`, then `python scripts/n8n_service_tag_email.py --apply` (the dry run showed only the note, "Read the note" and the two new nodes); read back 7 nodes, the two branches wired, the error workflow set.
