@@ -689,6 +689,11 @@ the sweep closed both hand-overs. The messages list Chatwoot gives the ticker
 does not say which message is a template, so the receipt is the whole test; a
 lost receipt (chat 179, 8 Dec) keeps a hand-over open, which is the loud side.
 The Voice inbox gets no receipts, so there any reply not refused still counts.
+Live since 15:08 UTC on 14 Dec (`n8n_handback_escalate.py --apply
+--owner-approved`). Its undo is `--restore`, which puts back
+`docs/handover/n8n-handback-live-14dec-before-receipts.json`; never put the
+3 Dec snapshot back by hand, since it predates the Hebrew labels and reply
+takeover v1 and would undo both.
 Answering fires the ticker's
 `served` mode, which ENDS the handover by removing its labels, because merely
 skipping the tick would let the resident's next message restart the ladder on
