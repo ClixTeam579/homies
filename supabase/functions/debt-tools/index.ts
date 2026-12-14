@@ -91,6 +91,9 @@ import { docLink, isDocLinkPath } from "./doclink.ts";
 // Feature 27 (9 Dec): the dashboard's "Message" button, which opens a tenant's chat in Chatwoot. Tested by
 // scripts/check_chatopen.test.ts.
 import { chatOpen } from "./chatopen.ts";
+// 14 Dec: what a phone call tells the team, and whether the agent promised it: the debt agent's hand-overs and
+// its promise with no tool behind it page Collections. Tested by scripts/check_team_note.test.ts.
+import { debtNoteReason, debtNoteText, debtPromise, debtPromiseText, saidTeamKnows } from "./teamnote.ts";
 
 const db = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -125,8 +128,9 @@ type CallContext = {
   callerPhone: string | null;
   /**
    * Which assistant is on the call, from Vapi's Call resource. The team note
-   * (14 Sep) fires for the inbound intake assistant only; the debt agent's
-   * transfers keep writing their row and nothing else.
+   * (14 Sep) fired for the inbound intake assistant only; the debt agent's
+   * bank transfer pages Collections since 19 Nov, and every debt hand-over and
+   * its promise with no tool behind it since 14 Dec (teamnote.ts).
    */
   assistantId: string | null;
   /** Every open charge this call covers. The whitelist. Never empty on a real call. */
@@ -1759,21 +1763,7 @@ async function standingOrderByCall(args: any, ctx: CallContext) {
   return withSpoken({ ok: true, recorded: true, recorded_now: true, reference: data.reference });
 }
 
-// The sentence with no tool behind it. Same shapes as the WhatsApp backstop
-// (scripts/n8n_whatsapp_teamnote.py SAID), in phone forms: "I told / will
-// pass this to the team" (a verb and a destination), the sentence the prompt
-// teaches ("the team knows"), or a call-back promise. A conditional OFFER is
-// excluded -- asking whether to tell the team is not telling it.
-const SAID_TOLD = /(עדכנתי|אעדכן|הודעתי|אודיע|מסרתי|אמסור|למסור|רשמתי|ארשום|לרשום|לעדכן|להעביר|העברתי|העברנו|מעביר|מעבירה|מעבירים)/;
-const SAID_TEAM = /(לצוות|את הצוות|למחלקה|לגבייה|להנהלה|לתפעול|לשירות|לנציג|לעמית|למשרד)/;
-const SAID_KNOWS = /הצוות (כבר |כבר מ)?(יודע|מעודכן|קיבל)/;
-const SAID_PROMISED = /((יחזרו|יחזור|נחזור|תחזור) (אליך|אלייך|אליכם)|(יצרו|ייצרו|ניצור|יצור|ייצור) (אתך|איתך|אתכם|איתכם) קשר)/;
-const SAID_OFFER = /(שאעביר|האם להעביר|רוצים שנעביר|רוצים שאעביר|רוצה שאעביר|שאעדכן|האם לעדכן|רוצים שאעדכן|רוצה שאעדכן|שארשום|האם לרשום|רוצים שארשום|שאמסור|האם למסור|רוצים שאמסור|רוצה שאמסור)/;
-function saidTeamKnows(botText: string): boolean {
-  const t = String(botText ?? "");
-  if (SAID_OFFER.test(t)) return false;
-  return (SAID_TOLD.test(t) && SAID_TEAM.test(t)) || SAID_KNOWS.test(t) || SAID_PROMISED.test(t);
-}
+// saidTeamKnows() and its SAID_* shapes moved to ./teamnote.ts on 14 Dec, unchanged.
 
 // phoneOf() and e164() moved to ./identity.ts on 22 Oct (feature 17), unchanged.
 
@@ -3197,8 +3187,9 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
    * can quote — and the flag stays, because the flag is what the collections
    * side reads off the call.
    *
-   * The same silence still applies to `transfer_to_human`, which writes the
-   * same table and is read by nobody. That one is open.
+   * The same silence applied to `transfer_to_human`, which writes the same
+   * table and is read by nobody. Since 14 Dec its every hand-over on a debt
+   * call also pages Collections (teamnote.ts).
    */
   async request_standing_order(args, ctx) {
     // WhatsApp (5 Nov, Yariv's change 3): no call and no charges, so who is
@@ -4940,13 +4931,20 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
         console.error("voice note threw", ctx.callId, String(e));
         team_notified = false;
       }
-    } else if ((reason === "bank_transfer" || reason === "payment") && isDebtAgent(ctx)) {
+    } else if (isDebtAgent(ctx)) {
+      // 14 Dec (Yariv, on the Dialer's 11:13 UTC call: "איפה הבוט העביר את זה לצוות? למי? איפה?"; the owner: "ok go
+      // build it in the sandbox first"): EVERY hand-over of the debt agent pages Collections now. Until today only
+      // the two below did, and a flat that is not theirs, a language, distress or a person asked for reached this
+      // row and the Calls page only, while the tenant had been told someone would get back to him. The note's
+      // reason is one "Hand to a person" words (debtNoteReason), and its text is written from the call
+      // (debtNoteText, teamnote.ts); a bank transfer and another way to pay keep their words exactly.
+      //
       // 19 Nov (the owner: "ok apply the chatbot rule to the voice agent as well"): the debt agent tells a
       // tenant who wants to pay by bank transfer that a representative from collections will contact them with
       // the account details, so Collections is paged here exactly as for the incoming agent. Later the same
       // day ("apply the card only rule to the voice agents as well", Yariv's rule): cheques, cash or any other
       // way but a card is reason `payment`, told the same way, so it pages Collections too. Its other
-      // hand-overs still reach only this row and the call list, as before. Its tool has no free text (a
+      // hand-overs reached only this row and the call list until 14 Dec (above). Its tool has no free text (a
       // spoken-argument risk, vapi_tools.py), so the note is written from the call: the person we rang, the
       // way (a bank transfer, or another way but a card, which the staff ask about when they call), and what is
       // left to pay.
@@ -4962,11 +4960,9 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
           building, unit,
           identifier: voiceIdentity(ctx.callId),
           label: await voiceLabel(building, unit),
-          reason,
+          reason: debtNoteReason(reason),
           department: "collections",
-          description: ((who ? who + ": " : "")
-            + (reason === "bank_transfer" ? "לשלם בהעברה בנקאית" : "לשלם בדרך אחרת מכרטיס אשראי (למשל צ'קים או מזומן)")
-            + (owed ? ` את ${owed} ש"ח שנשארו לשלם` : "") + ". זה עלה בשיחת גבייה שלנו.").slice(0, 500),
+          description: debtNoteText({ reason, who, owed, unit }).slice(0, 500),
           source: "tool",
           name: who ?? "",
         });
@@ -5478,6 +5474,42 @@ async function backstopTeamNote(
     description: said || "שיחה קולית: הבוט אמר למתקשר שהצוות יודע, בלי לרשום מה",
     source: "backstop",
   });
+}
+
+/**
+ * The same promise on a debt call, repaired after it (14 Dec).
+ *
+ * The Dialer's 11:13 UTC call that day: "אין לי כאן אפשרות לראות למה זה עוד מופיע עליך. אבל מישהו מהצוות
+ * יחזור אליך לבדוק ולעדכן", no tool, and the tenant hung up. Nothing read a debt call for that sentence, so
+ * nobody was told (Yariv: "איפה הבוט העביר את זה לצוות?"). Now the report is read for it as on the incoming
+ * line, and the note goes to Collections in the tenant's WhatsApp chat (else the Voice inbox), with Michael's
+ * words and the tenant's (debtPromise, debtPromiseText in teamnote.ts). Not after a hand-over, a ticket, a
+ * standing order or a wrong party: those already have someone behind them, or nobody to call back.
+ * `promised` says the sentence was found, whether or not n8n took the note.
+ */
+async function backstopDebtNote(
+  ctx: CallContext, toolCalls: Array<{ name?: string; arguments?: unknown }>, messages: any[], dispo: string,
+): Promise<{ promised: boolean; noted: boolean }> {
+  const found = debtPromise(messages, toolCalls, dispo);
+  if (!found) return { promised: false, noted: false };
+  const who = await residentName(ctx.residentId);
+  const building = String(ctx.building ?? "").trim();
+  const units = [...new Set(ctx.charges.map((c) => String(c.unit ?? "").trim()).filter(Boolean))];
+  const unit = String(ctx.unit ?? "").trim() || units.join(", ");
+  const owed = Number(ctx.amount) || ctx.charges.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+  const noted = await voiceNote({
+    call_id: ctx.callId,
+    phone: ctx.callerPhone ?? "",
+    building, unit,
+    identifier: voiceIdentity(ctx.callId),
+    label: await voiceLabel(building, unit),
+    reason: "other",
+    department: "collections",
+    description: debtPromiseText({ who, promise: found.promise, said: found.said, owed }).slice(0, 500),
+    source: "backstop",
+    name: who ?? "",
+  });
+  return { promised: true, noted };
 }
 
 /**
@@ -6142,11 +6174,22 @@ Deno.serve(async (req) => {
         salvaged = await salvage(id, ctx, artifact?.transcript ?? message?.transcript ?? null);
       }
       let backstopped = false;
+      // 14 Dec: the debt agent's promise is read too, and `promised` says it was found (the sandbox's guard
+      // refuses n8n, so there `backstopped` is false either way).
+      let promised: boolean | undefined;
       if (isIntake(ctx)) {
         try {
           backstopped = await backstopTeamNote(id, ctx, toolCalls, messages, dispo);
         } catch (e) {
           console.error("backstop threw", ctx.callId, String(e));
+        }
+      } else if (isDebtAgent(ctx)) {
+        try {
+          const b = await backstopDebtNote(ctx, toolCalls, messages, dispo);
+          promised = b.promised;
+          backstopped = b.noted;
+        } catch (e) {
+          console.error("debt backstop threw", ctx.callId, String(e));
         }
       }
       // Feature 23: a dialer call ended, so the dashboard's lead is done and the
@@ -6162,7 +6205,8 @@ Deno.serve(async (req) => {
           console.error("dialer ended threw", ctx.callId, String(e));
         }
       }
-      return new Response(JSON.stringify({ ok: true, interaction: id, salvaged, backstopped }), {
+      return new Response(JSON.stringify({ ok: true, interaction: id, salvaged, backstopped,
+                                            ...(promised === undefined ? {} : { promised }) }), {
         headers: { "content-type": "application/json" },
       });
     } catch (e) {

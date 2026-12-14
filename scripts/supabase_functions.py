@@ -84,6 +84,8 @@ DOCLINK = os.path.join(ROOT, "supabase", "functions", SLUG, "doclink.ts")
 CHATOPEN = os.path.join(ROOT, "supabase", "functions", SLUG, "chatopen.ts")
 # 10 Dec: corner buildings' second addresses (Homies, chat 190), imported by index.ts.
 ADDRESSES = os.path.join(ROOT, "supabase", "functions", SLUG, "addresses.ts")
+# 14 Dec: what a phone call tells the team (the debt agent's hand-overs page Collections), imported by index.ts.
+TEAMNOTE = os.path.join(ROOT, "supabase", "functions", SLUG, "teamnote.ts")
 API = "https://api.supabase.com"
 
 # api.supabase.com sits behind Cloudflare, which rejects urllib's default
@@ -119,7 +121,7 @@ def differs_from_main():
     """
     subprocess.run(["git", "-C", ROOT, "fetch", "-q", "origin", "main"], check=True)
     stale = []
-    for path in (SRC, IDENTITY, ROUTE, NAMES, PAYLINK, DIALER, OXSDEBTS, OXSNOTES, DOCLINK, CHATOPEN, ADDRESSES):
+    for path in (SRC, IDENTITY, ROUTE, NAMES, PAYLINK, DIALER, OXSDEBTS, OXSNOTES, DOCLINK, CHATOPEN, ADDRESSES, TEAMNOTE):
         rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
         r = subprocess.run(["git", "-C", ROOT, "show", "origin/main:" + rel],
                            capture_output=True)
@@ -230,15 +232,18 @@ def main():
     doclink_src = open(DOCLINK, encoding="utf-8").read()
     chatopen_src = open(CHATOPEN, encoding="utf-8").read()
     addresses_src = open(ADDRESSES, encoding="utf-8").read()
+    teamnote_src = open(TEAMNOTE, encoding="utf-8").read()
     files = [("index.ts", src), ("identity.ts", identity_src),
              ("route.ts", route_src), ("names.ts", names_src), ("paylink.ts", paylink_src),
              ("dialer.ts", dialer_src), ("oxsdebts.ts", oxsdebts_src), ("oxsnotes.ts", oxsnotes_src),
-             ("doclink.ts", doclink_src), ("chatopen.ts", chatopen_src), ("addresses.ts", addresses_src)]
+             ("doclink.ts", doclink_src), ("chatopen.ts", chatopen_src), ("addresses.ts", addresses_src),
+             ("teamnote.ts", teamnote_src)]
     print("files          index.ts %d chars, identity.ts %d chars, route.ts %d chars, names.ts %d chars, "
           "paylink.ts %d chars, dialer.ts %d chars, oxsdebts.ts %d chars, oxsnotes.ts %d chars, doclink.ts %d chars, "
-          "chatopen.ts %d chars, addresses.ts %d chars"
+          "chatopen.ts %d chars, addresses.ts %d chars, teamnote.ts %d chars"
           % (len(src), len(identity_src), len(route_src), len(names_src), len(paylink_src),
-             len(dialer_src), len(oxsdebts_src), len(oxsnotes_src), len(doclink_src), len(chatopen_src), len(addresses_src)))
+             len(dialer_src), len(oxsdebts_src), len(oxsnotes_src), len(doclink_src), len(chatopen_src), len(addresses_src),
+             len(teamnote_src)))
 
     print("project        %s" % ref)
     print("function       %s  (%d lines, verify_jwt=false)" % (SLUG, src.count("\n")))
