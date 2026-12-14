@@ -9,6 +9,15 @@ conversation that produced it.
 
 ---
 
+## 2026-12-14
+
+### "check now the things we need to verify like the notification and stuff" (the owner), 08:30-08:50 UTC
+- **The notification, one real email (the owner's "ok" to the test offered):** a temporary copy of "Homies — Service email on a tag", its 5 nodes checked equal to live except the recipient (the owner's own Gmail) and the webhook path, fed one made-up Chatwoot post (a private note tagging Yonatan, made-up writer and contact, chat 999999) and then deleted (`scratchpad/svctag_realsend.py`). Run 260006 success; subject "תיוג של יונתן ניוברג בשיחה עם בדיקת התראה 1635"; Brevo accepted it, 1 accepted, 0 rejected, "250 2.0.0 OK". Which folder it reached is not read: the Gmail connector needs signing in again. The live workflow: still no real tag of Gila or Yonatan (last 20 runs through 259987, all success).
+- **The Dialer's resend after Omni's server error, proven live:** someone pressed Resume and ten tenants at 07:43:32 UTC. Two leads have `not_before` without `redial_of`, which only afterSend's 5xx path sets (main's dialer.ts): both waited the minute and went through on the resend ("200: inserted 1", sent 07:46:11 and 07:48:12; one no answer, one answered). Dialer not paused, last tick 08:04 UTC.
+- **The automatic next try:** since 13 Dec 11:52 UTC, 3 calls answered, 7 no answer, every send accepted. 7 next tries are scheduled at 09:46-10:02 UTC today, two hours after each no-answer and inside calling hours; none is late. None has rung yet.
+- **Every note reaches Chatwoot:** since the fix (13 Dec 13:47 UTC) Hand to a person ran 4 times, all success, and no reply raised two notes, so the new branch has not met a real case yet.
+- **The WhatsApp watch** (`--watch 2026-12-13T08:33:12`, covering voice v6 and epoch 124): running.
+
 ## 2026-12-13
 
 ### "Are we sure this works" (the owner, with their own Hebrew wording of the notification message), read only, 16:40 UTC
