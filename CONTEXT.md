@@ -6449,8 +6449,11 @@ gitignored; the v5 file we had was rev 1.9).
     nobody; they reach `call_outcomes` and the call list only. **14 Dec (Yariv: "where did the bot pass it to the team? to whom?"):** nor is a
     promise with no tool caught on a Dialer call, because debt-tools' end-of-call backstop runs only for the incoming agent
     (`if (isIntake(ctx))`). That day three Dialer tenants were told someone would get back to them and nobody was paged
-    (07:44 language, 08:56 ownership, 11:13 UTC no tool). Paging Collections for every Dialer hand-over, and the backstop
-    on Dialer calls, wait on the owner's go.
+    (07:44 language, 08:56 ownership, 11:13 UTC no tool). **Built the same day, not live** (the owner: "ok go build it in
+    the sandbox first"; `feat/dialer-handover`, f618064): `teamnote.ts` makes every debt hand-over page Collections, with a
+    reason "Hand to a person" words (ownership → billing, language and distress → other) and the matter written from the
+    call (bank_transfer and payment keep 19 Nov's words), and reads a debt call's end-of-call report for the promise with
+    nothing behind it (a question is not one). Tested in `debt-tools-sandbox` v33. Live waits on the owner's go.
     - **When a turn has two notes** ("a representative, and I want to pay by transfer" calls notify_team
       with caller_request and bank_transfer), "Let the team know" takes the bank_transfer call, so the
       note still goes to Collections. Any other turn takes the first call, as before.
