@@ -3,6 +3,7 @@ import { serverClient } from '@/lib/supabase-server';
 import { getLocale, label, translator, when, type Locale, type T } from '@/lib/i18n';
 import { IconInbox, IconOpenLink, IconSearch } from '@/components/icons';
 import { month, OUTSTANDING, shekels } from '@/lib/money';
+import { callSummary } from '@/lib/summary';
 
 /**
  * One box for the whole dashboard.
@@ -392,7 +393,7 @@ export default async function Search({ searchParams }: {
                       </td>
                       <td className="mono" data-label={t('col.number')}>{c.caller_phone ?? '—'}</td>
                       <td className="freetext" dir="auto" data-label={t('col.summary')}>
-                        {c.summary ? clip(c.summary) : <span className="muted">{t('calls.noSummary')}</span>}
+                        {c.summary ? clip(callSummary(c.summary)) : <span className="muted">{t('calls.noSummary')}</span>}
                       </td>
                       <td className="muted" data-label={t('col.outcome')}>{c.disposition ?? '—'}</td>
                       <td data-label="">

@@ -2,6 +2,7 @@ import { serverClient } from '@/lib/supabase-server';
 import { getLocale, translator } from '@/lib/i18n';
 import Link from 'next/link';
 import { recordingOf } from '@/lib/recording';
+import { callSummary } from '@/lib/summary';
 
 /**
  * Split a Vapi transcript into turns.
@@ -48,21 +49,29 @@ function secs(n?: number | null) {
 
 export default async function Call({ params }: { params: { id: string } }) {
   const t = translator(getLocale());
+  // With the tenant the call was about (interactions.resident_id), as on the Calls list (Yariv, 14 Dec).
   const { data: c, error } = await serverClient()
-    .from('interactions').select('*').eq('id', params.id).maybeSingle();
+    .from('interactions').select('*,residents(full_name,building,unit)').eq('id', params.id).maybeSingle();
 
   if (error || !c) return <div className="empty">{error?.message ?? 'Call not found.'}</div>;
 
   const spoken = c.transcript ? turns(c.transcript) : [];
+  const summary = callSummary(c.summary);
+  const who = (c as any).residents as { full_name?: string | null; building?: string | null; unit?: string | null } | null;
   // A voice call's recording, fresh from Vapi each time the page opens (lib/recording.ts).
   const rec = c.channel === 'voice' && c.external_call_id ? await recordingOf(c.external_call_id) : null;
 
   // Compact key/value rows, not the big number cards the overview uses. These
   // are reference details you glance at once — sizing them like headline
   // figures is what pushed the conversation itself below the fold.
-  const facts: [string, any][] = [
+  // The third element marks a value in words (a name, an address): shown in the page's own font and
+  // direction, not the monospace kept for numbers and codes.
+  const facts: [string, any, boolean?][] = [
     ['When', c.started_at?.replace('T', ' ').slice(0, 16)],
     ['Direction', c.direction],
+    [t('col.resident'), who?.full_name, true],
+    [t('col.building'), who?.building, true],
+    [t('col.unit'), who?.unit],
     [t('col.number'), c.caller_phone],
     [t('col.length'), secs(c.duration_seconds)],
     [t('call.turns'), spoken.length || null],
@@ -131,10 +140,10 @@ export default async function Call({ params }: { params: { id: string } }) {
               </div>
             </div>
           )}
-          {c.summary && (
+          {summary && (
             <div className="panel">
               <div className="panelhead"><span>{t('call.summary')}</span></div>
-              <div style={{ padding: '12px 14px', fontSize: 14 }} dir="auto">{c.summary}</div>
+              <div style={{ padding: '12px 14px', fontSize: 14 }} dir="auto">{summary}</div>
             </div>
           )}
 
@@ -142,10 +151,10 @@ export default async function Call({ params }: { params: { id: string } }) {
           <div className="panel">
             <div className="panelhead"><span>{t('call.details')}</span></div>
             <div className="rows">
-              {facts.filter(([, v]) => v).map(([k, v]) => (
+              {facts.filter(([, v]) => v).map(([k, v, words]) => (
                 <div className="row" key={k}>
                   <span className="muted">{k}</span>
-                  <span className="mono">{String(v)}</span>
+                  {words ? <span dir="auto">{String(v)}</span> : <span className="mono">{String(v)}</span>}
                 </div>
               ))}
             </div>
