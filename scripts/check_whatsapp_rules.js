@@ -66,6 +66,8 @@ function turn(o) {
     'Anything newer?': { all: () => (o.rows || []).map((r) => ({ json: r })) },
     'Say it now': { all: () => { if (!o.ackSent) throw new Error('unexecuted'); return [{ json: {} }]; } },
   };
+  // 14 Dec (withteam v1): the trigger, only when a case gives the chat's labels; every older case still finds no node.
+  if (Array.isArray(o.labels)) nodes['WhatsApp'] = { first: () => ({ json: { body: { conversation: { labels: o.labels } } } }) };
   const $ = (name) => { if (!nodes[name]) throw new Error('no node ' + name); return nodes[name]; };
   return { $json: o.canned ? { text: o.reply } : { output: o.reply }, $, $now: o.now };
 }
@@ -2628,6 +2630,46 @@ function cases(E) {
     expect('inside the conversation an urgent ticket still counts: the advice goes', () => got3.indexOf('תתרחק') === -1, true);
     expect('... and the added line names the current ticket', () => got3.indexOf('255-1500-26') !== -1, true);
   }
+  // 14 Dec (scripts/n8n_whatsapp_withteam.py, withteam v1; chat 217, the owner: "ok go"). A contractor's matter, handed
+  // to management in two chats staff closed, came back in a new chat; Michael said it is "already recorded ... and with
+  // the management team" and called nothing (run 260852), and no told-shape matched, so nobody was paged. A matter said
+  // to BE with a team now pages, unless a hand-over already waits in this chat or the sentence holds it back.
+  if (String((P.code || {}).team_note || '').indexOf('withteam v') !== -1) {
+    console.log(NL + '--- 14 Dec: "it is with the team" pages when no hand-over waits in the chat (chat 217) ---');
+    const W217 = 'אני לגמרי מבין את הדחיפות, שירה. שעה מדויקת אין לי לתת לך, אבל הבקשה הדחופה שלך והצעת המחיר כבר רשומות במערכת ונמצאות אצל צוות ההנהלה. ' + NL + NL + 'משהו השתנה או נוסף מאז שתרצי שאעדכן?';
+    const wt = (output, labels, steps) => () => E.teamNote({ output }, turn({ steps: steps || [], said: 'אשמח לתשובה', labels }).$);
+    expect('260852 exactly, a new chat, no hand-over: the note goes', wt(W217, []), true);
+    expect('the same with no labels to read (an older run): the note goes', wt(W217, undefined), true);
+    expect('the same while a hand-over waits in the chat: no second note', wt(W217, ['הועבר-לנציג', 'הועבר-להנהלה']), false);
+    expect('the same under the key name of that label: no second note', wt(W217, ['handover']), false);
+    expect('another label only (לא-מזוהה): the note goes', wt(W217, ['לא-מזוהה']), true);
+    expect("190483's words, about no payment: the note goes", wt('הבקשה שלך כבר נמצאת אצל צוות הגבייה 🙂 יש עוד משהו שאוכל לעזור בו בינתיים?', []), true);
+    expect('"אצל נציג מצוות התפעול": the note goes', wt('זה כבר אצל נציג מצוות התפעול. יש עוד משהו?', []), true);
+    expect('"אצל ההנהלה": the note goes', wt('הפנייה שלך אצל ההנהלה. יש עוד משהו שתרצה להוסיף?', []), true);
+    expect('"אצל מחלקת הגבייה": the note goes', wt('הבקשה נמצאת אצל מחלקת הגבייה. משהו נוסף?', []), true);
+    expect('a condition before it: no note', wt('אני לא בטוח אם זה כבר אצל הצוות. מה בדיוק קרה?', []), false);
+    expect('a question before it: no note', wt('האם זה כבר אצל הצוות, או שזה חדש?', []), false);
+    expect('a no right before it: no note', wt('זה עוד לא אצל הצוות. מה בדיוק קרה?', []), false);
+    expect('a no two words before it: no note', wt('הבקשה לא נמצאת כרגע אצל הצוות. מה בדיוק קרה?', []), false);
+    expect('"אצלנו" (with us, the records) is no team: no note', wt('לפי מה שרשום אצלנו, אין חוב פתוח. יש עוד משהו?', []), false);
+    expect('the building committee is no team: no note', wt('זה אצל הוועד של הבניין. יש עוד משהו?', []), false);
+    expect("Michael's own team in his introduction: no note", wt("היי, כאן מיכאל מצוות השירות של הומי'ז. במה אוכל לעזור?", []), false);
+    expect('"שירותי" is not "שירות": no note', wt('זה אצל שירותי החירום של העירייה. יש עוד משהו?', []), false);
+    expect('a recorded standing order backs it: no note',
+      wt('בקשת הוראת הקבע שלך כבר אצל צוות הגבייה. יש עוד משהו?', [], [{ action: { tool: 'request_standing_order', toolInput: { said: 'x' } },
+        observation: ob9({ ok: true, recorded: true, reference: '255-1700-26' }) }]), false);
+    expect('notify_team ran: the note goes as ever', wt('תודה.', [], [{ action: { tool: 'notify_team' } }]), true);
+    // The replay's ten: a service call "with the team" is true and lives in OXS, so it pages nobody.
+    expect('a call\'s status "with the team": no note', wt('בדקתי במערכת: הקריאה על הנזילה בלובי עדיין פתוחה, היא בטיפול אצל הצוות.', []), false);
+    expect('the call named in the sentence before: no note', wt('פתחתי קריאה, מספרה 255-1500-26. היא אצל צוות החשמל.', []), false);
+    expect('a call\'s number alone: no note', wt('255-1152-26 עדיין פתוחה ובטיפול אצל הצוות.', []), false);
+    expect('a detail added to the call ("לקריאה"), then "with the team": no note',
+      wt('הוספתי עכשיו לקריאה שאתה לוחץ לדעת מתי מגיעים. הלוואי שהייתה לי שעה להגיד לך, אבל זה כרגע אצל הצוות שמטפל בזה.', []), false);
+    expect('a ticket tool this turn, no call word: no note',
+      wt('זה כבר אצל צוות התפעול. יש עוד משהו?', [], [{ action: { tool: 'get_request_status' } }]), false);
+    expect('the replay\'s collections follow-up: the note goes',
+      wt('האמת שאין לי שעה מדויקת לתת לך, אבל הבקשה שלך כבר רשומה אצל צוות הגבייה והם ישלחו לך את הפרטים לכאן. יש עוד משהו?', []), true);
+  }
   console.log(NL + (fails ? fails + ' of ' + n + ' FAILED' : 'all ' + n + ' cases pass'));
   return fails;
 }
@@ -2769,6 +2811,31 @@ function replay(L, C, corpus) {
     }
   }
   console.log('changed: ' + guardDiff);
+
+  // 14 Dec (withteam v1): the same replies through Team note this turn?, no tool this turn and no hand-over known to
+  // wait in the chat. Every reply that only one side pages on is listed. Sent texts are after Send's cuts, so a
+  // model's "with the team" that Send took out is not in here: these are the ones that reached a tenant as well.
+  console.log(NL + "--- the same replies, through Team note this turn? (no tool this turn, no hand-over waiting) ---");
+  const tctx = (n) => {
+    if (n === 'Answer the resident') return { first: () => ({ json: { intermediateSteps: [] } }) };
+    if (n === 'Sort' || n === 'Still the last word?') return { first: () => ({ json: { text: '', in_text: '', greeted: true } }) };
+    if (n === 'Anything newer?') return { all: () => [] };
+    if (n === 'WhatsApp') return { first: () => ({ json: { body: { conversation: { labels: [] } } } }) };
+    throw new Error('no node ' + n);
+  };
+  let pageDiff = 0;
+  for (const t of outbound) {
+    let a; let b;
+    try { a = L.teamNote({ output: t }, tctx); } catch (e) { a = 'THREW ' + e.message; }
+    try { b = C.teamNote({ output: t }, tctx); } catch (e) { b = 'THREW ' + e.message; broken++; }
+    if (a !== b) {
+      pageDiff++;
+      const k = String(t).search(/אצל/);
+      console.log('   ' + (a === true ? 'note' : 'no note') + ' -> ' + (b === true ? 'NOTE' : String(b)) + ' : '
+        + mask(k > 70 ? '…' + String(t).slice(k - 70) : t));
+    }
+  }
+  console.log('changed: ' + pageDiff);
   console.log(NL + (broken ? broken + ' BROKEN results' : 'nothing broken: no empty result, no fragment'));
   return broken;
 }
