@@ -693,7 +693,12 @@ Live since 15:08 UTC on 14 Dec (`n8n_handback_escalate.py --apply
 --owner-approved`). Its undo is `--restore`, which puts back
 `docs/handover/n8n-handback-live-14dec-before-receipts.json`; never put the
 3 Dec snapshot back by hand, since it predates the Hebrew labels and reply
-takeover v1 and would undo both.
+takeover v1 and would undo both. Why the template in 223 never arrived: it is
+MARKETING (`hyy_h_m_pnyytk_dyyn_rlwwntyt`), and Meta's per-user marketing
+limit refused it (131049); an approved template's category cannot be changed,
+so staff use the two UTILITY ones (`homies_request_update_he`, which the
+Dialer note names, and `homies_request_followup_he`). A short video on this
+is owed to the group (HANDOVER).
 Answering fires the ticker's
 `served` mode, which ENDS the handover by removing its labels, because merely
 skipping the tick would let the resident's next message restart the ladder on
