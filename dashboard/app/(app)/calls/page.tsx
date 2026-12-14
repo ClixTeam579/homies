@@ -2,6 +2,7 @@ import { serverClient } from '@/lib/supabase-server';
 import { Pager, pageFrom, pageRange, perParam, sizeFrom } from '@/components/pager';
 import { disposition, getLocale, label, translator, when, type Locale, type T } from '@/lib/i18n';
 import { IconInbox, IconSearch, IconOpenLink } from '@/components/icons';
+import { callSummary } from '@/lib/summary';
 import Link from 'next/link';
 
 // One page, four views, state in the URL. The two extra views answer the two
@@ -196,9 +197,12 @@ async function CallList({ view, page, size, search, t, locale }: {
 }) {
   const direction = view === 'inbound' || view === 'outbound' ? view : undefined;
   const [from, to] = pageRange(page, size);
+  // The tenant the call was about, through interactions.resident_id: the person the Dialer rang (the
+  // debt call's own tenant) or a caller the line recognised. Yariv, 14 Dec: only a phone number showed,
+  // and staff need the building and the name to know whom a call was with.
   let q = serverClient()
     .from('interactions')
-    .select('id,external_call_id,direction,caller_phone,summary,transcript,disposition,duration_seconds,latency_ms,started_at', { count: 'exact' })
+    .select('id,external_call_id,direction,caller_phone,summary,transcript,disposition,duration_seconds,latency_ms,started_at,residents(full_name,building,unit)', { count: 'exact' })
     .eq('channel', 'voice');
   if (direction) q = q.eq('direction', direction);
   if (search) {
@@ -220,7 +224,9 @@ async function CallList({ view, page, size, search, t, locale }: {
           <div className="scrollx">
           <table>
             <thead><tr>
-              <th>{t('col.when')}</th><th>{t('col.direction')}</th><th>{t('col.number')}</th>
+              <th>{t('col.when')}</th><th>{t('col.direction')}</th>
+              <th>{t('col.resident')}</th><th>{t('col.building')}</th><th>{t('col.unit')}</th>
+              <th>{t('col.number')}</th>
               <th>{t('col.summary')}</th><th>{t('col.outcome')}</th>
               <th>{t('col.length')}</th><th>{t('col.latency')}</th><th></th>
             </tr></thead>
@@ -229,8 +235,11 @@ async function CallList({ view, page, size, search, t, locale }: {
                 <tr key={c.id}>
                   <td className="muted mono" data-label={t('col.when')}>{when(c.started_at, locale)}</td>
                   <td data-label={t('col.direction')}>{label(t, 'direction', c.direction)}</td>
+                  <td dir="auto" data-label={t('col.resident')}>{c.residents?.full_name ?? <span className="muted">{t('calls.unknown')}</span>}</td>
+                  <td dir="auto" data-label={t('col.building')}>{c.residents?.building ?? '—'}</td>
+                  <td className="mono" data-label={t('col.unit')}>{c.residents?.unit ?? '—'}</td>
                   <td className="mono" data-label={t('col.number')}>{c.caller_phone ?? '—'}</td>
-                  <td className="freetext" dir="auto" data-label={t('col.summary')}>{c.summary ??<span className="muted">{t('calls.noSummary')}</span>}</td>
+                  <td className="freetext" dir="auto" data-label={t('col.summary')}>{callSummary(c.summary) ??<span className="muted">{t('calls.noSummary')}</span>}</td>
                   <td className="muted" data-label={t('col.outcome')} title={c.disposition ?? undefined}>{disposition(t, c.disposition)}</td>
                   <td className="mono num" data-label={t('col.length')}>{c.duration_seconds ? `${c.duration_seconds}s` : '—'}</td>
                   {/* The <800ms target from the plan, visible per call rather
