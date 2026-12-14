@@ -6174,22 +6174,11 @@ Deno.serve(async (req) => {
         salvaged = await salvage(id, ctx, artifact?.transcript ?? message?.transcript ?? null);
       }
       let backstopped = false;
-      // 14 Dec: the debt agent's promise is read too, and `promised` says it was found (the sandbox's guard
-      // refuses n8n, so there `backstopped` is false either way).
-      let promised: boolean | undefined;
       if (isIntake(ctx)) {
         try {
           backstopped = await backstopTeamNote(id, ctx, toolCalls, messages, dispo);
         } catch (e) {
           console.error("backstop threw", ctx.callId, String(e));
-        }
-      } else if (isDebtAgent(ctx)) {
-        try {
-          const b = await backstopDebtNote(ctx, toolCalls, messages, dispo);
-          promised = b.promised;
-          backstopped = b.noted;
-        } catch (e) {
-          console.error("debt backstop threw", ctx.callId, String(e));
         }
       }
       // Feature 23: a dialer call ended, so the dashboard's lead is done and the
@@ -6203,6 +6192,20 @@ Deno.serve(async (req) => {
           if (error) console.error("dialer ended", ctx.callId, String(error.message ?? error));
         } catch (e) {
           console.error("dialer ended threw", ctx.callId, String(e));
+        }
+      }
+      // 14 Dec: the debt agent's promise is read too, AFTER the line is freed above: finding the tenant's
+      // WhatsApp chat and posting the note can take seconds when Chatwoot is slow, and the next tenant's call
+      // must not wait on it. `promised` says the sentence was found (the sandbox's guard refuses n8n, so there
+      // `backstopped` is false either way).
+      let promised: boolean | undefined;
+      if (isDebtAgent(ctx)) {
+        try {
+          const b = await backstopDebtNote(ctx, toolCalls, messages, dispo);
+          promised = b.promised;
+          backstopped = b.noted;
+        } catch (e) {
+          console.error("debt backstop threw", ctx.callId, String(e));
         }
       }
       return new Response(JSON.stringify({ ok: true, interaction: id, salvaged, backstopped,

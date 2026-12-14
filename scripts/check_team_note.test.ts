@@ -95,17 +95,26 @@ test("debtPromise: the 11:13 call is caught, with Michael's line and the tenant'
   assert.deepEqual(debtPromise(CALL_1113.map((m) => m.role === "bot" ? { ...m, role: "assistant" } : m), [], ""), got);
 });
 
-test("debtPromise: not after a hand-over, a ticket, a standing order, a wrong party or the office already on it", () => {
+test("debtPromise: not after a hand-over, a ticket, a standing order or a wrong party", () => {
   assert.equal(debtPromise(CALL_1113, [{ name: "transfer_to_human", arguments: { reason: "ownership" } }], ""), null);
   assert.equal(debtPromise(CALL_1113, [{ name: "notify_team" }], ""), null);
   assert.equal(debtPromise(CALL_1113, [{ name: "open_request" }], ""), null);
-  assert.equal(debtPromise(CALL_1113, [{ name: "request_standing_order" }], ""), null);
+  assert.equal(debtPromise(CALL_1113, [{ name: "request_standing_order" },
+                                       { name: "log_call_outcome", arguments: '{"outcome":"office_to_contact"}' }], ""), null);
   assert.equal(debtPromise(CALL_1113, [], "transfer:language"), null);
   assert.equal(debtPromise(CALL_1113, [{ name: "log_call_outcome", arguments: { outcome: "wrong_party" } }], ""), null);
-  assert.equal(debtPromise(CALL_1113, [{ name: "log_call_outcome", arguments: '{"outcome":"office_to_contact"}' }], ""), null);
+  assert.equal(debtPromise(CALL_1113, [{ name: "log_call_outcome", arguments: '{"outcome":"wrong_party"}' }], ""), null);
   // Another outcome, or the link sent, leaves the promise standing.
   assert.ok(debtPromise(CALL_1113, [{ name: "log_call_outcome", arguments: { outcome: "disputed" } },
                                     { name: "send_payment_link" }], "assistant-ended-call"));
+});
+
+test("debtPromise: 'the office will contact him', logged alone, is the promise itself and is caught", () => {
+  // The agent logged office_to_contact with no standing order three times (the last on 26 Oct); nobody was told.
+  const call = CALL_1113.slice(0, 5).concat([{ role: "bot", message: "בסדר, מישהו מהמשרד ייצור איתך קשר בנושא." }]);
+  const got = debtPromise(call, [{ name: "log_call_outcome", arguments: '{"outcome":"office_to_contact"}' }], "");
+  assert.ok(got);
+  assert.equal(got.promise, "בסדר, מישהו מהמשרד ייצור איתך קשר בנושא.");
 });
 
 test("debtPromise: no promise, an offer, or the tenant's own words are not caught", () => {
@@ -160,4 +169,8 @@ test("index.ts: the debt agent's every hand-over and its promise go through team
   assert.ok(index.includes('} else if (isDebtAgent(ctx)) {\n      // 14 Dec'), "the debt hand-over is still limited to two reasons");
   assert.ok(index.includes("reason: debtNoteReason(reason),") && index.includes("debtNoteText({ reason, who, owed, unit })"));
   assert.ok(index.includes("const b = await backstopDebtNote(ctx, toolCalls, messages, dispo);"));
+  // The Dialer's line is freed before the note is looked for: a slow Chatwoot must not hold the next call.
+  const freed = index.indexOf('await db.rpc("dialer_ended"');
+  const noted = index.indexOf("const b = await backstopDebtNote(");
+  assert.ok(freed > 0 && noted > freed, "the debt backstop runs before dialer_ended");
 });

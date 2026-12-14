@@ -84,11 +84,15 @@ export type ToolCall = { name?: unknown; arguments?: unknown };
 
 /**
  * After these, a promise to get back to the tenant already has a person behind it: the hand-over itself, a
- * standing order (emailed to collections, office_to_contact), or a ticket (open_request, which OXS's people work).
+ * standing order (it opens a request staff work from), or a ticket (open_request, which OXS's people work).
  */
 const ALREADY_HANDLED = new Set(["transfer_to_human", "notify_team", "request_standing_order", "open_request"]);
 
-/** The outcome the agent logged: a message for someone else (wrong_party) or the office already on it. */
+/**
+ * The outcome the agent logged. Only `wrong_party` excuses the promise: it was said to someone the debt is not
+ * owed by. `office_to_contact` does not: on its own (three times, the last on 26 Oct) it says the office is to
+ * contact the tenant, which is the promise itself; with a standing order, ALREADY_HANDLED has it.
+ */
 function outcomeOf(args: unknown): string {
   let a: any = args;
   if (typeof a === "string") {
@@ -125,8 +129,9 @@ export function debtPromise(
   const tools = Array.isArray(toolCalls) ? toolCalls : [];
   if (tools.some((t) => ALREADY_HANDLED.has(String(t?.name ?? "")))) return null;
   if (String(disposition ?? "").startsWith("transfer:")) return null;
-  if (tools.some((t) => String(t?.name ?? "") === "log_call_outcome"
-      && ["wrong_party", "office_to_contact"].includes(outcomeOf(t.arguments)))) return null;
+  if (tools.some((t) => String(t?.name ?? "") === "log_call_outcome" && outcomeOf(t.arguments) === "wrong_party")) {
+    return null;
+  }
   const lines = Array.isArray(messages) ? messages : [];
   const bot = lines.filter((m) => (m?.role === "bot" || m?.role === "assistant") && m?.message)
     .map((m) => String(m.message).trim());
