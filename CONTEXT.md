@@ -4419,6 +4419,7 @@ the reason for Claude-played runs is the owner's rule on OpenRouter credit, not 
       - **The admin's conversation list shows all statuses** (the "הכל" chip beside the inbox name), so resolving a conversation does not take it off that view.
       - **An agent's public reply takes the conversation from the bot** (`Human replied?` -> `Assign to the replier`), the same as קשר אלי. A private note does not.
       - **Sort's three off switches, read live 17 Nov:** a User assignee, a `bot-off` label, or status `resolved`. The bot's own AgentBot assignment does not count.
+        - **14 Dec, built, NOT live (reply takeover v1, `n8n_whatsapp_reply_takeover.py`):** the assignee stops counting; a person's typed reply puts `bot-off` (בוט-כבוי) on the chat beside assigning them, so a chat given to a person by a tag or by hand keeps the bot answering until that person replies. The handback, the health watch and the hand-over's `human` read the label the same way.
         - So a template a staff member sends to a new number from Chatwoot assigns that conversation to them, and the bot keeps out of it.
         - **Removing the assignee hands the conversation back:** with no label and not resolved, the bot answers the next message.
       - **Chatwoot's message delete only blanks a message** ("deleted" placeholder, record kept). Test traces leave only with `Message#destroy` in `rails runner`, scoped tightly.
