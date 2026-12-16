@@ -152,6 +152,22 @@ test("groupOwing: renter or owner in OXS, each once per number, none when OXS ga
   assert.deepEqual(by.get("+972548888888"), []);
 });
 
+test("groupOwing: a flat is listed under its own building, not the one the resident row names (16 Dec)", () => {
+  // Yonatan: a tenant owing on a flat in one building was missing from it, because her row names her
+  // other flat. The charge's own address wins; a charge with none still shows the row's. Made-up places.
+  const her = person("+972549999999", "דיירת", { building: "הדקל 4, רמת גן" });
+  const charges = [
+    { resident_id: "t", period: "2026-12-01", amount: 1200, attempts: 0, unit: "6", building: "הגפן 5, גבעתיים", residents: her },
+    { resident_id: "u", period: "2026-12-01", amount: 300, attempts: 0, unit: "2", building: "", residents: { ...her, phone: "+972541212121" } },
+    { resident_id: "v", period: "2026-11-01", amount: 200, attempts: 0, unit: "3", building: "התאנה 9, רמת גן", residents: person("+972543434343", "בעל שתי דירות") },
+    { resident_id: "v", period: "2026-11-01", amount: 100, attempts: 0, unit: "8", building: "הזית 12, גבעתיים", residents: person("+972543434343", "בעל שתי דירות") },
+  ];
+  const by = new Map(list.groupOwing(charges as any, []).map((r) => [r.phone, r.buildings]));
+  assert.deepEqual(by.get("+972549999999"), ["הגפן 5, גבעתיים"]);
+  assert.deepEqual(by.get("+972541212121"), ["הדקל 4, רמת גן"]);
+  assert.deepEqual(by.get("+972543434343"), ["התאנה 9, רמת גן", "הזית 12, גבעתיים"]);
+});
+
 test("groupOwing: four tries on every open month means the row cannot be ticked", () => {
   const charges = [
     { resident_id: "x", period: "2026-09-01", amount: 100, attempts: 4, unit: "1", residents: person("+972545555555", "x") },

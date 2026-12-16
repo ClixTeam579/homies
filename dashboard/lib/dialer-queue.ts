@@ -46,11 +46,17 @@ export async function board(): Promise<Board> {
   const db = serverClient();
   try {
     const since = new Date(Date.now() - 36 * 3600_000).toISOString();
-    const [charges, outcomes, recent, active, state, oxs] = await Promise.all([
+    const [charges, flats, outcomes, recent, active, state, oxs] = await Promise.all([
       everyRow<Charge>((from, to) => db.from('charges')
-        .select('resident_id,period,amount,attempts,unit,kind,label,residents(full_name,building,phone,do_not_call,payer_role)')
+        .select('resident_id,period,amount,attempts,unit,kind,label,apartment_ref,residents(full_name,building,phone,do_not_call,payer_role)')
         .eq('status', 'unpaid').gt('amount', 0)
         .order('id', { ascending: true }).range(from, to) as any),
+      // Each owed flat's own address (16 Dec, Yonatan: a tenant owing in one building was missing from
+      // its list): `residents.building` is one flat per phone, and a payer of two flats in two buildings
+      // owes on the one it does not name. A failed read falls back to it rather than hiding the list.
+      everyRow<{ apartment_ref: string; address: string | null }>((from, to) => db.from('oxs_debt_flats')
+        .select('apartment_ref,address').order('apartment_ref', { ascending: true }).range(from, to) as any)
+        .catch(() => []),
       db.from('call_outcomes').select('resident_id,outcome,created_at')
         .order('created_at', { ascending: false }).limit(1000),
       db.from('dialer_calls').select('*').gte('pressed_at', since)
@@ -69,8 +75,10 @@ export async function board(): Promise<Board> {
       byId.set(c.id, c);
     }
     const calls = [...byId.values()].sort((a, b) => (a.pressed_at < b.pressed_at ? 1 : -1));
+    const addressOf = new Map(flats.map((f) => [f.apartment_ref, f.address]));
+    const placed = charges.map((c) => ({ ...c, building: addressOf.get(String(c.apartment_ref ?? '')) ?? null }));
     return {
-      owing: groupOwing(charges, (outcomes.data ?? []) as Outcome[]),
+      owing: groupOwing(placed, (outcomes.data ?? []) as Outcome[]),
       calls,
       state: (state.data as Board['state']) ?? null,
       oxs: oxs.error ? null : ((oxs.data as OxsSync) ?? null),
