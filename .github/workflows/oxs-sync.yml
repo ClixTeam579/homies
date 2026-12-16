@@ -150,6 +150,21 @@ jobs:
           python scripts/oxs_requests_sync.py \
             ${{ github.event.inputs.dry_run == 'true' && ' ' || '--apply' }}
 
+      # A PHONE FOR AN OWED FLAT WITH NONE IN ITS DEBT RECORD (16 Dec). debt-tools puts a flat's debt on a
+      # phone GET /debts gives for its renters or owners; 41 owed flats gave none, so the Dialer never
+      # showed them (the owner: "we dont need to edit it all the time we need to find a solution for
+      # that"). This reads each such flat's own tenant list, the people OXS lists on it now, managers
+      # included, into oxs_flat_contacts (migration 054), and the debt sync puts the debt on them within
+      # 10 minutes. About a minute: one GET per such flat, 1.5 s apart, on the general key, after the
+      # walks that use it. It prints counts only, so it needs no --quiet.
+      - name: Flat phones
+        id: flatphones
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: |
+          python scripts/oxs_flat_contacts.py \
+            ${{ github.event.inputs.dry_run == 'true' && ' ' || '--apply' }}
+
       # THE CHATWOOT CONTACT PANEL (6 Dec, the office's onboarding meeting: "it's really important that we
       # know which address the tenant is writing from"). Each Chatwoot contact whose number is a tenant's
       # gets three attributes from `residents`: שם ב-OXS, בניין, דירה. A contact typed as +9720...
@@ -172,20 +187,22 @@ jobs:
         if: always()
         run: rm -f .env
 
-      # Names which of the three landed, and goes red if any did not. Without it
+      # Names which of the four landed, and goes red if any did not. Without it
       # a partial import is a red run with no summary, and finding out which
       # step died means opening a log that is mostly progress counters.
-      - name: Did all three land?
+      - name: Did all four land?
         if: always()
         run: |
-          echo "buildings: ${{ steps.buildings.outcome }}"
-          echo "residents: ${{ steps.residents.outcome }}"
-          echo "requests:  ${{ steps.requests.outcome }}"
-          echo "contacts:  ${{ steps.contacts.outcome }} (the Chatwoot contact panel, not part of the gate)"
+          echo "buildings:   ${{ steps.buildings.outcome }}"
+          echo "residents:   ${{ steps.residents.outcome }}"
+          echo "requests:    ${{ steps.requests.outcome }}"
+          echo "flat phones: ${{ steps.flatphones.outcome }}"
+          echo "contacts:    ${{ steps.contacts.outcome }} (the Chatwoot contact panel, not part of the gate)"
           fail=0
           for s in "buildings=${{ steps.buildings.outcome }}" \
                    "residents=${{ steps.residents.outcome }}" \
-                   "requests=${{ steps.requests.outcome }}"; do
+                   "requests=${{ steps.requests.outcome }}" \
+                   "flatphones=${{ steps.flatphones.outcome }}"; do
             case "$s" in
               *=success) ;;
               *) echo "::error::${s%%=*} did not complete (${s#*=})"; fail=1 ;;

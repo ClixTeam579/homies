@@ -76,8 +76,8 @@ import { secondAddressIn, secondAddressNote, secondAddressText, type SecondAddre
 // OXS's own debt, into our charges (feature 24, 25 Nov). Pure, so Node can test it:
 // scripts/check_oxs_debts.test.ts.
 import {
-  agrees, choosePayer, flatOf, homeFlats, isMobile, itemsOf, looksWhole, openThisMonth, OXS_BASE, OXS_GAP_MS,
-  RUN_BUDGET_MS, specialPayer, specialsMove, type Flat, type Item, type Payer,
+  agrees, choosePayer, contactPayers, flatOf, gainsPhone, homeFlats, isMobile, itemsOf, looksWhole, openThisMonth,
+  OXS_BASE, OXS_GAP_MS, RUN_BUDGET_MS, specialPayer, specialsMove, withContacts, type Flat, type Item, type Payer,
 } from "./oxsdebts.ts";
 // What a ticket gains after it opens, into its OXS call as notes (28 Nov). Pure, so
 // Node can test it: scripts/check_oxs_notes.test.ts.
@@ -5803,6 +5803,27 @@ async function allRows(table: string, columns: string): Promise<any[]> {
 }
 
 /**
+ * The phones each owed flat's own OXS tenant list gives, for the flats whose GET /debts row gives none
+ * (16 Dec, migration 054; scripts/oxs_flat_contacts.py fills it every hour). Never throws: a table that
+ * cannot be read gives no phones, and the run goes on as it did before 054.
+ */
+async function flatContacts(): Promise<Map<string, Payer[]>> {
+  try {
+    const by = new Map<string, Array<Record<string, unknown>>>();
+    for (const r of await allRows("oxs_flat_contacts", "apartment_ref,phone,name,role,rank")) {
+      const ref = String(r?.apartment_ref ?? "");
+      if (!ref) continue;
+      if (!by.has(ref)) by.set(ref, []);
+      by.get(ref)!.push(r);
+    }
+    return new Map([...by].map(([ref, rows]) => [ref, contactPayers(rows)]));
+  } catch (e) {
+    console.error("oxs debts: flat contacts not read", String((e as Error)?.message ?? e).slice(0, 160));
+    return new Map();
+  }
+}
+
+/**
  * One flat's items written into charges (044's oxs_debt_apply, 050's since 10 Dec). Throws on a database
  * error. The monthly payment goes on `phone`, the special payments on `special_phone` (specialPayer),
  * which is `phone` again when OXS lists no owner to take them.
@@ -5871,7 +5892,7 @@ async function oxsDebtsSync(): Promise<Record<string, unknown>> {
   let pending: number | null = null;
   let clear = false;
   let error: string | null = null;
-  let done = 0, failed = 0, mismatched = 0, written = 0, closed = 0, split = 0;
+  let done = 0, failed = 0, mismatched = 0, written = 0, closed = 0, split = 0, gained = 0;
   try {
     const { data: st } = await db.from("oxs_debt_state").select("owing").eq("id", 1).maybeSingle();
     const listed = await oxsDebtGet("/debts");
@@ -5883,7 +5904,10 @@ async function oxsDebtsSync(): Promise<Record<string, unknown>> {
     for (const b of await allRows("buildings", "id,address")) {
       if (b?.id && b?.address) addresses.set(String(b.id), String(b.address));
     }
-    const flats = rows.map((r) => flatOf(r, (id) => addresses.get(id))).filter((f): f is Flat => !!f);
+    // 16 Dec: a flat whose GET /debts row gives no phone takes the phones its own tenant list gives (054).
+    const contacts = await flatContacts();
+    const flats = rows.map((r) => flatOf(r, (id) => addresses.get(id))).filter((f): f is Flat => !!f)
+      .map((f) => withContacts(f, contacts.get(f.ref)));
     overdueFlats = flats.filter((f) => f.overdue > 0).length;
 
     const seen = await db.rpc("oxs_debt_seen", { p_flats: flats, p_run: run });
@@ -5917,7 +5941,14 @@ async function oxsDebtsSync(): Promise<Record<string, unknown>> {
     const queued = new Set(backlog.map((b) => b.ref));
     const moving = flats.filter((f) =>
       !queued.has(f.ref) && specialsMove(f, stored.get(f.ref), partsOf.get(f.ref)?.special?.phone));
-    const work = [...backlog.map((b) => ({ ref: b.ref, split: false })), ...moving.map((f) => ({ ref: f.ref, split: true }))];
+    // 16 Dec: a flat written with no phone that has one now (gainsPhone) is read again too, after the backlog.
+    const phoned = flats.filter((f) =>
+      !queued.has(f.ref) && gainsPhone(f, stored.get(f.ref), partsOf.get(f.ref)?.monthly));
+    const work = [
+      ...backlog.map((b) => ({ ref: b.ref, why: "backlog" })),
+      ...phoned.map((f) => ({ ref: f.ref, why: "gained" })),
+      ...moving.map((f) => ({ ref: f.ref, why: "split" })),
+    ];
 
     for (const b of work) {
       if (Date.now() - started > RUN_BUDGET_MS) break;
@@ -5942,8 +5973,10 @@ async function oxsDebtsSync(): Promise<Record<string, unknown>> {
         });
         written += Number(res.written ?? 0);
         closed += Number(res.closed ?? 0) + Number(res.legacy ?? 0);
-        if (b.split) {
+        if (b.why === "split") {
           split++;
+        } else if (b.why === "gained") {
+          gained++;
         } else {
           done++;
           pending--;
@@ -5970,7 +6003,7 @@ async function oxsDebtsSync(): Promise<Record<string, unknown>> {
   }
   const out = {
     ok: !error, owing, overdue: overdueFlats, detailed: done, failed, mismatched, backlog: pending, split,
-    written, closed, finish: fin, ms: Date.now() - started, ...(error ? { error } : {}),
+    gained, written, closed, finish: fin, ms: Date.now() - started, ...(error ? { error } : {}),
   };
   console.log("oxs debts sync", JSON.stringify(out));
   return out;

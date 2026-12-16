@@ -49,6 +49,9 @@ export function cleanName(name: unknown): string {
 
 export type Payer = { phone: string; name: string; role: "renter" | "owner" };
 
+/** The order of a flat's payers: every mobile before any other number, then a renter before an owner. */
+const rankOf = (p: Payer) => (isMobile(p.phone) ? 0 : 2) + (p.role === "renter" ? 0 : 1);
+
 /**
  * Every phone OXS gives for a flat's current payers: renters (the people living there) before
  * owners, and every mobile before any other number. An owner OXS marks inactive is left out.
@@ -73,9 +76,48 @@ export function payersOf(row: any): Payer[] {
   };
   for (const p of Array.isArray(row?.renters) ? row.renters : []) add(p, "renter");
   for (const p of Array.isArray(row?.owners) ? row.owners : []) add(p, "owner");
-  const rank = (p: Payer) => (isMobile(p.phone) ? 0 : 2) + (p.role === "renter" ? 0 : 1);
-  return all.sort((a, b) => rank(a) - rank(b) || a.order - b.order)
+  return all.sort((a, b) => rankOf(a) - rankOf(b) || a.order - b.order)
     .map(({ phone, name, role }) => ({ phone, name, role }));
+}
+
+/**
+ * A flat's phones from its own OXS tenant list (16 Dec 2026, migration 054): the rows
+ * scripts/oxs_flat_contacts.py keeps every hour in oxs_flat_contacts for an owed flat whose GET /debts
+ * row gives no phone. In payersOf's order, then the list's own (`rank`). A manager counts as an owner:
+ * GET /debts lists no managers, and the special payments are the owner's side. Not a phone: left out.
+ */
+export function contactPayers(rows: Array<Record<string, unknown>>): Payer[] {
+  const all: Array<Payer & { order: number }> = [];
+  const seen = new Set<string>();
+  for (const r of [...rows].sort((a, b) => num(a?.rank) - num(b?.rank))) {
+    const phone = e164(r?.phone);
+    if (!phone || seen.has(phone)) continue;
+    seen.add(phone);
+    all.push({ phone, name: cleanName(r?.name), role: r?.role === "renter" ? "renter" : "owner", order: all.length });
+  }
+  return all.sort((a, b) => rankOf(a) - rankOf(b) || a.order - b.order)
+    .map(({ phone, name, role }) => ({ phone, name, role }));
+}
+
+/**
+ * A flat GET /debts gives no phone for, with the phones its own tenant list gives (contactPayers), so
+ * its debt goes on one of them. A flat with a phone of its own keeps only that: the list fills a gap.
+ */
+export function withContacts(f: Flat, extra: Payer[] | undefined): Flat {
+  if (f.payers.length || !extra?.length) return f;
+  return { ...f, payers: extra, phones: extra.map((p) => p.phone) };
+}
+
+/**
+ * Whether a flat whose debt was written with no phone has a payer now (16 Dec), from its tenant list or
+ * from a phone added in OXS since. It is written again at once: its totals have not changed, so it is
+ * not in the backlog, and without this its debt would reach the Dialer only when they do. `was` is the
+ * flat as stored, `payer` the one choosePayer gives now.
+ */
+export function gainsPhone(
+  f: { with_month: number }, was: { phone: string | null } | undefined, payer: Payer | null | undefined,
+): boolean {
+  return f.with_month > 0 && !!was && !was.phone && !!payer;
 }
 
 /**

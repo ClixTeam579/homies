@@ -6,8 +6,8 @@ import { roleKey } from '@/lib/tenants';
 import { inCallingHours } from '@/lib/dialer-rules';
 import { board, callNumber, callsAround, queueCalls, resumeCalls, stopCalls, type OxsSync } from '@/lib/dialer-queue';
 import {
-  ACTIVE_STATUSES, MAX_TRIES, SCHEDULED, blockOf, dayCounts, israelDate, matches, monthRange, parseSummary,
-  pickDay, shiftDay, todayByPhone, type DialerCall, type Owing,
+  ACTIVE_STATUSES, MAX_TRIES, SCHEDULED, blockOf, dayCounts, flatMatches, israelDate, matches, monthRange,
+  parseSummary, pickDay, shiftDay, todayByPhone, type DialerCall, type Owing,
 } from '@/lib/dialer-board';
 import { Pager, pageFrom, pageSlice, perParam, sizeFrom } from '@/components/pager';
 import { PendingButton } from '@/components/pending-button';
@@ -289,7 +289,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
     timeZone: 'Asia/Jerusalem', weekday: 'long', hour: '2-digit', minute: '2-digit',
   }).format(now);
 
-  const [{ owing, calls, state, oxs, error }, earlier] = await Promise.all([
+  const [{ owing, noPhone, calls, state, oxs, error }, earlier] = await Promise.all([
     board(), isToday ? null : callsAround(shown),
   ]);
   // Times on the day being read as the time alone; anything else keeps its date.
@@ -340,6 +340,9 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
   const visible = pageSlice(rows, page, size);
   const today = todayByPhone(calls, day);
   const totalOwed = rows.reduce((s, r) => s + r.owed, 0);
+  // Owed flats OXS has no phone for (16 Dec): under the list, by the same search; no month to filter by.
+  const bare = noPhone.filter((f) => flatMatches(f, search));
+  const bareOwed = bare.reduce((s, f) => s + f.owed, 0);
 
   // Every link and form carries the filters it is not changing, as the Debts page's do.
   const params = (over: Partial<Record<'month' | 'q' | 'page' | 'day', string>>) => {
@@ -582,6 +585,37 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
         )}
         <p className="setnote">{t('dial.rules')}</p>
       </form>
+
+      {/* 16 Dec: an owed flat OXS has no phone for cannot be called, and is listed here so it is not missed. */}
+      {bare.length > 0 && (
+        <>
+          <h2>{t('dial.noPhoneHead')}</h2>
+          <p className="dialhint">{t('dial.noPhoneNote')}</p>
+          <div className="panel">
+            <div className="panelhead">
+              <span>{t('dial.noPhoneCount', { n: bare.length, total: iso(shekels(bareOwed)) })}</span>
+            </div>
+            <div className="scrollx">
+              <table className="dialtable">
+                <thead><tr>
+                  <th>{t('col.building')}</th>
+                  <th>{t('col.unit')}</th>
+                  <th className="num">{t('debts.owed')}</th>
+                </tr></thead>
+                <tbody>
+                  {bare.map((f) => (
+                    <tr key={f.ref}>
+                      <td><bdi>{f.building || '—'}</bdi></td>
+                      <td data-label={t('col.unit')}><bdi>{f.unit || '—'}</bdi></td>
+                      <td className="num" data-label={t('debts.owed')}><span className="mono">{shekels(f.owed)}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Today's list shows once a call is pressed; a day picked by hand always answers, if only "none". */}
       {(dayCalls.length > 0 || !isToday) && (
