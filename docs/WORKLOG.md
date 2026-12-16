@@ -9,6 +9,12 @@ conversation that produced it.
 
 ---
 
+## 2026-12-16
+
+### "do they need to just click the resume and it will work again?" (the owner, with a screenshot of the Dialer paused: five calls in a row reached nobody), read only, 12:45 UTC
+- **Why it paused:** five sent leads in a row ended `no_answer` (08:31, 08:55, 10:31, 10:55, 12:15 UTC), each accepted by Omni (200: inserted 1). They were three tenants, two of them dialed twice by the 2-hour redial, so it was tenants not picking up rather than a broken line; `dialer_claim_next()` counts redials toward the five.
+- **Resume was enough:** someone pressed Resume at 12:40:03 UTC. A redial went out at 12:40:10 (no answer), then the next lead at 12:42:23 was answered at 12:42:49 and talked to the bot until 12:44:11 (outcome `transferred`). So Omni and 208 work. Nothing was changed.
+
 ## 2026-12-14
 
 ### The template video, made (the owner: "ok continue the video"), 16:12-16:55 UTC
