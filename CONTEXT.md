@@ -1624,7 +1624,7 @@ chat #128). They were synced by hand on the owner's go at 10:51 UTC.
 - **A payer stays on the flat they owe on (16 Dec, PR #70).** `residents` has one row per
   phone, and the walk gives a phone on two flats the first one it meets. Until 16 Dec the upsert
   put that flat back every hour, undoing the debt sync's `home` (050), so 49 payers sat on a flat
-  they owe nothing on (17 in another building: Yonatan's tenant at צה"ל 20 was missing from that
+  they owe nothing on (18 in another building: Yonatan's tenant at צה"ל 20 was missing from that
   building on the Dialer). `OWED_FLAT_SQL` runs after the upsert in the same transaction: a payer
   who owes on no flat their row names moves to the flat they owe most on, with their role there;
   a row on an owed flat is left alone. The Dialer lists each debt under its own flat's address
