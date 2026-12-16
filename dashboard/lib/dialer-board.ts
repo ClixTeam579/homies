@@ -257,3 +257,32 @@ export function matches(row: Owing, q: string): boolean {
   }
   return [row.name, ...row.buildings, ...row.units].some((v) => v.toLowerCase().includes(s));
 }
+
+/** An owed flat OXS has no phone for anywhere (16 Dec, migration 054's v_oxs_flats_no_phone). */
+export type NoPhoneRow = { apartment_ref: string; address: string | null; number: string | null; with_month: number | string | null };
+export type NoPhoneFlat = { ref: string; building: string; unit: string; owed: number };
+
+/**
+ * The owed flats nobody can be called about, for the list under the Dialer's (16 Dec, the owner: "we dont
+ * need to edit it all the time we need to find a solution for that"): those OXS has no phone for, less any
+ * an unpaid charge still puts on a phone, which are on the list above. By building, then flat. `owed`
+ * includes this month, as the Dialer's amounts do (itemsOf, 7 Dec).
+ */
+export function noPhoneFlats(rows: NoPhoneRow[], charges: Array<{ apartment_ref?: string | null }>): NoPhoneFlat[] {
+  const listed = new Set(charges.map((c) => String(c.apartment_ref ?? '')).filter(Boolean));
+  return rows
+    .filter((r) => r.apartment_ref && !listed.has(r.apartment_ref))
+    .map((r) => ({
+      ref: r.apartment_ref, building: String(r.address ?? '').trim(), unit: String(r.number ?? '').trim(),
+      owed: Math.round(Number(r.with_month ?? 0) * 100) / 100,
+    }))
+    .filter((f) => f.owed > 0)
+    .sort((a, b) => a.building.localeCompare(b.building, 'he')
+      || a.unit.localeCompare(b.unit, 'he', { numeric: true }) || a.ref.localeCompare(b.ref));
+}
+
+/** The search box against a flat with no phone: its building or its number. */
+export function flatMatches(f: NoPhoneFlat, q: string): boolean {
+  const s = q.trim().toLowerCase();
+  return !s || f.building.toLowerCase().includes(s) || f.unit.toLowerCase() === s;
+}

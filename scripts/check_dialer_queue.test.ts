@@ -468,3 +468,23 @@ test("migration 052 and the tick: the minute, the kept lead id, a pickup in the 
   assert.match(src, /const after = afterSend\(status, body, externalId, resent, new Date\(\)\);/);
   assert.match(src, /if \(after\.pause\) \{/);
 });
+
+test("noPhoneFlats (16 Dec): owed flats OXS has no phone for, less any a charge puts on a phone, by building then flat", () => {
+  const rows = [
+    { apartment_ref: "a3", address: "הזית 12", number: "10", with_month: "820.5" },
+    { apartment_ref: "a1", address: "הגפן 5", number: "2", with_month: 1200 },
+    { apartment_ref: "a2", address: "הזית 12", number: "9", with_month: 600 },
+    { apartment_ref: "a4", address: "הדקל 4", number: "1", with_month: 0 },
+    { apartment_ref: "a5", address: "הדקל 4", number: "3", with_month: 400 },
+  ];
+  const got = list.noPhoneFlats(rows, [{ apartment_ref: "a5" }, { apartment_ref: null }]);
+  assert.deepEqual(got, [
+    { ref: "a1", building: "הגפן 5", unit: "2", owed: 1200 },
+    { ref: "a2", building: "הזית 12", unit: "9", owed: 600 },
+    { ref: "a3", building: "הזית 12", unit: "10", owed: 820.5 },
+  ]);
+  assert.equal(list.flatMatches(got[1], "הזית"), true);
+  assert.equal(list.flatMatches(got[1], "9"), true);
+  assert.equal(list.flatMatches(got[1], "הגפן"), false);
+  assert.equal(list.flatMatches(got[1], ""), true);
+});

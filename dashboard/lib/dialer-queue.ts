@@ -2,7 +2,8 @@ import 'server-only';
 import { serverClient } from '@/lib/supabase-server';
 import { e164, inCallingHours, localForm } from '@/lib/dialer-rules';
 import {
-  ACTIVE_STATUSES, dayWindow, groupOwing, skipSummary, type Charge, type DialerCall, type Outcome, type Owing,
+  ACTIVE_STATUSES, dayWindow, groupOwing, noPhoneFlats, skipSummary, type Charge, type DialerCall, type NoPhoneFlat,
+  type NoPhoneRow, type Outcome, type Owing,
 } from '@/lib/dialer-board';
 
 // The real dialer (feature 23, 25 Nov): the page's reads, and the three things a person can do.
@@ -35,6 +36,8 @@ export type OxsSync = {
 
 export type Board = {
   owing: Owing[];
+  /** Owed flats OXS has no phone for anywhere (16 Dec, 054): listed so none is invisible. */
+  noPhone: NoPhoneFlat[];
   calls: DialerCall[];
   state: { paused_at: string | null; paused_why: string | null; last_tick_at: string | null; last_error: string | null } | null;
   oxs: OxsSync | null;
@@ -46,7 +49,7 @@ export async function board(): Promise<Board> {
   const db = serverClient();
   try {
     const since = new Date(Date.now() - 36 * 3600_000).toISOString();
-    const [charges, flats, outcomes, recent, active, state, oxs] = await Promise.all([
+    const [charges, flats, outcomes, recent, active, state, oxs, bare] = await Promise.all([
       everyRow<Charge>((from, to) => db.from('charges')
         .select('resident_id,period,amount,attempts,unit,kind,label,apartment_ref,residents(full_name,building,phone,do_not_call,payer_role)')
         .eq('status', 'unpaid').gt('amount', 0)
@@ -66,6 +69,9 @@ export async function board(): Promise<Board> {
       db.from('dialer_state').select('paused_at,paused_why,last_tick_at,last_error').eq('id', 1).maybeSingle(),
       // Only a note on the page: a failed read here must not hide the list.
       db.from('oxs_debt_state').select('last_ok_at,last_run_at,last_error,backlog,complete_at').eq('id', 1).maybeSingle(),
+      // The owed flats OXS has no phone for (16 Dec, migration 054): a list under the list, so a failed
+      // read hides only itself.
+      db.from('v_oxs_flats_no_phone').select('apartment_ref,address,number,with_month').limit(5000),
     ]);
     const failed = outcomes.error ?? recent.error ?? active.error ?? state.error;
     if (failed) throw new Error(String(failed.message ?? failed));
@@ -79,13 +85,14 @@ export async function board(): Promise<Board> {
     const placed = charges.map((c) => ({ ...c, building: addressOf.get(String(c.apartment_ref ?? '')) ?? null }));
     return {
       owing: groupOwing(placed, (outcomes.data ?? []) as Outcome[]),
+      noPhone: bare.error ? [] : noPhoneFlats((bare.data ?? []) as NoPhoneRow[], charges),
       calls,
       state: (state.data as Board['state']) ?? null,
       oxs: oxs.error ? null : ((oxs.data as OxsSync) ?? null),
       error: null,
     };
   } catch (e) {
-    return { owing: [], calls: [], state: null, oxs: null, error: String((e as Error)?.message ?? e).slice(0, 200) };
+    return { owing: [], noPhone: [], calls: [], state: null, oxs: null, error: String((e as Error)?.message ?? e).slice(0, 200) };
   }
 }
 

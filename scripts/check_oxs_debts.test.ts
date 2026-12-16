@@ -3,8 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  agrees, choosePayer, cleanName, e164, fingerprint, flatOf, homeFlats, isMobile, israelMonth, itemsOf,
-  looksWhole, openThisMonth, payersOf, specialPayer, specialsMove,
+  agrees, choosePayer, cleanName, contactPayers, e164, fingerprint, flatOf, gainsPhone, homeFlats, isMobile,
+  israelMonth, itemsOf, looksWhole, openThisMonth, payersOf, specialPayer, specialsMove, withContacts,
 } from "../supabase/functions/debt-tools/oxsdebts.ts";
 
 // 25 Nov 2026, 12:00 in Israel: November is this month, so it is not overdue yet.
@@ -303,4 +303,55 @@ test("this month is the list's month in Israel: a list from 30 Nov 22:10 UTC is 
   const late = "2026-11-30T22:10:00+00:00";
   assert.deepEqual(openThisMonth([flat({ seen_at: late })], ME, late, null),
     [{ unit: "7", period: "2026-12", amount: 310 }]);
+});
+
+// 16 Dec (migration 054): an owed flat whose GET /debts row gives no phone takes the phones its own
+// tenant list gives, which scripts/oxs_flat_contacts.py keeps in oxs_flat_contacts every hour.
+const NO_PHONE_ROW = {
+  apartmentId: "a9", buildingId: "b9", apartment: { _id: "a9", number: "7" },
+  owners: [{ firstName: "בעלים - דירה 7", isActive: true, contactDetails: {} }], renters: [],
+  totalDebt: 900, totalDebtWithCurrentMonth: 1200, regularPaymentsDebtTotal: 900, specialPaymentsDebt: 0,
+  regularPaymentsDebt: [{ year: 2026, debt: 1200 }], specialPayments: [],
+};
+
+test("a flat's tenant list phones: a renter's mobile first, a manager counts as an owner, a bad number left out", () => {
+  const got = contactPayers([
+    { phone: "+97236123456", name: "מנהל - דירה 7", role: "manager", rank: 0 },
+    { phone: "+972529876543", name: "שוכר", role: "renter", rank: 2 },
+    { phone: "+972501112233", name: "מנהל", role: "manager", rank: 1 },
+    { phone: "12", name: "x", role: "renter", rank: 3 },
+    { phone: "+972529876543", name: "שוכר", role: "renter", rank: 4 },
+  ]);
+  assert.deepEqual(got, [
+    { phone: "+972529876543", name: "שוכר", role: "renter" },
+    { phone: "+972501112233", name: "מנהל", role: "owner" },
+    { phone: "+97236123456", name: "מנהל", role: "owner" },
+  ]);
+  assert.deepEqual(contactPayers([]), []);
+});
+
+test("a flat with no phone in its debt record takes its tenant list's; one with a phone keeps its own", () => {
+  const bare = flatOf(NO_PHONE_ROW, () => "הדקל 4, עיר");
+  assert.deepEqual(bare?.payers, []);
+  const extra = contactPayers([{ phone: "+972501112233", name: "מנהל", role: "manager", rank: 0 }]);
+  const filled = withContacts(bare!, extra);
+  assert.deepEqual(filled.phones, ["+972501112233"]);
+  assert.equal(choosePayer(filled.payers, null, null)?.phone, "+972501112233");
+  // A manager is the owner's side: the special payments stay with them too.
+  const monthly = choosePayer(filled.payers, null, null);
+  assert.equal(specialPayer(filled.payers, monthly, null)?.phone, "+972501112233");
+  assert.equal(withContacts(bare!, undefined), bare);
+  assert.equal(withContacts(bare!, []), bare);
+  const own = flatOf({ ...NO_PHONE_ROW, owners: [{ firstName: "דנה", isActive: true,
+    contactDetails: { mobilePhone: "0541234567" } }] }, () => "הדקל 4, עיר");
+  assert.deepEqual(withContacts(own!, extra).phones, ["+972541234567"]);
+});
+
+test("a flat written with no phone is written again once it has a payer, and only then", () => {
+  const payer = { phone: "+972501112233", name: "מנהל", role: "owner" as const };
+  assert.equal(gainsPhone({ with_month: 1200 }, { phone: null }, payer), true);
+  assert.equal(gainsPhone({ with_month: 1200 }, { phone: null }, null), false);
+  assert.equal(gainsPhone({ with_month: 1200 }, { phone: "+972541234567" }, payer), false);
+  assert.equal(gainsPhone({ with_month: 0 }, { phone: null }, payer), false);
+  assert.equal(gainsPhone({ with_month: 1200 }, undefined, payer), false);
 });
