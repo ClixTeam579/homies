@@ -1,12 +1,14 @@
 # HANDOVER — Homies, everything you need to take over
 
-**Current as of 2026-12-14.** If you have just been told "read the handover",
+**Current as of 2026-12-16.** If you have just been told "read the handover",
 this file plus `CONTEXT.md` is the whole briefing. Read both, then start
 working. Go to `docs/WORKLOG.md` only when you need to know *why* something
 was decided — it is the chronology with full reasoning, newest first.
 
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
+
+> **16 Dec, LIVE 13:27 UTC: each owed flat under its own building** (Yonatan in the group: a tenant owing at צה"ל 20 was missing from it on the Dialer, "the bot doesn't recognize him"; the owner: "lets fix that"; PR #70, main abcdc53; WORKLOG 16 Dec). `residents` is one row per phone, and the hourly import put a phone on two flats back on the first flat OXS lists every hour, undoing the debt sync's `home` (050). Now `OWED_FLAT_SQL` in `scripts/oxs_api_import.py` moves a payer who owes on no flat their row names to the flat they owe most on, in the upsert's transaction, and leaves a row already on an owed flat alone. The Dialer lists each debt under its own flat's address (`oxs_debt_flats`). Applied by hand at about 13:30 UTC (46 payers moved, 0 left); the 14:17 UTC sync is the first to run it itself. Undo: revert PR #70 (the moved rows go back to the walk's flat at the next sync).
 
 > **14 Dec: the template video is made; the owner sends it to the group** (promised "later today or tomorrow morning" in the owner's group message; WORKLOG 14 Dec). `local/chatwoot-video/chatwoot-template-2026-12-14-he.mp4` (83 s, Hebrew, Ayala) covers three things: why the template in chat 223 never arrived (one grey tick; it was MARKETING, which WhatsApp limits per person), what to send instead (`homies_request_update_he`, UTILITY, as the Dialer's note says), and to phone the tenant if it stays at one tick. Demo data only, guard proof 0, nothing sent. Rebuild: `python build_template.py --voice --asset-cache DIR`, where DIR is a copy of the host's `/vite/assets` fetched by its `/vite/.vite/manifest.json`; without it the host's scripts stall the first load. The Ronit guides' Cartesia key is out of credits (402, 14 Dec), so the clips went on Clix's main key, the next in order.
 
