@@ -23,7 +23,8 @@ What it does, in order:
      which is not yet late).
   4. With --apply: delete the fake rows first — source='seed' (the ten demo
      residents) and the synthetic-phone OXS rows (+9725000000xx) — then upsert
-     on phone.
+     on phone, then put a payer who owes back on the flat they owe on
+     (OWED_FLAT_SQL, 16 Dec).
 
 gender stays NULL (OXS does not carry it; the agents infer from name/speech).
 handed_over stays false — nobody imported here is callable until a person
@@ -187,6 +188,50 @@ def fetch_all():
     return list(residents.values()), charges
 
 
+# EACH PAYER STAYS ON A FLAT THEY OWE ON (16 Dec; Yonatan, in the group: a tenant owing on a flat in
+# one building "doesn't appear here ... the bot doesn't recognize him").
+#
+# `residents` has one row per phone, and the walk above gives a phone listed on two flats the first
+# one it meets. The debt sync (debt-tools, 050's `home`) moves a payer onto the flat they owe on, the
+# one the payment link, the balance lookup, the bot's note and the Dialer read; the upsert above then
+# put the first flat back every hour, and the debt sync moves it again only when that flat's totals
+# change. On 16 Dec 49 payers sat on a flat they owe nothing on, 17 of them in another building.
+#
+# So, in the same transaction as the upsert: a payer who owes on no flat named by their row is moved
+# to the flat they owe most on (charges, by the flat's own OXS id in oxs_debt_flats), with the role
+# OXS lists them under there. A row already on an owed flat is left alone, so this never fights the
+# debt sync's choice; a payer who owes nothing keeps the walk's flat. Spaces are ignored in the
+# comparison ("38 " is flat 38).
+OWED_FLAT_SQL = """
+    with owed as (
+      select c.resident_id, f.apartment_ref, btrim(f.address) as address,
+             btrim(coalesce(f.number, '')) as number, f.payers, sum(c.amount) as total
+        from charges c
+        join oxs_debt_flats f on f.apartment_ref = c.apartment_ref
+       where c.status = 'unpaid' and c.amount > 0 and coalesce(btrim(f.address), '') <> ''
+       group by c.resident_id, f.apartment_ref, f.address, f.number, f.payers
+    ),
+    home as (
+      select distinct on (o.resident_id) o.resident_id, o.address, o.number, o.payers
+        from owed o
+       order by o.resident_id, o.total desc, o.apartment_ref
+    )
+    update residents r
+       set building   = h.address,
+           unit       = h.number,
+           payer_role = coalesce((select p ->> 'role' from jsonb_array_elements(h.payers) p
+                                   where p ->> 'phone' = r.phone
+                                     and p ->> 'role' in ('renter', 'owner', 'manager')
+                                   limit 1), r.payer_role)
+      from home h
+     where r.id = h.resident_id
+       and not exists (select 1 from owed o
+                        where o.resident_id = r.id
+                          and o.address = btrim(coalesce(r.building, ''))
+                          and o.number = btrim(coalesce(r.unit, '')))
+"""
+
+
 def apply(residents, charges):
     import psycopg
     from datetime import date
@@ -249,6 +294,9 @@ def apply(residents, charges):
                   [r["oxs_ref"] for r in residents],
                   [r["payer_role"] for r in residents]))
 
+            # Back onto the flat each payer owes on; see OWED_FLAT_SQL. A count only, for --quiet.
+            moved = conn.execute(OWED_FLAT_SQL).rowcount
+
             n_charges = 0
             for c in charges:
                 if not c["phone"]:
@@ -287,7 +335,8 @@ def apply(residents, charges):
         n_res = conn.execute("select count(*) from residents").fetchone()[0]
         n_chg = conn.execute("select count(*) from charges").fetchone()[0]
 
-    print(f"\npurged {purged} fake residents (charges cascaded)")
+    print(f"\nmoved {moved} payers back onto a flat they owe on")
+    print(f"purged {purged} fake residents (charges cascaded)")
     print(f"re-attached {n_carried}/{len(carried)} report debts to real phones")
     for name, amount in lost:
         print(f"  ! could not re-attach: {name} {amount}")

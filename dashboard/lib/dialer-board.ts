@@ -18,6 +18,8 @@ export type Charge = {
   resident_id: string; period: string | null; amount: number | string; attempts: number | null; unit: string | null;
   /** Feature 24: 'special' is an open special payment (תשלום מיוחד), which has no month. */
   kind?: string | null; label?: string | null;
+  /** The owed flat's OXS id, and its address from `oxs_debt_flats` (16 Dec); the row's building when given. */
+  apartment_ref?: string | null; building?: string | null;
   residents: {
     full_name: string | null; building: string | null; phone: string | null; do_not_call: boolean | null;
     /** 051's residents.payer_role, OXS's payerType copied every hour: renter, owner or manager, or null. */
@@ -151,7 +153,8 @@ export function groupOwing(charges: Charge[], outcomes: Outcome[] = []): Owing[]
     }
     const unit = String(c.unit ?? '').trim();
     if (unit && !row.units.includes(unit)) row.units.push(unit);
-    const building = String(c.residents?.building ?? '').trim();
+    // The flat's own building first: the resident row names one flat per phone, which need not be this one.
+    const building = String(c.building || c.residents?.building || '').trim();
     if (building && !row.buildings.includes(building)) row.buildings.push(building);
     const tries = Number(c.attempts ?? 0) || 0;
     row.tries = Math.max(row.tries, tries);
