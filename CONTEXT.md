@@ -1629,6 +1629,16 @@ chat #128). They were synced by hand on the owner's go at 10:51 UTC.
   who owes on no flat their row names moves to the flat they owe most on, with their role there;
   a row on an owed flat is left alone. The Dialer lists each debt under its own flat's address
   (`oxs_debt_flats`), so a payer owing in two buildings shows under both.
+- **A phone for an owed flat with none in its debt record (16 Dec, PR #71, migration 054).** GET
+  /debts lists renters and owners only, and 41 owed flats gave no Israeli phone, so no charge was
+  written. The step "Flat phones" (`scripts/oxs_flat_contacts.py`, after the general-key walks, in
+  the gate) reads each such flat's own tenant list (`GET /apartments/:id/tenants?history=true`) and
+  keeps the people listed on it now (active, no left-on date; never the building walk, which still
+  marks some former tenants active) in `oxs_flat_contacts`; most are managers. debt-tools takes them
+  as the flat's payers (`withContacts`: renters first, a manager counts as an owner) and writes a flat
+  that was written with no phone again once it has one (`gainsPhone`). The flats OXS has no Israeli
+  phone for anywhere are listed under the Dialer's list (`v_oxs_flats_no_phone`): 32 on 16 Dec,
+  some with only a foreign number, which the system does not dial.
 - **What a run does:** a building OXS disables turns inactive at the next run,
   and the upsert never deletes, so flats OXS drops stay in `apartments`.
 - **A refusal is loud and safe.** A duplicate address or an active building
