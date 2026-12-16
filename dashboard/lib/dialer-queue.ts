@@ -39,7 +39,11 @@ export type Board = {
   /** Owed flats OXS has no phone for anywhere (16 Dec, 054): listed so none is invisible. */
   noPhone: NoPhoneFlat[];
   calls: DialerCall[];
-  state: { paused_at: string | null; paused_why: string | null; last_tick_at: string | null; last_error: string | null } | null;
+  state: {
+    paused_at: string | null; paused_why: string | null; last_tick_at: string | null; last_error: string | null;
+    /** When the pause ends by itself, or Omni is asked next (16 Dec, migration 055). */
+    resume_at: string | null;
+  } | null;
   oxs: OxsSync | null;
   error: string | null;
 };
@@ -66,7 +70,7 @@ export async function board(): Promise<Board> {
         .order('pressed_at', { ascending: false }).limit(500),
       db.from('dialer_calls').select('*').in('status', [...ACTIVE_STATUSES])
         .order('pressed_at', { ascending: false }).limit(500),
-      db.from('dialer_state').select('paused_at,paused_why,last_tick_at,last_error').eq('id', 1).maybeSingle(),
+      db.from('dialer_state').select('paused_at,paused_why,last_tick_at,last_error,resume_at').eq('id', 1).maybeSingle(),
       // Only a note on the page: a failed read here must not hide the list.
       db.from('oxs_debt_state').select('last_ok_at,last_run_at,last_error,backlog,complete_at').eq('id', 1).maybeSingle(),
       // The owed flats OXS has no phone for (16 Dec, migration 054): a list under the list, so a failed

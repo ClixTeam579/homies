@@ -325,9 +325,14 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
   // Why it paused: five in a row that reached nobody, or Tokomni refusing (its answer is on the
   // newest refused row).
   const refusedBy = calls.find((c) => c.status === 'failed' && /^\d{3}:/.test(String(c.why ?? '')));
+  // 16 Dec (055): a pause ends by itself at resume_at (five in a row: half an hour later, or tomorrow
+  // after a second one), or once Omni's check answers (Tokomni). Without resume_at, a person's Resume.
+  const resumeAt = state?.resume_at ?? null;
   const pausedText = state?.paused_why === 'tokomni'
-    ? t('dial.pausedTokomni', { why: iso(String(refusedBy?.why ?? '—')) })
-    : t('dial.paused');
+    ? t(resumeAt ? 'dial.pausedTokomniAuto' : 'dial.pausedTokomni', { why: iso(String(refusedBy?.why ?? '—')) })
+    : !resumeAt ? t('dial.paused')
+    : israelDate(resumeAt) > day ? t('dial.pausedNextDay')
+    : t('dial.pausedAuto', { at: at(resumeAt) });
   const problem = tickError(t, state);
   const busy = Boolean(onLine) || waiting > 0;
 
