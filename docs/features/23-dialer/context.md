@@ -34,7 +34,7 @@ campaign runner should own this, because it knows a call was placed when the age
 never dialled" look the same (9-12 Nov: 208 marked disconnected, every lead waited). Five in a
 row is the signal that something is down, before every tenant in the queue loses a try to it.
 With real tenants many will not answer, so a session may pause on bad luck; Resume restarts the
-count. A Tokomni refusal that is not the lead's own (401, 403, 404, 5xx) pauses too, rather than
+count, and since 16 Dec the queue also goes on by itself (the automatic resume, below). A Tokomni refusal that is not the lead's own (401, 403, 404, 5xx) pauses too, rather than
 refusing the whole queue one by one.
 
 **Why one row per phone.** One ring reaches everyone on the number. The debt agent is handed every
@@ -88,6 +88,28 @@ retry in the sandbox first".
   do-not-call, 4 tries) runs again before the resend.
 - Deploy order: 052 first (the old function ignores it), then the function. A function before 052 finds
   no `external_id` key in the claim and never resends, so a lead cannot come back every 15 s.
+
+**The automatic resume (16 Dec, migration 055, PR #72; LIVE 16 Dec: 055 applied before the merge, the function
+15:12:15 UTC, the page with it).** The Dialer paused that morning after five calls in a row reached nobody; the owner
+asked whether Resume was all it needed (it was: pressed 12:40 UTC, the next call answered), then: "also make the
+resume automatic as well".
+- A streak pause sets `dialer_state.resume_at` 30 minutes ahead. If the pause before it had ended by itself and no
+  call was answered since (`answered` or `done`, sent after `resumed_at`), the next one waits until 00:00 Israel the
+  next day: a line that is down then costs one more round of five that day, not a round every half hour. The pause's
+  meaning is unchanged; only waiting for a person is gone.
+- Omni's pause (401, 403, 404, a second 5xx) sets `resume_at` 10 minutes ahead. When it comes, in calling hours, the
+  tick asks Omni's own check (`POST []` with the lead token: 400 "No JSON data provided" or a 2xx means their lead API
+  is up; it inserts nothing) and goes on only when it answers so; else it asks again 10 minutes later. Outside calling
+  hours it moves `resume_at` to the next window without asking (`pauseStep`, `omniUp` in `dialer.ts`).
+- `dialer_auto_resume(p_why)` ends only a due pause of the kind the tick read, under the dialer's advisory lock, and
+  marks it `resumed_by = 'auto'`. A person's Resume marks `person`, so their next pause is 30 minutes again. A pause
+  from before 055 has no `resume_at` and waits for a person.
+- pg_cron ticks for a due pause (049's condition plus `paused_at is not null and resume_at <= now()`), so nothing
+  else has to be queued. The tick that ends a pause sends nothing; the next one, 15 s later, does.
+- The page says when the queue goes on by itself: the time, the next day, or Omni's check every 10 minutes.
+- Tests: `scripts/check_dialer_autoresume_sql.test.ts` (the real 043/049/052/055 in PGlite, skipped in CI) and the
+  `pauseStep`/`omniUp` cases in `check_dialer_queue.test.ts`. On live, two simulated pauses with nothing on the line
+  (16 Dec 15:14 and 15:20 UTC) ended by themselves in 8 s and 17 s; `resumed_at`/`resumed_by` were put back after.
 
 ## Constraints
 
