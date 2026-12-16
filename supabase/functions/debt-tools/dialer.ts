@@ -135,7 +135,8 @@ export const TOKOMNI_RESEND_AFTER_MS = 60_000;
 /**
  * A refusal that is Tokomni's or the token's, not this lead's (a blacklisted or bad number answers
  * 200 or 400), would refuse every tenant behind it one by one, every 15 s. So it pauses the dialer,
- * and the rest wait for a person to press Resume.
+ * and the rest wait until Omni's own check answers as it should (055, pauseStep) or a person presses
+ * Resume.
  */
 export function pausesDialer(status: number): boolean {
   return status === 401 || status === 403 || status === 404 || status >= 500;
@@ -151,6 +152,46 @@ export function pausesDialer(status: number): boolean {
  */
 export function resendAfter(status: number, resent: boolean): boolean {
   return !resent && status >= 500 && status <= 599;
+}
+
+/**
+ * 16 Dec 2026, migration 055 (the owner: "also make the resume automatic as well", after a pause that
+ * only needed "המשך" pressed: five tenants in a row had not picked up). A pause ends by itself:
+ *  - 'streak' (five first tries, or ten calls, in a row that reached nobody): at the `resume_at` the
+ *    claim set when it paused, 30 minutes later, or the next day when it had ended by itself last time
+ *    and no call was answered since;
+ *  - 'tokomni' (Omni refused a send): once Omni's own check answers as it should (omniUp), asked every
+ *    OMNI_RECHECK_MS in calling hours.
+ * A person's "המשך" ends either at any time, as before. A pause with no `resume_at` (one from before
+ * 055) waits for a person.
+ */
+export const OMNI_RECHECK_MS = 10 * 60_000;
+
+/** How long the tick waits for Omni's check: short, as the tick still has its own work to do. */
+export const OMNI_CHECK_WAIT_MS = 10_000;
+
+export type PauseState = { paused_at?: string | null; paused_why?: string | null; resume_at?: string | null };
+
+/**
+ * What the tick does about a pause now: nothing; end it ("resume"); ask Omni first ("check"); or, for
+ * Omni's pause outside calling hours, ask when they open ("later"). `open` is inCallingHours(now).
+ */
+export function pauseStep(st: PauseState | null | undefined, now: Date, open: boolean): "none" | "resume" | "check" | "later" {
+  if (!st?.paused_at || !st.resume_at) return "none";
+  const due = Date.parse(st.resume_at);
+  if (!Number.isFinite(due) || due > now.getTime()) return "none";
+  if (st.paused_why === "streak") return "resume";
+  if (st.paused_why === "tokomni") return open ? "check" : "later";
+  return "none";
+}
+
+/**
+ * Omni's own check (their 15 Nov email): POST [] to the lead address answers 400 "No JSON data
+ * provided" while their lead API is up; no lead goes in and nobody is rung. A 2xx counts as up too. A
+ * 5xx (down), 401, 403 or 404 (the token or the address) and no answer at all do not.
+ */
+export function omniUp(status: number): boolean {
+  return status === 400 || (status >= 200 && status < 300);
 }
 
 /** What one send does to its dialer row, and whether the dialer pauses. */

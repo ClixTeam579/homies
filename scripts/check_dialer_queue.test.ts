@@ -488,3 +488,33 @@ test("noPhoneFlats (16 Dec): owed flats OXS has no phone for, less any a charge 
   assert.equal(list.flatMatches(got[1], "הגפן"), false);
   assert.equal(list.flatMatches(got[1], ""), true);
 });
+
+test("pauseStep (16 Dec, 055): a pause ends by itself once its time has come; Omni's only after their check", () => {
+  const now = new Date("2026-12-16T13:00:00Z"); // Wednesday 15:00 in Israel
+  const at = (min: number) => new Date(now.getTime() + min * 60_000).toISOString();
+  const paused = "2026-12-16T12:15:00Z";
+  // Five in a row that reached nobody: ends at resume_at, not before.
+  assert.equal(tick.pauseStep({ paused_at: paused, paused_why: "streak", resume_at: at(-1) }, now, true), "resume");
+  assert.equal(tick.pauseStep({ paused_at: paused, paused_why: "streak", resume_at: at(0) }, now, true), "resume");
+  assert.equal(tick.pauseStep({ paused_at: paused, paused_why: "streak", resume_at: at(5) }, now, true), "none");
+  // Outside calling hours too: ending a pause sends nothing.
+  assert.equal(tick.pauseStep({ paused_at: paused, paused_why: "streak", resume_at: at(-1) }, now, false), "resume");
+  // Omni's refusal: their check first, and only in calling hours.
+  assert.equal(tick.pauseStep({ paused_at: paused, paused_why: "tokomni", resume_at: at(-1) }, now, true), "check");
+  assert.equal(tick.pauseStep({ paused_at: paused, paused_why: "tokomni", resume_at: at(-1) }, now, false), "later");
+  assert.equal(tick.pauseStep({ paused_at: paused, paused_why: "tokomni", resume_at: at(3) }, now, true), "none");
+  // A pause from before 055 (no resume_at), an unknown kind, no pause at all: a person's.
+  assert.equal(tick.pauseStep({ paused_at: paused, paused_why: "streak", resume_at: null }, now, true), "none");
+  assert.equal(tick.pauseStep({ paused_at: paused, paused_why: "manual", resume_at: at(-1) }, now, true), "none");
+  assert.equal(tick.pauseStep({ paused_at: null, paused_why: null, resume_at: at(-1) }, now, true), "none");
+  assert.equal(tick.pauseStep(null, now, true), "none");
+  assert.equal(tick.pauseStep({ paused_at: paused, paused_why: "streak", resume_at: "soon" }, now, true), "none");
+});
+
+test("omniUp (16 Dec, 055): Omni's own check answers 400 'No JSON data provided' while their lead API is up", () => {
+  assert.equal(tick.omniUp(400), true);
+  assert.equal(tick.omniUp(200), true);
+  for (const s of [0, 401, 403, 404, 429, 500, 502, 503]) assert.equal(tick.omniUp(s), false, String(s));
+  // A refusal that pauses the dialer never reads as up.
+  for (const s of [401, 403, 404, 500, 599]) assert.equal(tick.pausesDialer(s) && tick.omniUp(s), false, String(s));
+});

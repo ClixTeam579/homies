@@ -66,8 +66,8 @@ import { callDirection, debtVariables, FEMININE_DICT, FIXED_DEFAULTS, isDialerCa
 // The dashboard's dialer (feature 23, 25 Nov): one tenant at a time to Omni's dialer. Pure, so
 // Node can test it: scripts/check_dialer_queue.test.ts.
 import {
-  afterSend, externalIdFor, inCallingHours, LINE_208, lineOf, localOf, nextCallingStart,
-  TOKOMNI_INSERT, TOKOMNI_WAIT_MS,
+  afterSend, externalIdFor, inCallingHours, LINE_208, lineOf, localOf, nextCallingStart, OMNI_CHECK_WAIT_MS,
+  OMNI_RECHECK_MS, omniUp, pauseStep, TOKOMNI_INSERT, TOKOMNI_WAIT_MS,
 } from "./dialer.ts";
 import { sameNameAnyScript } from "./names.ts";
 // 10 Dec: a corner building's second address is that building (Homies, chat 190). Pure:
@@ -5645,6 +5645,59 @@ async function dialerNote(error: string | null) {
     .eq("id", 1);
 }
 
+/**
+ * A pause that ends by itself (16 Dec, migration 055; dialer.ts, pauseStep). Run before the calling-hours
+ * check, so one due after closing time ends then, and the tick stops running for it. Omni's pause is
+ * asked about with their own check (POST [], omniUp), never a lead. Says which pause it ended, or null.
+ * Never throws: the pause stays, and the next tick tries again.
+ */
+async function dialerAutoResume(now: Date): Promise<string | null> {
+  try {
+    const { data: st, error } = await db.from("dialer_state")
+      .select("paused_at,paused_why,resume_at").eq("id", 1).maybeSingle();
+    if (error) throw new Error(error.message);
+    const step = pauseStep(st, now, inCallingHours(now));
+    if (step === "none") return null;
+    const why = String(st?.paused_why ?? "");
+    if (step === "later") {
+      const at = nextCallingStart(now) ?? new Date(now.getTime() + OMNI_RECHECK_MS);
+      await db.from("dialer_state").update({ resume_at: at.toISOString() }).eq("id", 1).eq("paused_why", why);
+      return null;
+    }
+    if (step === "check") {
+      const token = Deno.env.get("TOKOMNI_TOKEN")?.trim();
+      let status = 0;
+      if (token) {
+        try {
+          const res = await fetch(TOKOMNI_INSERT, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+            body: "[]",
+            signal: AbortSignal.timeout(OMNI_CHECK_WAIT_MS),
+          });
+          status = res.status;
+          await res.text();
+        } catch {
+          status = 0;
+        }
+      }
+      console.log("dialer: omni check", status, omniUp(status) ? "up" : "not yet");
+      if (!omniUp(status)) {
+        await db.from("dialer_state").update({ resume_at: new Date(now.getTime() + OMNI_RECHECK_MS).toISOString() })
+          .eq("id", 1).eq("paused_why", why);
+        return null;
+      }
+    }
+    const { data: ended, error: e2 } = await db.rpc("dialer_auto_resume", { p_why: why });
+    if (e2) throw new Error(e2.message);
+    if (ended) console.log("dialer: the pause ended by itself", why);
+    return ended ? why : null;
+  } catch (e) {
+    console.error("dialer: auto resume failed", String(e).slice(0, 200));
+    return null;
+  }
+}
+
 /** One tick. Never throws: what went wrong is written to dialer_state for the page. */
 async function dialerTick(): Promise<Record<string, unknown>> {
   try {
@@ -5653,6 +5706,14 @@ async function dialerTick(): Promise<Record<string, unknown>> {
     const quiet = line.error || line.busy ? null : line.quietSince;
     const expired = await db.rpc("dialer_expire", { p_line_quiet_since: quiet });
     if (expired.error) throw new Error(`expire: ${expired.error.message}`);
+
+    // 16 Dec (055): a pause whose time has come ends by itself. The next tick sends, so this one stays
+    // short even after asking Omni.
+    const resumed = await dialerAutoResume(now);
+    if (resumed) {
+      await dialerNote(null);
+      return { ok: true, state: "resumed", why: resumed, expired: expired.data };
+    }
 
     // Nothing a person pressed waits for the morning: they press again tomorrow. A next try
     // (migration 049, 9 Dec: Yariv's "כל שעתיים" when nobody answers) is held for the next calling
@@ -5746,8 +5807,12 @@ async function dialerTick(): Promise<Record<string, unknown>> {
     // Numbers are never logged; the row id and the lead id say which press it was.
     console.log("dialer sent", String(next.id), externalId, status, after.state, resent ? "resent" : "first");
     if (after.pause) {
-      await db.from("dialer_state").update({ paused_at: new Date().toISOString(), paused_why: "tokomni" })
-        .eq("id", 1);
+      // 055: Omni's own check is asked in 10 minutes, and the pause ends once it answers as it should.
+      const at = Date.now();
+      await db.from("dialer_state").update({
+        paused_at: new Date(at).toISOString(), paused_why: "tokomni",
+        resume_at: new Date(at + OMNI_RECHECK_MS).toISOString(),
+      }).eq("id", 1);
     }
     await dialerNote(null);
     return { ok: true, state: after.state, tokomni: status };
