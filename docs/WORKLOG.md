@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-17
 
+### A short English group message on "לא להתקשר" (the owner: "ok draft a short message in english for the group"), 14:30 UTC
+- One paragraph, given in chat, nothing sent. It covers: the button on the tenant's row cancels their waiting call and keeps the Dialer off the number, while the rest of the queue goes on (no need for "עצור"); "החזר לחיוג" undoes it; it works at any time and touches only the Dialer; the flat from the staff message is already off; and the video (v2) is attached.
+
 ### LIVE 14:23 UTC: "לא להתקשר" is a real button beside Call, not link text (the owner: "ok make the button more beautiful not just a link text"; PR #76, main 508fdf8), 14:12-14:25 UTC
 - **The look:**
   - "לא להתקשר" is now the row's outlined secondary button (`.btn-nav`, as Newer/Older and "החזר לחיוג"), with a struck-through handset (`IconPhoneOff`, Lucide's phone-off, new in `components/icons.tsx`).
