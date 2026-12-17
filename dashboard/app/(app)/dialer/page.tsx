@@ -4,7 +4,9 @@ import { getLocale, translator, when, type Key, type Locale, type T } from '@/li
 import { shekels } from '@/lib/money';
 import { roleKey } from '@/lib/tenants';
 import { inCallingHours } from '@/lib/dialer-rules';
-import { board, callNumber, callsAround, queueCalls, resumeCalls, stopCalls, type OxsSync } from '@/lib/dialer-queue';
+import {
+  board, callNumber, callsAround, queueCalls, resumeCalls, setDoNotCall, stopCalls, type OxsSync,
+} from '@/lib/dialer-queue';
 import {
   ACTIVE_STATUSES, MAX_TRIES, SCHEDULED, blockOf, dayCounts, flatMatches, israelDate, matches, monthRange,
   parseSummary, pickDay, shiftDay, todayByPhone, type DialerCall, type Owing,
@@ -84,6 +86,16 @@ async function stop(formData: FormData) {
 async function resume(formData: FormData) {
   'use server';
   redirect(withOutcome(backTo(formData.get('back')), await resumeCalls()));
+}
+
+// 17 Dec, "Don't call" on one row and taking it off (migration 056). Homies' staff: "she's asking us
+// not to call the tenant. How do we cancel?"; the owner: "they can cancel themself". Its own form,
+// beside the list rather than in it, so the press never carries the ticked boxes with it.
+async function doNotCall(formData: FormData) {
+  'use server';
+  const on = String(formData.get('dnc') ?? '');
+  const off = String(formData.get('dncoff') ?? '');
+  redirect(withOutcome(backTo(formData.get('back')), await setDoNotCall(on || off, Boolean(on))));
 }
 
 /** A value set inside a sentence in its own direction: a number or a name in Hebrew. */
@@ -203,6 +215,15 @@ function Standing({ t, locale, row, today, block }: {
   t: T; locale: Locale; row: Owing; today?: DialerCall; block: string | null;
 }) {
   const tries = row.tries > 0 ? t('dial.triesUsed', { n: row.tries, max: MAX_TRIES }) : '';
+  // Before today's call: once a number is "don't call", that is all the cell needs to say.
+  if (block === 'dnc') {
+    return (
+      <>
+        <span className="muted">{whyText(t, block)}</span>
+        {row.dncBy && <span className="sub">{t('dial.dncBy', { who: by(row.dncBy), at: when(row.dncAt, locale) })}</span>}
+      </>
+    );
+  }
   if (today?.status === SCHEDULED) {
     return (
       <>
@@ -222,7 +243,7 @@ function Standing({ t, locale, row, today, block }: {
       </>
     );
   }
-  if (block === 'dnc' || block === 'tries') {
+  if (block === 'tries') {
     return <span className="muted">{whyText(t, block)}</span>;
   }
   if (row.last) {
@@ -262,6 +283,11 @@ function Outcome({ t, q }: { t: T; q: Q }) {
     case 'hours': return box('bad', t('dial.hoursRefused'));
     case 'stopped': return box('ok', t('dial.stopped', { n }));
     case 'resumed': return box('ok', t('dial.resumed'));
+    case 'dnc':
+      return box('ok', t('dial.dncSet'),
+        n > 0 ? t(n === 1 ? 'dial.dncCancelled1' : 'dial.dncCancelledN', { n }) : undefined);
+    case 'dncoff': return box('ok', t('dial.dncCleared'));
+    case 'dncmissing': return box('bad', t('dial.dncMissing'));
     case 'db': return box('bad', t('dial.errDb', { why: iso(q.b ?? '') }));
     case 'badnumber': return box('bad', t('dial.typedBad'));
     case 'nodebt': return box('info', t('dial.typedNoDebt', { phone: iso(q.p ?? '') }));
@@ -499,6 +525,10 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
              params={{ month: month === 'all' ? undefined : month, q: search || undefined, day: isToday ? undefined : shown }}
              unit={t('dial.unit')} t={t} />
 
+      {/* The rows' "Don't call" and "Allow calls" send this form, by its id, from inside the list's. */}
+      <form id="dialer-dnc" action={doNotCall} hidden>
+        <input type="hidden" name="back" value={back} />
+      </form>
       <form id="dialer-list" action={call} className="panel">
         <input type="hidden" name="back" value={back} />
         <div className="panelhead">
@@ -565,16 +595,32 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
                         <Standing t={t} locale={locale} row={r} today={mine} block={block} />
                       </td>
                       <td className="dialact">
-                        {/* No button for a tenant who cannot be called: the Status cell says why.
-                            Outside the hours or while paused every button stays, greyed, and
-                            the notice above says why. */}
-                        {!block && (
-                          <PendingButton className="btn-sm" busy={t('dial.adding')} disabled={!can}
-                                         name="one" value={r.phone}
-                                         title={t('dial.callName', { name: r.name || r.phone })}>
-                            <IconPhoneOut />{t('dial.call')}
-                          </PendingButton>
-                        )}
+                        {/* No Call button for a tenant who cannot be called: the Status cell says why.
+                            Outside the hours or while paused every Call button stays, greyed, and
+                            the notice above says why. "Don't call" and "Allow calls" (17 Dec) ring
+                            nobody, so they work at any hour, paused or not. */}
+                        <span className="dialacts">
+                          {r.dnc ? (
+                            <PendingButton className="btn-nav" form="dialer-dnc" busy={t('dial.working')}
+                                           name="dncoff" value={r.phone} title={t('dial.dncOffNote')}>
+                              {t('dial.dncOff')}
+                            </PendingButton>
+                          ) : (
+                            <>
+                              <PendingButton className="dialquiet" form="dialer-dnc" busy={t('dial.working')}
+                                             name="dnc" value={r.phone} title={t('dial.dncNote')}>
+                                {t('dial.dnc')}
+                              </PendingButton>
+                              {!block && (
+                                <PendingButton className="btn-sm" busy={t('dial.adding')} disabled={!can}
+                                               name="one" value={r.phone}
+                                               title={t('dial.callName', { name: r.name || r.phone })}>
+                                  <IconPhoneOut />{t('dial.call')}
+                                </PendingButton>
+                              )}
+                            </>
+                          )}
+                        </span>
                       </td>
                     </tr>
                   );

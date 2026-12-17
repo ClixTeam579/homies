@@ -6,7 +6,7 @@ import {
   type NoPhoneRow, type Outcome, type Owing,
 } from '@/lib/dialer-board';
 
-// The real dialer (feature 23, 25 Nov): the page's reads, and the three things a person can do.
+// The real dialer (feature 23, 25 Nov): the page's reads, and the things a person can do.
 //
 // A press does not ring anybody from here. It puts the chosen tenants in `dialer_calls` (migration
 // 043, `dialer_queue`), and debt-tools sends them to Omni's dialer one at a time, every 15 s while
@@ -55,7 +55,7 @@ export async function board(): Promise<Board> {
     const since = new Date(Date.now() - 36 * 3600_000).toISOString();
     const [charges, flats, outcomes, recent, active, state, oxs, bare] = await Promise.all([
       everyRow<Charge>((from, to) => db.from('charges')
-        .select('resident_id,period,amount,attempts,unit,kind,label,apartment_ref,residents(full_name,building,phone,do_not_call,payer_role)')
+        .select('resident_id,period,amount,attempts,unit,kind,label,apartment_ref,residents(full_name,building,phone,do_not_call,do_not_call_by,do_not_call_at,payer_role)')
         .eq('status', 'unpaid').gt('amount', 0)
         .order('id', { ascending: true }).range(from, to) as any),
       // Each owed flat's own address (16 Dec, Yonatan: a tenant owing in one building was missing from
@@ -141,6 +141,25 @@ export async function stopCalls(): Promise<Record<string, string>> {
     const { data, error } = await serverClient().rpc('dialer_stop');
     if (error) return { r: 'db', b: String(error.message ?? '').slice(0, 200) };
     return { r: 'stopped', n: String(Number(data ?? 0)) };
+  } catch (e) {
+    return { r: 'db', b: String(e).slice(0, 200) };
+  }
+}
+
+/**
+ * "Don't call" on one number, or taking it off (17 Dec, migration 056; the owner: "they can cancel
+ * themself"). Setting it cancels what is queued for the number; taking it off queues nothing.
+ * Never throws.
+ */
+export async function setDoNotCall(phone: string, on: boolean): Promise<Record<string, string>> {
+  const p = String(phone ?? '').trim();
+  if (!/^\+\d{8,15}$/.test(p)) return { r: 'dncmissing' };
+  try {
+    const { data, error } = await serverClient().rpc('dialer_set_do_not_call', { p_phone: p, p_on: on });
+    if (error) return { r: 'db', b: String(error.message ?? '').slice(0, 200) };
+    if (data?.error) return { r: 'db', b: String(data.error).slice(0, 200) };
+    if (!Number(data?.found ?? 0)) return { r: 'dncmissing' };
+    return on ? { r: 'dnc', n: String(Number(data?.cancelled ?? 0)) } : { r: 'dncoff' };
   } catch (e) {
     return { r: 'db', b: String(e).slice(0, 200) };
   }
