@@ -13,6 +13,7 @@ import {
 } from '@/lib/dialer-board';
 import { Pager, pageFrom, pageSlice, perParam, sizeFrom } from '@/components/pager';
 import { PendingButton } from '@/components/pending-button';
+import { ActionButton } from '@/components/action-button';
 import { SelectAll } from '@/components/select-all';
 import { CallSelected } from '@/components/call-selected';
 import { AutoRefresh } from '@/components/auto-refresh';
@@ -89,13 +90,12 @@ async function resume(formData: FormData) {
 }
 
 // 17 Dec, "Don't call" on one row and taking it off (migration 056). Homies' staff: "she's asking us
-// not to call the tenant. How do we cancel?"; the owner: "they can cancel themself". Its own form,
-// beside the list rather than in it, so the press never carries the ticked boxes with it.
-async function doNotCall(formData: FormData) {
+// not to call the tenant. How do we cancel?"; the owner: "they can cancel themself". No form: each
+// row's button runs this with its phone bound on the server (ActionButton), so the press never
+// carries the ticked boxes with it, and the phone never depends on a submitter's value.
+async function doNotCall(phone: string, on: boolean, back: string) {
   'use server';
-  const on = String(formData.get('dnc') ?? '');
-  const off = String(formData.get('dncoff') ?? '');
-  redirect(withOutcome(backTo(formData.get('back')), await setDoNotCall(on || off, Boolean(on))));
+  redirect(withOutcome(backTo(back), await setDoNotCall(phone, on)));
 }
 
 /** A value set inside a sentence in its own direction: a number or a name in Hebrew. */
@@ -525,10 +525,6 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
              params={{ month: month === 'all' ? undefined : month, q: search || undefined, day: isToday ? undefined : shown }}
              unit={t('dial.unit')} t={t} />
 
-      {/* The rows' "Don't call" and "Allow calls" send this form, by its id, from inside the list's. */}
-      <form id="dialer-dnc" action={doNotCall} hidden>
-        <input type="hidden" name="back" value={back} />
-      </form>
       <form id="dialer-list" action={call} className="panel">
         <input type="hidden" name="back" value={back} />
         <div className="panelhead">
@@ -601,16 +597,16 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
                             nobody, so they work at any hour, paused or not. */}
                         <span className="dialacts">
                           {r.dnc ? (
-                            <PendingButton className="btn-nav" form="dialer-dnc" busy={t('dial.working')}
-                                           name="dncoff" value={r.phone} title={t('dial.dncOffNote')}>
+                            <ActionButton className="btn-nav" busy={t('dial.working')} title={t('dial.dncOffNote')}
+                                          action={doNotCall.bind(null, r.phone, false, back)}>
                               {t('dial.dncOff')}
-                            </PendingButton>
+                            </ActionButton>
                           ) : (
                             <>
-                              <PendingButton className="dialquiet" form="dialer-dnc" busy={t('dial.working')}
-                                             name="dnc" value={r.phone} title={t('dial.dncNote')}>
+                              <ActionButton className="dialquiet" busy={t('dial.working')} title={t('dial.dncNote')}
+                                            action={doNotCall.bind(null, r.phone, true, back)}>
                                 {t('dial.dnc')}
-                              </PendingButton>
+                              </ActionButton>
                               {!block && (
                                 <PendingButton className="btn-sm" busy={t('dial.adding')} disabled={!can}
                                                name="one" value={r.phone}
