@@ -120,7 +120,15 @@ owner: "they can cancel themself".
   the number, keeps who and when (`do_not_call_by`, `do_not_call_at`), and cancels the number's waiting and
   scheduled calls (why `dnc`). A call already ringing or talking goes on to its end.
 - A marked row's status says "ביקש שלא יתקשרו אליו", by whom and when, and its only button is "החזר לחיוג", which
-  clears the mark and queues nothing. Both buttons ring nobody, so they work at any hour and while paused.
+  clears the mark and queues nothing. Both buttons ring nobody, so they work at any hour and while paused. After
+  "החזר לחיוג" the row shows the day's own call: a call cancelled with why `dnc` is left out of `todayByPhone` (PR
+  #74), while one cancelled by Stop still shows.
+- The buttons are `components/action-button.tsx` (PR #75, LIVE 13:51 UTC): each runs the page's `doNotCall` with the
+  phone bound on the server (`doNotCall.bind(null, phone, on, back)`), with no form, and greys out only itself. #73
+  first sent a hidden form by `form=` id from inside the list's form, but this React (18.3 canary, Next 14.2) copies
+  the pressed button's name and value into the form the button sits in, not the one it sends, so the phone never
+  arrived: from 13:32 to 13:51 UTC every press read "not on the list" and changed nothing. Found on the demo while
+  recording the staff video (`local/dialer-video/homies-dialer-dont-call-he.mp4`).
 - The mark itself is unchanged since 043: the press refuses it (`dnc`), no next try is made, and a due try is
   skipped (`press_call`). It is read only on Dialer calls (the router's `v_debt_call_queue_person`), so incoming
   calls and WhatsApp are as before. The hourly import and the debt sync never write it on a number they already
@@ -128,6 +136,8 @@ owner: "they can cancel themself".
 - Signed-in staff only (the `auth.jwt()` email, as Stop); `anon` cannot run it.
 - Tests: `scripts/check_dialer_dnc_sql.test.ts` (the real 043/049/052/055/056 in PGlite, skipped in CI) and the row's
   who and when in `check_dialer_queue.test.ts`. On live, a rolled-back run on the test flat as a signed-in person.
+  Both buttons pressed in a browser on the local demo dashboard (DEMO=1, nothing reaches Supabase); not pressed on
+  production, where a press marks a real number.
 
 ## Constraints
 

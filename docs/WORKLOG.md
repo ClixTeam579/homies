@@ -11,6 +11,48 @@ conversation that produced it.
 
 ## 2026-12-17
 
+### The Dialer's "Don't call" video for staff, in Hebrew (the owner: "ok create a tutorial video on how to use the cancel"), 13:35-14:10 UTC
+- **The file:** `local/dialer-video/homies-dialer-dont-call-he.mp4`, 56 s, 1920x1080, in Ayala's voice (Cartesia, sonic-3.6). It was opened in File Explorer. Eight beats:
+  1. a tenant asked not to be called;
+  2. not Stop, which cancels every tenant's calls;
+  3. search;
+  4. "לא להתקשר" on his row;
+  5. the number is off the Dialer and its next try is cancelled;
+  6. the row says who marked it and when;
+  7. "החזר לחיוג" to undo;
+  8. any hour, even while the Dialer is stopped, and only the Dialer: incoming calls and WhatsApp go on as usual.
+- **Nothing real on screen:**
+  - It is the live dashboard (main eadba4e) run from a throwaway worktree (`D:/work/Homie-video-dnc`, port 3124, `DEMO=1`), with its database address pointed nowhere.
+  - The database client was a stand-in with invented tenants (`lib/demo-db.ts`), which keeps the mark in memory.
+  - The browser refused every request to supabase.co and counted them: 0.
+  - The worktree was removed after (its packages link first), and the dev server I started was stopped.
+  - The kit is kept beside the video: `build_dnc.py` (build.py's recorder), `demo-db-dnc.ts` and `demo-preview-dnc.patch`.
+- **The voice:** the Ronit guides' key answered 402 again, so every line went on Clix's main key (repo `.env`), the next in order. That came to about 750 characters, two re-voicings of line 5 included.
+- **Heard by local speech-to-text** (faster-whisper large-v3-turbo):
+  - Every line matched except line 5. There it heard "שחיקה" for "שחיכה" and "לא התקשר" for "לא יתקשר", with or without vowel points.
+  - Line 5 was reworded ("שתוכנן לו", "לא מתקשר") and then matched word for word.
+  - Line 4's "שלו" was heard as "שלא"; the two sound the same.
+- **The dry run found the bug fixed by #75** (next entry).
+
+### LIVE 13:51 UTC: "לא להתקשר" and "החזר לחיוג" work when pressed; until then every press read "not on the list" (found while recording the video; PR #75, main eadba4e), 13:44-13:52 UTC
+- **What was wrong (mine, in #73):**
+  - Each row's button sat inside the list's form and sent a hidden form (`dialer-dnc`) by its `form=` id.
+  - This React (18.3 canary in Next 14.2) copies the pressed button's name and value into the form the button sits IN. `createFormDataWithSubmitter` puts a temporary input beside the button, with no `form` attribute.
+  - So the phone never reached the action. Every press from 13:32 to 13:51 UTC ended in "המספר הזה לא נמצא ברשימה, ושום דבר לא השתנה" and changed nothing; it never got as far as the database.
+  - The SQL function (056) was right. The #73 entry's "not looked at in a browser" is where this slipped through.
+- **The fix:**
+  - `components/action-button.tsx` (new) runs one server action with no form, its arguments bound on the server (`doNotCall.bind(null, phone, on, back)`). Only the pressed button greys out.
+  - The hidden form went, and `PendingButton` is back to its text before #73.
+- **Checked:**
+  - In a browser, on the local demo dashboard (`DEMO=1`, nothing reaches Supabase). The press redirects with `r=dnc&n=1`, and the row reads "ביקש שלא יתקשרו אליו" and "סומן ע״י …". The undo redirects with `r=dncoff` and brings the row back to the day's own call.
+  - `tsc` clean. The PR's checks, main's CI and Vercel production were green by 13:51:20 UTC.
+  - Not pressed on production: that needs a staff login, and a press would mark a real number.
+
+### LIVE 13:42 UTC: after "החזר לחיוג", a row no longer reads as if the mark were still on (found while preparing the video; PR #74, main f0827cb), 13:33-13:42 UTC
+- A number marked and put back on the same day showed its cancelled try, "בוטל · ביקש שלא יתקשרו אליו", as the day's call.
+- `todayByPhone` (`dashboard/lib/dialer-board.ts`) now leaves out a call cancelled with why `dnc`, so the row shows the day's own call, or none. A call cancelled by Stop still shows.
+- `check_dialer_queue.test.ts` (one new test) 31/31; `tsc` clean. The PR's checks, main's CI and Vercel production were green by 13:42:18 UTC.
+
 ### LIVE 13:32 UTC: "Don't call" on the Dialer for staff, and "Allow calls" to undo it (the owner: "we need to add a permanent fix on this one like we dont need to intervine and they can cancel themself"; PR #73, main b9df759, migration 056), 13:20-13:40 UTC
 - **Live:** squash-merged 13:32:08 UTC. Main's CI succeeded (the function was not touched, so deploy-function was skipped), and Vercel production (homies, homies-dashboard) succeeded at 13:33. The live API serves the new columns the page reads, and `authenticated` can select them.
 - **Not looked at in a browser:** the devtools profile was held by another session. The page was checked by `tsc`, by the Vercel build and by the tests only.
