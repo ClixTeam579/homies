@@ -232,6 +232,17 @@ test("blockOf and todayByPhone: queued or already rang today cannot be ticked ag
   assert.equal(at([call("no_answer", "2026-11-24T22:30:00Z")]), "today");
 });
 
+test("todayByPhone: a next try cancelled by don't call is left out, so Allow calls shows the day's own call (17 Dec)", () => {
+  const day = "2026-12-17";
+  const rang = { id: "1", phone: "+972541111111", status: "no_answer", why: null, pressed_at: "2026-12-17T12:25:00Z" };
+  const dnc = { id: "2", phone: "+972541111111", status: "cancelled", why: "dnc", pressed_at: "2026-12-17T14:26:00Z" };
+  const stopped = { ...dnc, id: "3", why: "stopped:x@y" };
+  assert.equal(list.todayByPhone([rang, dnc] as any, day).get(rang.phone)?.id, "1");
+  assert.equal(list.todayByPhone([dnc] as any, day).get(rang.phone), undefined);
+  // Stop's cancellations still read as the day's last word.
+  assert.equal(list.todayByPhone([rang, stopped] as any, day).get(rang.phone)?.id, "3");
+});
+
 test("the day filter (3 Dec): only a real day up to today is shown, and its window holds all of it", () => {
   const today = "2026-12-03";
   assert.equal(list.pickDay(undefined, today), today);
