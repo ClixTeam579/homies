@@ -1563,15 +1563,14 @@ thead .dialcheck { margin: 0; }
 /* The row action hugs the end edge and never wraps its label. */
 .dialtable th:last-child, .dialact { width: 1%; white-space: nowrap; text-align: end; }
 .dialact .btn-nav svg { width: 14px; height: 14px; }
-/* 17 Dec: "Don't call" sits before Call as quiet text, so Call stays the row's one filled action.
-   On a row already marked, "Allow calls" is its only button, outlined. */
-.dialacts { display: inline-flex; align-items: center; gap: 14px; }
-.dialtable .dialquiet {
-  height: auto; padding: 0; border: 0; border-radius: 0; background: none;
-  color: var(--text-3); font-size: var(--text-sm);
-  text-decoration: underline; text-underline-offset: 3px;
+/* 17 Dec: "Don't call" and "Allow calls" are the row's secondary buttons, outlined like Newer/Older with
+   their handset, so Call stays the row's one filled action. "Don't call" turns red only under the pointer
+   or the keyboard: Stop is the page's one red control at rest, and a red button on every row would shout. */
+.dialacts { display: inline-flex; align-items: center; gap: 8px; }
+.btn-nav.dialoff { color: var(--text-2); }
+.btn-nav.dialoff:hover:not([disabled]), .btn-nav.dialoff:focus-visible {
+  color: var(--st-review); border-color: var(--st-review); background: var(--st-review-bg);
 }
-.dialtable .dialquiet:hover { background: none; color: var(--st-review); }
 /* Feature 24: where the amounts come from, and the number box above the list. */
 .dialhint { margin: -6px 0 16px; font-size: var(--text-sm); color: var(--text-3); line-height: 1.55; }
 .search.dialtyped { margin-block-end: 6px; }
