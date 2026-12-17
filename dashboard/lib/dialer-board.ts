@@ -22,6 +22,8 @@ export type Charge = {
   apartment_ref?: string | null; building?: string | null;
   residents: {
     full_name: string | null; building: string | null; phone: string | null; do_not_call: boolean | null;
+    /** 056 (17 Dec): who last set or took off "don't call" from the page, and when. */
+    do_not_call_by?: string | null; do_not_call_at?: string | null;
     /** 051's residents.payer_role, OXS's payerType copied every hour: renter, owner or manager, or null. */
     payer_role?: string | null;
   } | null;
@@ -57,6 +59,9 @@ export type Owing = {
   /** Some open month has had fewer than four tries. */
   callable: boolean;
   dnc: boolean;
+  /** Who marked it "don't call" on the page, and when (056); null when set before 056 or by hand. */
+  dncBy: string | null;
+  dncAt: string | null;
   last: Outcome | null;
   /**
    * Renter, owner or manager in OXS, each once, for everyone owing on this number. The owner, 13 Dec, of
@@ -138,7 +143,7 @@ export function groupOwing(charges: Charge[], outcomes: Outcome[] = []): Owing[]
     if (!phone || !Number.isFinite(amount) || amount <= 0) continue;
     const row: Acc = rows.get(phone) ?? {
       phone, name: '', buildings: [], units: [], owed: 0, months: [], special: 0, specials: [], tries: 0, callable: false,
-      dnc: false, last: null, roles: [], byResident: new Map(), residents: new Set(),
+      dnc: false, dncBy: null, dncAt: null, last: null, roles: [], byResident: new Map(), residents: new Set(),
     };
     row.owed += amount;
     row.byResident.set(c.resident_id, (row.byResident.get(c.resident_id) ?? 0) + amount);
@@ -159,7 +164,13 @@ export function groupOwing(charges: Charge[], outcomes: Outcome[] = []): Owing[]
     const tries = Number(c.attempts ?? 0) || 0;
     row.tries = Math.max(row.tries, tries);
     if (tries < MAX_TRIES) row.callable = true;
-    if (c.residents?.do_not_call) row.dnc = true;
+    if (c.residents?.do_not_call) {
+      row.dnc = true;
+      if (c.residents.do_not_call_by && !row.dncBy) {
+        row.dncBy = c.residents.do_not_call_by;
+        row.dncAt = c.residents.do_not_call_at ?? null;
+      }
+    }
     const role = String(c.residents?.payer_role ?? '').trim();
     if (role && !row.roles.includes(role)) row.roles.push(role);
     rows.set(phone, row);

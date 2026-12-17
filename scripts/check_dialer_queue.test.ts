@@ -136,6 +136,24 @@ test("groupOwing: a couple on one phone is one row, under the one who owes more;
   assert.equal(list.blockOf(row, undefined, "2026-11-25"), "dnc");
 });
 
+test("groupOwing: who marked a number don't call on the page, and when; nothing once it is taken off (17 Dec, 056)", () => {
+  const charges = [
+    { resident_id: "a", period: "2026-11-01", amount: 470, attempts: 1, unit: "26",
+      residents: person("+972545555555", "א", {
+        do_not_call: true, do_not_call_by: "office@example.com", do_not_call_at: "2026-12-17T13:19:09Z" }) },
+    { resident_id: "b", period: "2026-11-01", amount: 300, attempts: 0, unit: "3",
+      residents: person("+972546666666", "ב", { do_not_call_by: "office@example.com", do_not_call_at: "2026-12-17T13:30:00Z" }) },
+  ];
+  const [marked, back] = list.groupOwing(charges as any, []);
+  assert.equal(marked.dnc, true);
+  assert.equal(marked.dncBy, "office@example.com");
+  assert.equal(marked.dncAt, "2026-12-17T13:19:09Z");
+  assert.equal(list.blockOf(marked, undefined, "2026-12-17"), "dnc");
+  assert.equal(back.dnc, false);
+  assert.equal(back.dncBy, null);
+  assert.equal(list.blockOf(back, undefined, "2026-12-17"), null);
+});
+
 test("groupOwing: renter or owner in OXS, each once per number, none when OXS gave none (the owner, 13 Dec)", () => {
   const charges = [
     { resident_id: "r", period: "2026-10-01", amount: 300, attempts: 0, unit: "3", residents: person("+972545555555", "אבי", { payer_role: "renter" }) },

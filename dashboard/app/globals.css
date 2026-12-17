@@ -1563,6 +1563,15 @@ thead .dialcheck { margin: 0; }
 /* The row action hugs the end edge and never wraps its label. */
 .dialtable th:last-child, .dialact { width: 1%; white-space: nowrap; text-align: end; }
 .dialact .btn-nav svg { width: 14px; height: 14px; }
+/* 17 Dec: "Don't call" sits before Call as quiet text, so Call stays the row's one filled action.
+   On a row already marked, "Allow calls" is its only button, outlined. */
+.dialacts { display: inline-flex; align-items: center; gap: 14px; }
+.dialtable .dialquiet {
+  height: auto; padding: 0; border: 0; border-radius: 0; background: none;
+  color: var(--text-3); font-size: var(--text-sm);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.dialtable .dialquiet:hover { background: none; color: var(--st-review); }
 /* Feature 24: where the amounts come from, and the number box above the list. */
 .dialhint { margin: -6px 0 16px; font-size: var(--text-sm); color: var(--text-3); line-height: 1.55; }
 .search.dialtyped { margin-block-end: 6px; }
@@ -1580,4 +1589,7 @@ thead .dialcheck { margin: 0; }
   /* On a phone the row is a card: its action is a full-width button at the foot. */
   .dialtable td.dialact { width: auto; text-align: start; }
   .dialtable td.dialact .btn-sm { width: 100%; justify-content: center; height: 40px; }
+  /* Call on top, full width; "Don't call" under it. */
+  .dialtable td.dialact .dialacts { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 10px; }
+  .dialtable td.dialact .btn-nav { width: 100%; justify-content: center; height: 40px; }
 }
