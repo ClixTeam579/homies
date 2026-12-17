@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-12-17
 
+### Found, not changed: the debt agent hands over every bank transfer, even when the tenant only says he is about to pay (Yonatan in the group, forwarded by the owner: "the inquiry was transferred to us in chat, even though there was no need"), 10:40-10:50 UTC
+- **The call:** the Dialer call of 08:38 UTC (53 s), which opened chat 243 at 08:39. The tenant said he had just told Homies' staff he was about to make the bank transfer, and never asked for the account details. Michael answered "מישהו מצוות הגבייה יחזור אליך עם פרטי החשבון להעברה הבנקאית" and called `transfer_to_human` with reason `bank_transfer`.
+- **Why:** the debt agent's rule since 19 Nov (`docs/features/10-debt-followup/prompt.md`, "a bank transfer goes to collections"): a tenant who wants to pay by bank transfer, or asks for the account details, is passed to collections, because Michael has no details to give. Since 14 Dec every Dialer hand-over goes to the tenant's WhatsApp chat in Chatwoot.
+- **The fix, not made (it changes the live debt agent):** pass a bank transfer on only when the tenant asks for the account details or says he does not have them; a tenant who says he is transferring is recorded with `log_promise_to_pay` in his own words, and no chat opens. The WhatsApp bot's own bank-transfer rule was not looked at.
+
 ### LIVE 08:35 UTC: Michael says "mi-tzevet" (from the team), not "mitzvat" (Homies heard him tell a tenant he is from "mitzvat gviya" instead of "tzevet gviya"; the owner: "this for me"), 08:15-08:45 UTC
 - **Why:** the AI writes "מצוות" ("from the team": "מצוות הגבייה", and the incoming agent's own "מיכאל מצוות השירות"). Unpointed, the same letters also spell "mitzvat" (a commandment), and the voice takes that reading. The text was right and the voice read it wrong, as with "הגבייה" on 3 Dec.
 - **The fix:** one more voice replacement in `voice_guard.PRONUNCIATION`, "מצוות" → "מִצֶּוֶת" (33 → 34 rules, the fallback voice too), which Vapi applies before the text reaches Cartesia. It is an exact key, so שמצוות and ומצוות get the same reading. Live matched the repo before the push (dry run: "Nothing to do"). Pushed with `vapi_set_voice.py --agent debt|inbound --apply` at 08:35:41 and 08:35:46 UTC and read back OK on both: voice, model and dictionary unchanged, only the one rule added.
