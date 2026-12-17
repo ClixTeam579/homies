@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-12-17
 
+### That flat taken off the Dialer by hand (the owner: "for now lets cancel it on our end", with "we need to add a permanent fix on this one like we dont need to intervine and they can cancel themself"), 13:19 UTC
+- With the service role, through REST: `residents.do_not_call` = true on the flat's one resident, and its scheduled second try (due 14:26 UTC) cancelled with why `dnc`, which the page shows as "ביקש שלא יתקשרו אליו". Read back: the mark is true and nothing is queued for the number.
+- The mark affects only the Dialer. The router reads `v_debt_call_queue_person` for Dialer calls only, so incoming calls and WhatsApp are as before.
+- Undo: set `do_not_call` back to false on that resident. The script is in the session's scratchpad (`dnc/apply.py`, which prints no names or phones).
+
 ### How to stop the Dialer calling one flat: read only, nothing changed (the owner, with a staff message in the group at 12:53 UTC: "she's asking us not to call the tenant. How do we cancel?", for a flat at אנה פרנק 6, with its Dialer row), 13:05-13:20 UTC
 - **Staff cannot take one number off.** The Dialer has no cancel for one row. Stop (`dialer_stop`) cancels every waiting and scheduled call. At the moment that flat's second try is the only call queued (scheduled 14:26 UTC; the first, pressed by the office at 12:25 UTC, rang at 12:26 and reached nobody). So Stop now would cancel only that try, but the row can be ticked again tomorrow.
 - **The mark that does it already exists: `residents.do_not_call`.** With it:
