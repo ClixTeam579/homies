@@ -6504,7 +6504,10 @@ gitignored; the v5 file we had was rev 1.9).
       making the transfer themselves is a promise to pay (`log_promise_to_pay`, in their words), and nobody is paged.
       When it is unclear, Michael asks whether they have the details. The prompt's three places and
       `transfer_to_human`'s text say it (`docs/features/10-debt-followup/prompt.md`, 17 Dec). WhatsApp and the
-      incoming line are unchanged and still pass every bank transfer on.
+      incoming line are unchanged and still pass every bank transfer on. Proven on the live AI in two Vapi
+      simulations with a Cartesia tenant (`scripts/vapi_sim_debt.py`, runs 19862c5f and 8690ec51): it mocks every
+      debt tool and sends no report to debt-tools, because `backstopDebtNote` reads any debt-agent call, not only
+      the Dialer's, and would page Collections over a mocked hand-over.
     - **When a turn has two notes** ("a representative, and I want to pay by transfer" calls notify_team
       with caller_request and bank_transfer), "Let the team know" takes the bank_transfer call, so the
       note still goes to Collections. Any other turn takes the first call, as before.

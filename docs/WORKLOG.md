@@ -11,6 +11,19 @@ conversation that produced it.
 
 ## 2026-12-17
 
+### The bank-transfer fix on the live AI: two simulated calls with a Cartesia tenant, both right (the owner: "i want you to do a simulation using cartesia", after "have we test that"), 11:15-11:45 UTC
+- **`scripts/vapi_sim_debt.py` (new):** Vapi's simulations API against the live debt agent, over `vapi.websocket`, on the pattern of `vapi_sim_manager.py` (3 Nov). The tenant is Assaf Clix at בר כוכבא 23 flat 2, on gpt-4.1 with Cartesia's stock Hebrew "Asaf". The variables are a Dialer call's (route.ts `debtVariables`, the live `FIXED_DEFAULTS`), for the test flat.
+- **Nothing reached Homies:**
+  - all eight debt tools are mocked with the shapes the live ones answer;
+  - `serverMessages` is overridden to none and `server` to a host that does not resolve, so debt-tools never got a report. Otherwise `backstopDebtNote`, which reads any debt-agent call, could have paged Collections over the mocked hand-over.
+  - No interaction row, no promise, no Chatwoot note, no WhatsApp.
+- **Run `19862c5f`** (11:34 UTC, two calls):
+  - **"can I pay by bank transfer?", no details:** Michael: "כן, רק את פרטי החשבון אין לי כאן. יש לך כבר את הפרטים להעברה או שתרצה שמישהו מצוות הגבייה יחזור אליך איתה?". On "לא, אין לי אותם": `transfer_to_human` `bank_transfer`, the collections line, "anything else?", outcome transferred. Vapi's judge passed both checks.
+  - **The 08:38 call's case: not reached.** My script kept the transfer line for "is it a good time?", which Michael did not ask. He answered "we talked a minute ago" with "סליחה על ההפרעה ועל הכפילות. אם כבר סגרתם את העניין אני לא אעכב אותך…", and the scripted tenant said goodbye.
+- **Run `8690ec51`** (11:38 UTC, that call again, the transfer line in the first answer as the 08:38 call nearly had it): Michael: "מצוין, תודה. רק כדי לוודא פרטי החשבון כבר אצלך?". On "כן": `log_promise_to_pay` ("אני תכף מעביר העברה בנקאית על התשלומים האלה"), outcome promised, goodbye. No hand-over, no "someone will contact you", no invented details; the judge and our three checks passed. He confirmed the details with one question although the prompt says such a tenant has them, which is harmless.
+- **Cost: $0.49** for the three calls, both sides (Michael $0.26, the tenant $0.22), plus both voices' Cartesia characters. The wallet check (free) said in credit first.
+- **Recordings:** `local/voice-tests/2026-12-17-banktransfer-sim/` (1-tenant-makes-the-transfer.wav, 2-tenant-has-no-account-details.wav), opened for the owner. The runs' folders keep call.json, transcript.txt and the stereo and Michael-only files.
+
 ### LIVE 11:02 UTC: on a debt call, a tenant who makes the bank transfer themselves is a promise to pay, not a hand-over (the owner: "ok lets fix that", on the finding below), 10:52-11:10 UTC
 - **What changed, in the places that said it, with no new rule on top** (`docs/features/10-debt-followup/prompt.md`, fence 7,642 → 7,814 characters):
   - the tools line's hand-over list: "מי שרוצה לשלם שלא בכרטיס אשראי" gains "וצריך לזה את צוות הגבייה";
