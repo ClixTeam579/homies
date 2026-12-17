@@ -192,11 +192,16 @@ export function groupOwing(charges: Charge[], outcomes: Outcome[] = []): Owing[]
   return out.sort((a, b) => b.owed - a.owed || (a.phone < b.phone ? -1 : 1));
 }
 
-/** The newest dialer row per phone pressed on `day` (Israel date), for the list's "today" column. */
+/**
+ * The newest dialer row per phone pressed on `day` (Israel date), for the list's "today" column.
+ * A call cancelled by "don't call" (why 'dnc', 056) is left out: while the mark is on, the row says
+ * so itself, and once "Allow calls" takes it off, that call must not read as if it were still on.
+ */
 export function todayByPhone(calls: DialerCall[], day: string): Map<string, DialerCall> {
   const out = new Map<string, DialerCall>();
   for (const c of calls) {
     if (israelDate(c.pressed_at) !== day) continue;
+    if (c.status === 'cancelled' && c.why === 'dnc') continue;
     const have = out.get(c.phone);
     if (!have || c.pressed_at > have.pressed_at) out.set(c.phone, c);
   }
