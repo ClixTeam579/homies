@@ -9,6 +9,14 @@ conversation that produced it.
 
 ---
 
+## 2026-12-17
+
+### LIVE 08:35 UTC: Michael says "mi-tzevet" (from the team), not "mitzvat" (Homies heard him tell a tenant he is from "mitzvat gviya" instead of "tzevet gviya"; the owner: "this for me"), 08:15-08:45 UTC
+- **Why:** the AI writes "מצוות" ("from the team": "מצוות הגבייה", and the incoming agent's own "מיכאל מצוות השירות"). Unpointed, the same letters also spell "mitzvat" (a commandment), and the voice takes that reading. The text was right and the voice read it wrong, as with "הגבייה" on 3 Dec.
+- **The fix:** one more voice replacement in `voice_guard.PRONUNCIATION`, "מצוות" → "מִצֶּוֶת" (33 → 34 rules, the fallback voice too), which Vapi applies before the text reaches Cartesia. It is an exact key, so שמצוות and ומצוות get the same reading. Live matched the repo before the push (dry run: "Nothing to do"). Pushed with `vapi_set_voice.py --agent debt|inbound --apply` at 08:35:41 and 08:35:46 UTC and read back OK on both: voice, model and dictionary unchanged, only the one rule added.
+- **Ear's proxy** (the live voice's own settings, Homies' Cartesia key, 376 characters): "אני מיכאל מצוות הגבייה של הומי'ז." twice as Vapi hands it over now, twice with the rule, and twice with "מִצְוַת" pointed on purpose. Whisper writes both readings the same, and the whole sentence varies more between takes than one word changes it, so the word was cut out by Whisper's timestamps and compared (DTW on MFCCs). The bare word against the pointed "mitzvat" was 2.5-2.9, no further apart than two takes of the same text (2.8-3.1), so the voice does say "mitzvat" today. With the rule it was 3.1-4.4 from both, and the last vowel's F2 was higher (about 1,630 Hz against 1,450-1,580): "-vet", not "-vat". Whisper heard the rest of the sentence whole in all six takes.
+- Not yet heard on a real call.
+
 ## 2026-12-16
 
 ### LIVE 15:12 UTC: the Dialer resumes by itself (the owner: "also make the resume automatic as well", after asking at 12:45 whether Resume was all a pause needed; PR #72, main 6896591, migration 055), 14:55-15:25 UTC

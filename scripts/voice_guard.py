@@ -319,6 +319,21 @@ PRONUNCIATION = [
     # one-yod spelling: inside לגביה ("about her") it would rewrite another word.
     ("הגבייה", "הַגְּבִיָּה"),
     ("גבייה", "גְּבִיָּה"),
+    # 17 DEC: מצוות WAS SAID "MITZVAT". Homies heard Michael tell a tenant he is
+    # from "mitzvat gviya" (a commandment) and not "mi-tzevet gviya" (from the
+    # team). Bare, the letters are both words, and the voice takes the
+    # commandment; pointed, only the team is left. Exact keys match inside a
+    # word too, which is right here: שמצוות / ומצוות keep their prefix and get
+    # the same reading. The incoming agent's "מיכאל מצוות השירות" is the same word.
+    # Ear's proxy, 17 Dec: the live voice (ba765d50, sonic-3.5, the masculine
+    # dictionary), "אני מיכאל מצוות הגבייה של הומי'ז." twice each way, Whisper
+    # cannot tell the two apart in writing, so the word was cut out by its
+    # timestamps and compared (DTW on MFCCs). Bare against מִצְוַת pointed on
+    # purpose: 2.5-2.9, no further apart than two takes of either (2.8-3.1), so
+    # the voice says mitzvat today. Pointed: 3.1-4.4 from both, and the last
+    # vowel's F2 rises (about 1630 Hz against 1450-1580), -vet and not -vat.
+    # Whisper hears the sentence around it whole. 376 characters, Homies' key.
+    ("מצוות", "מִצֶּוֶת"),
 ]
 
 # ---------------------------------------------------------------------------

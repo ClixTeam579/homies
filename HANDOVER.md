@@ -1,12 +1,14 @@
 # HANDOVER — Homies, everything you need to take over
 
-**Current as of 2026-12-16.** If you have just been told "read the handover",
+**Current as of 2026-12-17.** If you have just been told "read the handover",
 this file plus `CONTEXT.md` is the whole briefing. Read both, then start
 working. Go to `docs/WORKLOG.md` only when you need to know *why* something
 was decided — it is the chronology with full reasoning, newest first.
 
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
+
+> **17 Dec, LIVE 08:35 UTC: Michael says "mi-tzevet" (from the team), not "mitzvat"** (Homies heard him tell a tenant he is from "mitzvat gviya"; the owner: "this for me"; WORKLOG 17 Dec). Both phone agents' voices carry one more replacement, "מצוות" → "מִצֶּוֶת" (`voice_guard.PRONUNCIATION`, 34 rules; pushed with `vapi_set_voice.py --agent debt|inbound --apply`, read back OK). The AI's text was right; the voice read the bare word as "a commandment". Ear's proxy on the live voice: today's bare word sounds like "mitzvat" pointed on purpose; with the rule the word changes and its last vowel moves to "e". Not yet heard on a real call. Undo: take the line out of `PRONUNCIATION` and run both pushes again.
 
 > **16 Dec, LIVE 15:12 UTC: the Dialer resumes by itself** (the owner: "also make the resume automatic as well"; PR #72, main 6896591, migration 055; WORKLOG 16 Dec). After five calls in a row reach nobody it goes on 30 minutes later (`dialer_state.resume_at`, set by the pause in `dialer_claim_next`). If that happens again with no call answered since the last automatic resume, it waits until the next day, so a line that is down costs one more round of five at most. After Omni refuses (401, 403, 404, a second 5xx), the tick asks Omni's own check (`POST []`; 400 or 2xx = up; nothing inserted) every 10 minutes in calling hours and goes on when it answers. Resume still works at any time (`resumed_by = 'person'`), and the page says when the queue will go on. Proven on live with two simulated pauses and no call placed (streak 8 s; Omni 17 s, the check answered up); the state was put back after each. **Owed:** read back the first real pause that ends by itself. Undo: revert PR #72 (pauses wait for a person again; 055 can stay, its `resume_at` only makes pg_cron tick a paused queue, which sends nothing).
 
