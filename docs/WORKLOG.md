@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-17
 
+### A short English group message on the bank-transfer fix (the owner: "ok draft a short message in english"), 12:06 UTC
+- One paragraph in the shape of 16 Dec's Dialer message ("Quick update: … Thanks!"). It says: a tenant who says they are making the bank transfer themselves is now recorded as a promise to pay and no longer comes to the team in chat. A tenant who asks for the account details, or has none, still goes to collections, and when that is unclear Michael asks first. It is live, and both cases came out right on test calls. Given in chat, nothing sent.
+
 ### The bank-transfer fix on the live AI: two simulated calls with a Cartesia tenant, both right (the owner: "i want you to do a simulation using cartesia", after "have we test that"), 11:15-11:45 UTC
 - **`scripts/vapi_sim_debt.py` (new):** Vapi's simulations API against the live debt agent, over `vapi.websocket`, on the pattern of `vapi_sim_manager.py` (3 Nov). The tenant is Assaf Clix at בר כוכבא 23 flat 2, on gpt-4.1 with Cartesia's stock Hebrew "Asaf". The variables are a Dialer call's (route.ts `debtVariables`, the live `FIXED_DEFAULTS`), for the test flat.
 - **Nothing reached Homies:**
