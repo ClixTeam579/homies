@@ -11,6 +11,15 @@ conversation that produced it.
 
 ## 2026-12-17
 
+### How to stop the Dialer calling one flat: read only, nothing changed (the owner, with a staff message in the group at 12:53 UTC: "she's asking us not to call the tenant. How do we cancel?", for a flat at אנה פרנק 6, with its Dialer row), 13:05-13:20 UTC
+- **Staff cannot take one number off.** The Dialer has no cancel for one row. Stop (`dialer_stop`) cancels every waiting and scheduled call. At the moment that flat's second try is the only call queued (scheduled 14:26 UTC; the first, pressed by the office at 12:25 UTC, rang at 12:26 and reached nobody). So Stop now would cancel only that try, but the row can be ticked again tomorrow.
+- **The mark that does it already exists: `residents.do_not_call`.** With it:
+  - the row shows "ביקש שלא יתקשרו אליו" and its box is greyed (`blockOf` → `dnc`);
+  - `dialer_schedule_redial` makes no next try;
+  - a try already scheduled is skipped when it comes due (`dialer_claim_next` → `press_call`, whose `v_debt_call_queue` leaves do-not-call out; skipped as `eligible`).
+  - The hourly import's upsert and the debt sync never reset it. No page sets it, so only we can.
+- The flat's one number is on file as its owner, and the November and December debts sit on it. The mark waits for the owner's go.
+
 ### A short English group message on the bank-transfer fix (the owner: "ok draft a short message in english"), 12:06 UTC
 - One paragraph in the shape of 16 Dec's Dialer message ("Quick update: … Thanks!"). It says: a tenant who says they are making the bank transfer themselves is now recorded as a promise to pay and no longer comes to the team in chat. A tenant who asks for the account details, or has none, still goes to collections, and when that is unclear Michael asks first. It is live, and both cases came out right on test calls. Given in chat, nothing sent.
 
