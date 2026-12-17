@@ -480,6 +480,13 @@ DEBT_TOOLS = [
         # end-call phrase cut her off. It now asks whether there is anything else;
         # the prompt's closing rule (the outcome, the goodbye, the hang-up) runs
         # only once there is nothing more.
+        # 17 Dec (Yonatan in the group: "the inquiry was transferred to us in chat, even
+        # though there was no need"; the owner: "ok lets fix that"): a tenant on a Dialer
+        # call said only that they were about to make the bank transfer, and this text's
+        # "when they want to pay by bank transfer" sent it to collections for account
+        # details nobody needed, opening a WhatsApp chat staff could only send a template
+        # in. Now only someone who asks for the details, or lacks them, is handed over; one
+        # who makes the transfer themselves is a promise to pay, and nobody is paged.
         "Call after telling the resident a representative will get back to them, never "
         "before and never on its own. This hands the call to the office in writing; it "
         "does not connect anyone to anyone, so do not say you are putting them through "
@@ -487,12 +494,16 @@ DEBT_TOOLS = [
         "ends only once they have nothing more. Use reason "
         "`ownership` when they say an apartment is not theirs or was never handed over "
         "to them, and pass that apartment as `unit`. Use reason `bank_transfer` when they "
-        "want to pay by bank transfer or ask for the account details: you do not have them "
-        "and never make them up. What you tell them is that you passed their request to a "
+        "ask for the account details, or want to pay by bank transfer and do not have them: "
+        "you do not have them either and never make them up. What you tell them is that you "
+        "passed their request to a "
         "representative from the collections team, who will contact them with the account "
         "details, never when; this pages that team with their number. Asked only when, "
         "there is no second call: say you do not have a time for it, and that it is with "
-        "the collections team. Use reason `payment` when, of their own accord, they want to pay by "
+        "the collections team. Someone who says they are making the bank transfer themselves "
+        "already has the details: that is a promise to pay, for log_promise_to_pay in their "
+        "own words, not this tool, and nobody is paged; if it is unclear whether they have "
+        "them, ask. Use reason `payment` when, of their own accord, they want to pay by "
         "cheques, in cash or any other way but a credit card or a bank transfer: tell them you "
         "passed their request to a representative from the collections team, who will contact "
         "them about it, never when; this pages that team too.",

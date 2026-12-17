@@ -11,6 +11,23 @@ conversation that produced it.
 
 ## 2026-12-17
 
+### LIVE 11:02 UTC: on a debt call, a tenant who makes the bank transfer themselves is a promise to pay, not a hand-over (the owner: "ok lets fix that", on the finding below), 10:52-11:10 UTC
+- **What changed, in the places that said it, with no new rule on top** (`docs/features/10-debt-followup/prompt.md`, fence 7,642 → 7,814 characters):
+  - the tools line's hand-over list: "מי שרוצה לשלם שלא בכרטיס אשראי" gains "וצריך לזה את צוות הגבייה";
+  - "תשלום שלא בכרטיס אשראי הוא עניין של צוות הגבייה, ורק מי שמבקש בעצמו לשלם אחרת עובר אליו" became "רק מי שמבקש בעצמו לשלם שלא בכרטיס אשראי, וצריך לזה את צוות הגבייה, עובר אליו";
+  - the bank-transfer sentence hands over only "מי שמבקש את פרטי החשבון, או רוצה לשלם בהעברה בנקאית ואין לו אותם". It adds: "מי שאומר שהוא עושה את ההעברה בעצמו, הפרטים כבר אצלו: זאת הבטחה לשלם, ואתה רושם אותה במילים שלו ולא מוסר לצוות. ואם לא ברור אם הם אצלו, אתה שואל."
+  - `scripts/vapi_tools.py`: `transfer_to_human`'s `bank_transfer` text says the same: `log_promise_to_pay`, not this tool, and nobody paged.
+- **No server change:** `log_promise_to_pay` writes `promises_to_pay` and pages nobody, and with no "someone will get back to you" said, PR #69's end-of-call reader has nothing to catch.
+- **Before the push:** live equalled the repo (field by field, 0 differences). After the edit, only the prompt and `transfer_to_human` differed. Snapshot `local/vapi-debt-live-17dec-before-banktransfer-promise.json`.
+- **Checked with Claude, no spend** (one Sonnet run as the model, on the prompt and tools as built, three moments, not told the answers):
+  - the 08:38 call's words ("הסברתי לו שאני תכף מעביר העברה בנקאית"): `log_promise_to_pay` in their words, "anything else?", then `log_call_outcome` promised and the goodbye, with no hand-over;
+  - "which account?": `bank_transfer` as before;
+  - "can I pay by bank transfer?": "do you already have the account details?" with no tool call.
+  - This checks the logic, not gpt-5.6-sol's own choices.
+- **Live:** `vapi_sync.py debt --keep-voice --apply` (Git Bash, `N8N_BASE_URL=` empty, tools on [supabase]) at 11:02:01 UTC. Read back: live equals the repo (0 differences). Against the snapshot only the prompt and `transfer_to_human` changed. Voice, gpt-5.6-sol, reasoning minimal and endCall are as they were.
+- **Not changed:** the WhatsApp bot and the incoming line still pass every bank transfer to collections. Cheques, cash or another way (`payment`) are as before.
+- **Not proven:** Michael's words on a real call.
+
 ### Found, not changed: the debt agent hands over every bank transfer, even when the tenant only says they are about to pay (Yonatan in the group, forwarded by the owner: "the inquiry was transferred to us in chat, even though there was no need"), 10:40-10:50 UTC
 - **The call:** the Dialer call of 08:38 UTC (53 s), which opened chat 243 at 08:39. The tenant said they had just told Homies' staff they were about to make the bank transfer, and never asked for the account details. Michael answered "מישהו מצוות הגבייה יחזור אליך עם פרטי החשבון להעברה הבנקאית" and called `transfer_to_human` with reason `bank_transfer`.
 - **Why:** the debt agent's rule since 19 Nov (`docs/features/10-debt-followup/prompt.md`, "a bank transfer goes to collections"): a tenant who wants to pay by bank transfer, or asks for the account details, is passed to collections, because Michael has no details to give. Since 14 Dec every Dialer hand-over goes to the tenant's WhatsApp chat in Chatwoot.

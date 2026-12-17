@@ -6497,6 +6497,14 @@ gitignored; the v5 file we had was rev 1.9).
     standing order or a wrong party; a question is not one; `office_to_contact` logged alone is one. It runs after
     `dialer_ended`, so the next lead never waits on Chatwoot. The day's three earlier calls were alerted by hand at
     14:20-14:21 UTC, built the same way (chats 223, 224 and 211).
+    - **The debt call hands over a bank transfer only when collections are needed (17 Dec, LIVE 11:02 UTC;** Yonatan:
+      "the inquiry was transferred to us in chat, even though there was no need"; the owner: "ok lets fix that"). A
+      Dialer tenant who only said they were about to transfer had been handed over (chat 243). Now only a tenant who
+      asks for the account details, or wants to transfer and has none, goes to collections. One who says they are
+      making the transfer themselves is a promise to pay (`log_promise_to_pay`, in their words), and nobody is paged.
+      When it is unclear, Michael asks whether they have the details. The prompt's three places and
+      `transfer_to_human`'s text say it (`docs/features/10-debt-followup/prompt.md`, 17 Dec). WhatsApp and the
+      incoming line are unchanged and still pass every bank transfer on.
     - **When a turn has two notes** ("a representative, and I want to pay by transfer" calls notify_team
       with caller_request and bank_transfer), "Let the team know" takes the bank_transfer call, so the
       note still goes to Collections. Any other turn takes the first call, as before.
