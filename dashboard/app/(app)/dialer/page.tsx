@@ -17,7 +17,9 @@ import { ActionButton } from '@/components/action-button';
 import { SelectAll } from '@/components/select-all';
 import { CallSelected } from '@/components/call-selected';
 import { AutoRefresh } from '@/components/auto-refresh';
-import { IconAlert, IconCheck, IconInbox, IconInfo, IconOpenLink, IconPhoneOut } from '@/components/icons';
+import {
+  IconAlert, IconCheck, IconInbox, IconInfo, IconOpenLink, IconPhone, IconPhoneOff, IconPhoneOut,
+} from '@/components/icons';
 
 // Feature 23 (25 Nov), the dialer. The owner: "in the dashboard we need to have an actual dialer
 // section there not just the dialer test".
@@ -599,13 +601,13 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
                           {r.dnc ? (
                             <ActionButton className="btn-nav" busy={t('dial.working')} title={t('dial.dncOffNote')}
                                           action={doNotCall.bind(null, r.phone, false, back)}>
-                              {t('dial.dncOff')}
+                              <IconPhone />{t('dial.dncOff')}
                             </ActionButton>
                           ) : (
                             <>
-                              <ActionButton className="dialquiet" busy={t('dial.working')} title={t('dial.dncNote')}
+                              <ActionButton className="btn-nav dialoff" busy={t('dial.working')} title={t('dial.dncNote')}
                                             action={doNotCall.bind(null, r.phone, true, back)}>
-                                {t('dial.dnc')}
+                                <IconPhoneOff />{t('dial.dnc')}
                               </ActionButton>
                               {!block && (
                                 <PendingButton className="btn-sm" busy={t('dial.adding')} disabled={!can}
