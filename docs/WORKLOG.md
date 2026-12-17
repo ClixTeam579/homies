@@ -11,6 +11,31 @@ conversation that produced it.
 
 ## 2026-12-17
 
+### LIVE 13:32 UTC: "Don't call" on the Dialer for staff, and "Allow calls" to undo it (the owner: "we need to add a permanent fix on this one like we dont need to intervine and they can cancel themself"; PR #73, main b9df759, migration 056), 13:20-13:40 UTC
+- **Live:** squash-merged 13:32:08 UTC. Main's CI succeeded (the function was not touched, so deploy-function was skipped), and Vercel production (homies, homies-dashboard) succeeded at 13:33. The live API serves the new columns the page reads, and `authenticated` can select them.
+- **Not looked at in a browser:** the devtools profile was held by another session. The page was checked by `tsc`, by the Vercel build and by the tests only.
+- **Migration 056:** `dialer_set_do_not_call(phone, on)`, SECURITY DEFINER, signed-in only (the `auth.jwt()` email, as `dialer_stop`), under the Dialer's advisory lock.
+  - It sets or clears `residents.do_not_call` on everyone with the number, and keeps who and when in two new columns, `do_not_call_by` and `do_not_call_at`.
+  - Setting it cancels the number's waiting and scheduled calls (why `dnc`). A call ringing or talking goes on to its end.
+  - Clearing it queues nothing.
+  - Granted to `authenticated`, revoked from `anon`.
+- **The Dialer page:**
+  - Each row has a quiet "לא להתקשר" before Call. It is a text button, so Call stays the row's one filled action.
+  - A marked row's status says "ביקש שלא יתקשרו אליו" and "סומן ע״י {who}, {at}", and its only button is "החזר לחיוג".
+  - Both buttons submit their own form (`dialer-dnc`) by id from inside the list, so a press never carries the ticked boxes. They work at any hour and while the Dialer is paused.
+  - Notices: marked (with the cancelled call), back on the list, not found.
+  - `PendingButton` takes a `form` prop. On a phone, Call sits on top with "לא להתקשר" under it.
+- **Checked:**
+  - `scripts/check_dialer_dnc_sql.test.ts` (new; the real 043/049/052/055/056 in PGlite): 4/4.
+  - `check_dialer_queue.test.ts` covers who and when on the row.
+  - The whole suite on an LF copy: 259 pass, 3 fail. The 3 are `check_route.test.ts`'s, which fail the same on main's own copy on this machine; CI passes them.
+  - Function syntax OK; dashboard `tsc --noEmit` clean.
+- **056 applied live at 13:30:05 UTC, before the merge,** because the page reads the new columns. Read back: both columns are there, the function is security definer, `authenticated` can run it and `anon` cannot, and the one hand-marked flat is still marked.
+- **Proven live on the test flat** as a signed-in person, inside a DO block that always raises, so everything rolled back:
+  - on: found 1, changed 1, marked with the email;
+  - off: changed 1;
+  - the test flat reads as it did before.
+
 ### That flat taken off the Dialer by hand (the owner: "for now lets cancel it on our end", with "we need to add a permanent fix on this one like we dont need to intervine and they can cancel themself"), 13:19 UTC
 - With the service role, through REST: `residents.do_not_call` = true on the flat's one resident, and its scheduled second try (due 14:26 UTC) cancelled with why `dnc`, which the page shows as "ביקש שלא יתקשרו אליו". Read back: the mark is true and nothing is queued for the number.
 - The mark affects only the Dialer. The router reads `v_debt_call_queue_person` for Dialer calls only, so incoming calls and WhatsApp are as before.

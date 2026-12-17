@@ -111,6 +111,24 @@ resume automatic as well".
   `pauseStep`/`omniUp` cases in `check_dialer_queue.test.ts`. On live, two simulated pauses with nothing on the line
   (16 Dec 15:14 and 15:20 UTC) ended by themselves in 8 s and 17 s; `resumed_at`/`resumed_by` were put back after.
 
+**"Don't call" from the page (17 Dec, migration 056, PR #73; LIVE 17 Dec: 056 applied 13:30:05 UTC, before the merge,
+the page 13:32 UTC).**
+Homies' staff asked in the group: "she's asking us not to call the tenant. How do we cancel?" There was no way to:
+Stop empties the whole queue, and `residents.do_not_call` (004) had no page, so we set it by hand for that flat. The
+owner: "they can cancel themself".
+- Each row has a quiet "לא להתקשר" before Call. `dialer_set_do_not_call(phone, true)` sets the mark on everyone with
+  the number, keeps who and when (`do_not_call_by`, `do_not_call_at`), and cancels the number's waiting and
+  scheduled calls (why `dnc`). A call already ringing or talking goes on to its end.
+- A marked row's status says "ביקש שלא יתקשרו אליו", by whom and when, and its only button is "החזר לחיוג", which
+  clears the mark and queues nothing. Both buttons ring nobody, so they work at any hour and while paused.
+- The mark itself is unchanged since 043: the press refuses it (`dnc`), no next try is made, and a due try is
+  skipped (`press_call`). It is read only on Dialer calls (the router's `v_debt_call_queue_person`), so incoming
+  calls and WhatsApp are as before. The hourly import and the debt sync never write it on a number they already
+  have.
+- Signed-in staff only (the `auth.jwt()` email, as Stop); `anon` cannot run it.
+- Tests: `scripts/check_dialer_dnc_sql.test.ts` (the real 043/049/052/055/056 in PGlite, skipped in CI) and the row's
+  who and when in `check_dialer_queue.test.ts`. On live, a rolled-back run on the test flat as a signed-in person.
+
 ## Constraints
 
 - One bot extension (208), one call at a time. More extensions would allow calls in parallel;
