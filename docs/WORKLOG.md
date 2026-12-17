@@ -11,6 +11,17 @@ conversation that produced it.
 
 ## 2026-12-17
 
+### LIVE 14:23 UTC: "לא להתקשר" is a real button beside Call, not link text (the owner: "ok make the button more beautiful not just a link text"; PR #76, main 508fdf8), 14:12-14:25 UTC
+- **The look:**
+  - "לא להתקשר" is now the row's outlined secondary button (`.btn-nav`, as Newer/Older and "החזר לחיוג"), with a struck-through handset (`IconPhoneOff`, Lucide's phone-off, new in `components/icons.tsx`).
+  - At rest its text is `--text-2`; it turns red only on hover or keyboard focus. Stop stays the page's one red control at rest, and a red button on every row would shout.
+  - "החזר לחיוג" carries the plain handset.
+  - Both are the height of Call, 8px apart. On a phone each is full width under Call, as before.
+  - The `.dialquiet` text-link style went.
+- **Checked** in a browser on the local demo dashboard (a throwaway worktree, `DEMO=1`, supabase.co refused and counted: 0): dark and light themes, at rest, on hover, a marked row, and 390px wide. `tsc` clean. The PR's checks, main's CI and Vercel production were green by 14:23:48 UTC.
+- **Seen, left as it is:** at 1280px the wider buttons narrow the status column, so a marked row's "ביקש שלא יתקשרו אליו" wraps onto two lines.
+- **The video, re-recorded with the new button:** `local/dialer-video/homies-dialer-dont-call-he-v2.mp4` (56 s; the same voice, cached, so no characters were sent). The first file was open in a player and could not be overwritten. The demo copy was removed after, its packages link first, and the dev server I started was stopped.
+
 ### The Dialer's "Don't call" video for staff, in Hebrew (the owner: "ok create a tutorial video on how to use the cancel"), 13:35-14:10 UTC
 - **The file:** `local/dialer-video/homies-dialer-dont-call-he.mp4`, 56 s, 1920x1080, in Ayala's voice (Cartesia, sonic-3.6). It was opened in File Explorer. Eight beats:
   1. a tenant asked not to be called;

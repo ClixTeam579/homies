@@ -116,7 +116,9 @@ the page 13:32 UTC).**
 Homies' staff asked in the group: "she's asking us not to call the tenant. How do we cancel?" There was no way to:
 Stop empties the whole queue, and `residents.do_not_call` (004) had no page, so we set it by hand for that flat. The
 owner: "they can cancel themself".
-- Each row has a quiet "לא להתקשר" before Call. `dialer_set_do_not_call(phone, true)` sets the mark on everyone with
+- Each row has "לא להתקשר" before Call: since PR #76 (LIVE 14:23 UTC) an outlined `.btn-nav` with a struck-through
+  handset (`IconPhoneOff`), in `--text-2` and red only on hover or keyboard focus (Stop stays the one red control at
+  rest); "החזר לחיוג" carries the plain handset. `dialer_set_do_not_call(phone, true)` sets the mark on everyone with
   the number, keeps who and when (`do_not_call_by`, `do_not_call_at`), and cancels the number's waiting and
   scheduled calls (why `dnc`). A call already ringing or talking goes on to its end.
 - A marked row's status says "ביקש שלא יתקשרו אליו", by whom and when, and its only button is "החזר לחיוג", which
