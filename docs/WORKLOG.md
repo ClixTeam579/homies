@@ -9,6 +9,16 @@ conversation that produced it.
 
 ---
 
+## 2026-12-18
+
+### "have we applied a fix on the temporary fix we said" (the owner, on the Dialer's pauses; the group was told on 16 Dec that the self-resume is a temporary fix and a stronger one is coming), read only, 09:40 UTC
+- **No.** Only the 16 Dec self-resume (PR #72) is live. The stronger fix was never chosen or built.
+- **Not yet tested by a real pause:** `dialer_state` shows no pause since the person's Resume at 16 Dec 12:40 UTC. Since 15:12 UTC that day the Dialer sent 16 calls: 8 done, 8 no answer (5 more were cancelled).
+- **Why the stronger fix has two shapes:** our records cannot tell a line that is down from a tenant who does not pick up. Every no-answer in 30 days (51) has why `200: inserted 1` (Omni accepted the lead and nobody came on within 2 minutes), and no end reason is kept.
+  1. Ours alone: the 16 Dec middle ground. After the second round of five, the Dialer goes on every 30 minutes with one call, not five, instead of waiting for the next day.
+  2. With Omnitelecom: their call result (rang, busy, failed), so only a failing line pauses it.
+- Recommended 1. Nothing changed.
+
 ## 2026-12-17
 
 ### A short English group message on "לא להתקשר" (the owner: "ok draft a short message in english for the group"), 14:30 UTC
