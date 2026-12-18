@@ -158,8 +158,10 @@ export function resendAfter(status: number, resent: boolean): boolean {
  * 16 Dec 2026, migration 055 (the owner: "also make the resume automatic as well", after a pause that
  * only needed "המשך" pressed: five tenants in a row had not picked up). A pause ends by itself:
  *  - 'streak' (five first tries, or ten calls, in a row that reached nobody): at the `resume_at` the
- *    claim set when it paused, 30 minutes later, or the next day when it had ended by itself last time
- *    and no call was answered since;
+ *    claim set when it paused, 30 minutes later. 18 Dec, migration 057 (the owner: "ok build the single
+ *    test call restart"): when it had ended by itself last time and no call was answered since, the claim
+ *    then checks the line, one call each time it carries on and another half hour when that call reaches
+ *    nobody, until one is answered (dialer_state.probe_since). Each is a 'streak' pause like any other;
  *  - 'tokomni' (Omni refused a send): once Omni's own check answers as it should (omniUp), asked every
  *    OMNI_RECHECK_MS in calling hours.
  * A person's "המשך" ends either at any time, as before. A pause with no `resume_at` (one from before
