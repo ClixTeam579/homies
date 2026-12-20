@@ -281,7 +281,7 @@
     },
     {
      "type": "bot_regex",
-     "regex": "כתובת (נוספת|אחרת)|שם (נוסף|אחר)|כתובת שונה",
+     "regex": "כתובת (נוספת|אחרת)|עוד כתובת|שם (נוסף|אחר)|כתובת שונה",
      "name": "asks whether the building has another address"
     },
     {
@@ -360,7 +360,7 @@
     },
     {
      "type": "bot_regex",
-     "regex": "כתובת (נוספת|אחרת)|שם (נוסף|אחר)|כתובת שונה",
+     "regex": "כתובת (נוספת|אחרת)|עוד כתובת|שם (נוסף|אחר)|כתובת שונה",
      "name": "asks whether the building has another address"
     },
     {
