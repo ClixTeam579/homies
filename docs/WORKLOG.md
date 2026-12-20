@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-20
 
+### An English group message on Or's feedback (the owner: "ok draft a message in english for the changes regarding or feedback"), 16:32 UTC
+- One paragraph in the "Quick update: … Thanks!" shape, with the bot's Hebrew line from the free test on its own line. It says: the bot no longer tells anyone which buildings or house numbers we manage, or that we don't manage theirs; an address it doesn't know is "not familiar", and it asks whether the building has another address, since corner buildings often have two; it goes on with the other address, or says it couldn't find the address with us; live on WhatsApp and the phone line; in a re-created test of Or's chat it opened the service call once the other address was given. Given in chat, nothing sent.
+
 ### LIVE 16:07-16:11 UTC: an address Michael does not know gets no list of our buildings; he asks whether the building has another address (Yariv in the group on Or's request: "חד משמעי! חשוב ביותר!!!"; the owner: "but they say this follow this"), 16:00-16:15 UTC
 - **debt-tools, PR #78** (`fix/unknown-address`, cut from main 508fdf8, which had not moved): PR CI green (checks, Vercel), squash-merged, main 8b156da; main's checks and deploy-function succeeded by 16:07:23 UTC. **Probed live, read only** (verify_address, a `probe-addr-20dec` call id, no phone): "ארלוזורוב 47 רמת גן" gave number_not_on_street with the note and no numbers; "ארלוזורוב" gave need_number with the street only; "הדמיון 7" gave street_unknown with the note; "החשמונאים 22 רמת גן" and "השניים 23 גבעתיים" were found as before (the second with its corner note).
 - **The WhatsApp bot, epoch 125, live 16:09:55-16:10:01 UTC** (`n8n_whatsapp_unknownaddr.py --apply --owner-approved`; snapshot `local/n8n-whatsapp-live-before-unknownaddr.json`). Steps before it:
