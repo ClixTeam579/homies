@@ -9,6 +9,13 @@ conversation that produced it.
 
 ---
 
+## 2026-12-20
+
+### Or: corner buildings have two addresses and the bot doesn't recognise them (her screenshot of chat #255 in the group, the owner: "what is this"), read only, 14:20 UTC
+- **#255, 13:26-13:27 UTC:** the tenant reported a leak from a fire-sprinkler pipe on "ארלוזורוב 47, קומת חניה תחתונה", Ramat Gan. Michael said Homies does not manage ארלוזורוב 47 (only 13 and 17 on that street), opened nothing, and offered help with the flat in החשמונאים. The chat has no team and no label: nobody was told.
+- **Why:** per Or, ארלוזורוב 47 is the other address of the corner building החשמונאים 22, רמת גן. That is the building OXS has (`buildings`), and the tenant's contact is on file there (flat 18). The second-address list (`supabase/functions/debt-tools/addresses.ts`, live since 11 Dec) holds only the one Homies gave on 10 Dec, השניים 23 גבעתיים as ארלוזורוב 13. It is unchanged since then, and the rest of Homies' corner buildings never came.
+- **What fixes it:** one entry per corner building in that list (this one: ארלוזורוב 47 רמת גן is החשמונאים 22 רמת גן), live through a PR, and Homies' full list of their corner buildings. Nothing changed.
+
 ## 2026-12-18
 
 ### "have we applied a fix on the temporary fix we said" (the owner, on the Dialer's pauses; the group was told on 16 Dec that the self-resume is a temporary fix and a stronger one is coming), read only, 09:40 UTC
