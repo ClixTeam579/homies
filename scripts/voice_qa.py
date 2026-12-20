@@ -389,10 +389,10 @@ def stand_in(name, args, s, defaults, opened):
             if not building.strip():
                 return {"ok": True, "opened": False, "building_found": False, "reason": "need_building"}
             if not on_bar_kochba(building):
-                return fill(d["street_unknown"], s)
+                return dict(fill(d["street_unknown"], s), note=OTHER_ADDRESS)
             if re.search(r"\d", building):
                 return {"ok": True, "opened": False, "building_found": False,
-                        "reason": "number_not_on_street", "street": "בר כוכבא", "numbers_we_manage": ["23"]}
+                        "reason": "number_not_on_street", "note": OTHER_ADDRESS}
             return dict(fill(d["need_number"], s), street="בר כוכבא")
         kind = args.get("type") or "other"
         if kind in opened:
@@ -529,6 +529,14 @@ SPOKEN = {"zero": "0", "oh": "0", "o": "0", "nought": "0", "one": "1", "two": "2
           "שש": "6", "שישה": "6", "שבע": "7", "שבעה": "7", "שמונה": "8", "תשע": "9", "תשעה": "9"}
 NO_BALANCE_READ = ("No single apartment matched, so no balance was read: this is NOT a zero balance. "
                    "Say you could not find it, and ask for or check the street, number and apartment with them.")
+# debt-tools' OTHER_ADDRESS (supabase/functions/debt-tools/index.ts, 20 Dec), word for word: what an address we
+# do not know comes back with, on every channel, instead of the numbers we manage on that street.
+OTHER_ADDRESS = ("We do not know the address they gave. Do not tell them whether Homies manages "
+                 "it, and never name the buildings or house numbers we manage. Say in your own words that the "
+                 "address is not familiar to you, and ask whether the building has another address: a building "
+                 "on a corner often has two. If they give one, try it. If there is no other, tell them you could "
+                 "not find the address with us.")
+
 NOTE_REASONS = ("hardship", "dispute", "distress", "language", "not_understood", "caller_request", "ownership",
                 "out_of_scope", "emergency", "repeated_failure", "payment", "billing", "move", "contract",
                 "quote", "other")
@@ -816,10 +824,11 @@ def voice_tool(name, a, s, st, bk, enforced=frozenset()):
             if not said.strip() or (not on_bar_kochba(said) and not re.search(r"\d", said)):
                 held = dict(refuse, reason="need_building")     # waits behind the name (feature 17)
             elif not on_bar_kochba(said):
-                return dict(refuse, reason="street_unknown")
+                return dict(refuse, reason="street_unknown", note=OTHER_ADDRESS)
+            elif re.search(r"\d", said):
+                return dict(refuse, reason="number_not_on_street", note=OTHER_ADDRESS)
             else:
-                return dict(refuse, reason="number_not_on_street" if re.search(r"\d", said) else "need_number",
-                            street="בר כוכבא", numbers_we_manage=["23"])
+                return dict(refuse, reason="need_number", street="בר כוכבא")
         # Feature 17, index.ts ticketGate: an incoming call is never one we
         # dialled, and its number is its own unless the card says it has none.
         if "voice" in enforced:

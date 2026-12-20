@@ -287,17 +287,20 @@ def _open_request(location):
                 # phone line the first miss may be the transcriber, so one
                 # re-ask before the refusal. The private-fault line is the
                 # owner's answer to "a dirty sink in a private apartment".
-                "It verifies the address itself, inside the same call: a building "
-                "Homies does not manage opens nothing, and the response says why "
+                # 20 Dec (Homies, Or, on WhatsApp chat 255; the chatbot's twin): an
+                # address we do not know is answered with a note, never with the
+                # numbers we manage; the caller is never told which buildings
+                # Homies manages, or that it does not manage theirs.
+                "It verifies the address itself, inside the same call: an address "
+                "we do not know opens nothing, and the response says why "
                 "(building_found false, with reason street_unknown / "
-                "number_not_on_street plus numbers_we_manage / need_number / "
-                "need_building / ambiguous plus candidates). On a phone line a "
-                "street that does not resolve may have been misheard: ask for the "
-                "street once more, and if it still does not resolve, say in your "
-                "own words that Homies does not manage that building, and open "
-                "nothing. A house number the street does not have: say which "
-                "numbers on that street Homies manages, and ask. Never say a "
-                "ticket exists before this returns a reference.\n"
+                "number_not_on_street / need_number / need_building / ambiguous "
+                "plus candidates) and what to say. On a phone line a street that "
+                "does not resolve may have been misheard: ask for the street once "
+                "more, and if it still does not resolve, do as the response's note "
+                "says, and open nothing. Never name a building the caller did not "
+                "give you, and never tell them Homies does not manage theirs. Never "
+                "say a ticket exists before this returns a reference.\n"
                 # 10 Nov, the chatbot's epoch 100 (Yariv's 3.2): water inside a flat
                 # starts as the flat's, so "anything of unclear origin" is gone.
                 "A fault in the resident's own fixtures, a blocked sink, a tap, an "

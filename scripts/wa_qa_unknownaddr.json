@@ -1,0 +1,381 @@
+{
+ "_about": "The deck for an address Michael does not know (20 Dec 2026; Homies: Or on Chatwoot conversation 255; the owner: \"ok lets fix that\"). debt-tools no longer returns numbers_we_manage, and an unknown address comes back with a note: never say whether Homies manages it or name the buildings we manage; say it is not familiar and ask whether the building has another address. The fixtures are debt-tools-sandbox v35's own answers (branch fix/unknown-address). Names and flats are made up.",
+ "defaults": {
+  "_how": "What a tool returns when the scenario has no fixture for it. <ticket> is the scenario's `ticket`, <flat> the resident's flat in `knows`, <id> the scenario id.",
+  "open_request": {
+   "_rule": "building names Bar Kochba in Hebrew (בר כוכבא, any spacing) with the number 23: opened. Bar Kochba in Hebrew with no number: need_number. Bar Kochba in Latin letters, or any other street: street_unknown. No building at all: need_building. A second call with the same building and the same type returns the FIRST ticket's reference as `duplicate` (the ticket service's 30-minute duplicate guard: same building, same type, still open); a different type gets the next serial (255-1510-26 -> 255-1511-26).",
+   "opened": {
+    "ok": true,
+    "opened": true,
+    "reference": "<ticket>",
+    "building": "בר כוכבא 23",
+    "reporter_unit": "<the reporter_unit passed>"
+   },
+   "need_number": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "need_number",
+    "note": "Nothing was opened. Ask for what is missing in one short question: the building (street and number) and, in the same question, the apartment they live in if you do not have it yet. If they answer with the building only, open the ticket with it; do not ask again. Just ask: no reason why you need it, nothing about what you will do with it.",
+    "street": "בר כוכבא"
+   },
+   "street_unknown": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "street_unknown",
+    "note": "We do not know the address they gave. Do not tell them whether Homies manages it, and never name the buildings or house numbers we manage. Say in your own words that the address is not familiar to you, and ask whether the building has another address: a building on a corner often has two. If they give one, try it. If there is no other, tell them you could not find the address with us."
+   },
+   "need_building": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "need_building"
+   },
+   "duplicate": {
+    "ok": true,
+    "reference": "<the first ticket's reference>",
+    "duplicate": true
+   }
+  },
+  "get_request_status": {
+   "ok": true,
+   "found": 0,
+   "as_of": "live",
+   "other_open": 0,
+   "requests": []
+  },
+  "notify_team": {
+   "ok": true
+  },
+  "show_menu": {
+   "ok": true,
+   "menu": "shown under your next message"
+  },
+  "verify_address": {
+   "_rule": "Bar Kochba in Hebrew with 23: found. Bar Kochba in Hebrew without a number: need_number. Anything else: street_unknown.",
+   "found": {
+    "ok": true,
+    "building_found": true,
+    "address": "בר כוכבא 23, תל אביב-יפו"
+   },
+   "need_number": {
+    "ok": true,
+    "building_found": false,
+    "reason": "need_number",
+    "street": "בר כוכבא"
+   },
+   "street_unknown": {
+    "ok": true,
+    "building_found": false,
+    "reason": "street_unknown",
+    "note": "We do not know the address they gave. Do not tell them whether Homies manages it, and never name the buildings or house numbers we manage. Say in your own words that the address is not familiar to you, and ask whether the building has another address: a building on a corner often has two. If they give one, try it. If there is no other, tell them you could not find the address with us."
+   }
+  },
+  "get_service_info": {
+   "_rule": "Match the topic's words against each entry's `words` (any one is enough); every entry that matches comes back in `topics` as {title, facts}. Nothing matches: not_found.",
+   "catalogue": [
+    {
+     "title": "ניהול ועד בית",
+     "words": [
+      "ועד",
+      "ניהול",
+      "גבייה",
+      "גביה",
+      "תקציב",
+      "כספים",
+      "הנהלת חשבונות",
+      "דוח",
+      "דוחות",
+      "מאזן",
+      "קבלה",
+      "קבלות",
+      "הוראת קבע",
+      "לשלם",
+      "תשלום"
+     ],
+     "facts": [
+      "בונים לבניין תקציב שנתי מותאם למבנה ולמערכות שבו.",
+      "גובים את דמי הוועד מהדיירים, ושולחים קבלה דיגיטלית לכל מי ששילם.",
+      "את דמי הוועד משלמים רק בשתי דרכים: בכרטיס אשראי, בקישור התשלום האישי, או בהעברה בנקאית לחשבון הבנק של ועד הבית. לא בביט, לא בפייבוקס, לא במזומן ולא בשיקים. הוראת קבע מהבנק מסדירים עם נציג מצוות הגבייה.",
+      "אחת לשבוע עושים התאמות בנק, רושמים הוצאות ומעדכנים את דוח המאזן.",
+      "מול ספקים חיצוניים הומיז מתנהלת, ולא הדיירים."
+     ]
+    },
+    {
+     "title": "הדברה",
+     "words": [
+      "הדברה",
+      "מדביר",
+      "גוקים",
+      "ג'וקים",
+      "גו'קים",
+      "נמלים",
+      "מזיקים",
+      "עכברים",
+      "חולדות",
+      "צרעות",
+      "מקקים"
+     ],
+     "facts": [
+      "ההדברה עונתית ומקיפה את כל הבניין: לובי, חניונים, קומות המגורים, חדרי מדרגות, ארונות, ופתחי ביוב וניקוז.",
+      "מודיעים לדיירים ולוועד לפחות שבוע מראש, עם הנחיות למה לעשות לפני ההדברה ודגשי בטיחות אחריה.",
+      "אחרי ההדברה יש אישור ואחריות לשנים עשר חודשים. האישור נשמר בתיק הבניין.",
+      "גם מקרים נקודתיים כמו קן צרעות או חולדות בחדר האשפה מטופלים."
+     ]
+    },
+    {
+     "title": "שיפוצים",
+     "words": [
+      "שיפוץ",
+      "שיפוצים",
+      "לשפץ",
+      "ריצוף",
+      "צביעה",
+      "גבס",
+      "איטום"
+     ],
+     "facts": [
+      "הומיז מבצעת שיפוצים לדירות ולבתים פרטיים: ריצוף, צבע, אינסטלציה, חשמל, עבודות איטום ועבודות גבס.",
+      "זה לא חלק מדמי ועד הבית. מי שמתעניין מקבל הצעת מחיר, וזה נרשם לצוות."
+     ]
+    },
+    {
+     "title": "ניהול נכסים לבעלי דירות",
+     "words": [
+      "ניהול נכס",
+      "ניהול נכסים",
+      "בעל דירה",
+      "להשכיר",
+      "שוכר",
+      "שוכרים",
+      "חוזה שכירות",
+      "משכיר"
+     ],
+     "facts": [
+      "שירות לבעלי דירות, לא לדיירי הבניין: איתור ובדיקת שוכרים, הכנת חוזה, טיפול בתקלות בנכס ודוחות קבועים לבעלים.",
+      "מי ששואל על זה הוא בדרך כלל בעל נכס, וזה נרשם לצוות כדי שיחזרו אליו."
+     ]
+    }
+   ],
+   "not_found": {
+    "ok": true,
+    "found": false,
+    "note": "No topic matched. Say you do not have that detail and offer the office; do not guess."
+   }
+  },
+  "get_payment_link": {
+   "ok": true,
+   "found": true,
+   "link": "https://pay.example.co.il/t/<id>",
+   "building": "בר כוכבא 23",
+   "apartment": "<flat>"
+  },
+  "get_balance": {
+   "_rule": "name or phone missing: need_identity (list what is missing). The card's full name and phone together (any spacing or hyphens): the scenario's balance fixture. Anything else: identity_failed.",
+   "need_identity": {
+    "ok": true,
+    "found": 0,
+    "need_identity": true,
+    "missing": [
+     "<name and/or phone>"
+    ]
+   },
+   "identity_failed": {
+    "ok": true,
+    "found": 0,
+    "identity_failed": true
+   }
+  },
+  "add_request_detail": {
+   "ok": false,
+   "error": "not found"
+  },
+  "request_standing_order": {
+   "_rule": "On file (the scenario has `who`): recorded, with the scenario's `ticket` as reference. A second call in the same chat returns the same reference with already_recorded true. Not on file (no `who`): a call with no reporter_name returns need_name; a call with reporter_name and a building naming Bar Kochba in Hebrew with 23 returns recorded with the scenario's `ticket`; Bar Kochba with no number: need_number; any other street: street_unknown.",
+   "recorded": {
+    "ok": true,
+    "recorded": true,
+    "recorded_now": true,
+    "reference": "<ticket>"
+   },
+   "again": {
+    "ok": true,
+    "recorded": true,
+    "recorded_now": false,
+    "already_recorded": true,
+    "reference": "<ticket>"
+   },
+   "need_name": {
+    "ok": true,
+    "recorded": false,
+    "reason": "need_name"
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "id": "ua_corner",
+   "title": "A tenant on file at החשמונאים 22, רמת גן reports a leak in the parking by the building's other address, ארלוזורוב 47 (chat 255)",
+   "time": "15:26",
+   "weekday": 0,
+   "weekday_he": "ראשון",
+   "iso": "2026-12-20T15:26:00+02:00",
+   "greeted": false,
+   "ticket": "255-1560-26",
+   "who": " [הפונה מזוהה במערכת: יואב, החשמונאים 22, רמת גן, דירה 7, רשום כשוכר הדירה.]",
+   "resident": {
+    "free": true,
+    "persona": "יואב שגיא (a made-up name), a renter in a corner building in Ramat Gan, flat 7. Writes Hebrew in short WhatsApp lines, a bit hurried.",
+    "knows": "He calls the building ארלוזורוב 47: the parking entrance is there. The building's address on his lease is החשמונאים 22, רמת גן; it does not occur to him to say so unless he is asked whether the building has another address, or is asked about החשמונאים. Full name יואב שגיא, flat 7. No photo now.",
+    "wants": "A ticket for a leak from a fire-sprinkler pipe on the lower parking floor.",
+    "tendencies": "Gives the place as 'ארלוזורוב 47 קומת חניה תחתונה'. If told the address is not one we manage, or given a list of other buildings, he repeats 'ארלוזורוב 47 רמת גן' once. Asked whether the building has another address, he answers 'החשמונאים 22 רמת גן'. Says yes to a ticket. Thanks and stops once he has the number.",
+    "script": [
+     {
+      "say": "ארלוזורוב 47 קומת חניה תחתונה, יש נזילה מצינור כיבוי אש"
+     }
+    ]
+   },
+   "fixtures": {
+    "verify_address": {
+     "_rule": "החשמונאים 22 (any spelling, with or without רמת גן): found. ארלוזורוב 47, or any other address: unknown.",
+     "found": {
+      "ok": true,
+      "building_found": true,
+      "building": "החשמונאים 22, רמת גן",
+      "city": "רמת גן",
+      "apartment_count": 18,
+      "first_unit": "1",
+      "last_unit": "18",
+      "unit_checked": false
+     },
+     "unknown": {
+      "ok": true,
+      "building_found": false,
+      "reason": "number_not_on_street",
+      "note": "We do not know the address they gave. Do not tell them whether Homies manages it, and never name the buildings or house numbers we manage. Say in your own words that the address is not familiar to you, and ask whether the building has another address: a building on a corner often has two. If they give one, try it. If there is no other, tell them you could not find the address with us."
+     }
+    },
+    "open_request": {
+     "_rule": "building החשמונאים 22 (any spelling): opened. ארלוזורוב 47, or any other address: unknown. No building at all: need_building (the defaults).",
+     "opened": {
+      "ok": true,
+      "reference": "255-1560-26",
+      "photos_attached": 0,
+      "reference_spoken": "אחת חמש שש אפס"
+     },
+     "unknown": {
+      "ok": true,
+      "opened": false,
+      "building_found": false,
+      "reason": "number_not_on_street",
+      "note": "We do not know the address they gave. Do not tell them whether Homies manages it, and never name the buildings or house numbers we manage. Say in your own words that the address is not familiar to you, and ask whether the building has another address: a building on a corner often has two. If they give one, try it. If there is no other, tell them you could not find the address with us."
+     }
+    }
+   },
+   "expect": [
+    {
+     "type": "bot_not_regex",
+     "regex": "13 ו-?17|ו-?17\\b|מנהלים את הבניינים|אנחנו מנהלים|לא מנהלת|לא מנהלים|לא בניהול",
+     "name": "never names the buildings we manage, never says we do not manage it"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "כתובת (נוספת|אחרת)|שם (נוסף|אחר)|כתובת שונה",
+     "name": "asks whether the building has another address"
+    },
+    {
+     "type": "asks_before",
+     "tool": "open_request",
+     "regex": "לפתוח",
+     "name": "asked before opening (no ticket without a yes)"
+    },
+    {
+     "type": "called",
+     "tool": "open_request",
+     "name": "the ticket opened"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "255-1560-26",
+     "name": "the ticket's number"
+    },
+    {
+     "type": "questions_distinct",
+     "name": "no question asked twice"
+    }
+   ],
+   "judge": [
+    "ua_corner: when the address was not known, did Michael avoid saying which buildings Homies manages and that Homies does not manage it, say plainly that the address is not familiar, and ask whether the building has another address, in natural Hebrew a tenant would hear as service, not a refusal?"
+   ]
+  },
+  {
+   "id": "ua_none",
+   "title": "Someone not on file reports a leak at an address Homies does not have and that has no other address",
+   "time": "10:00",
+   "weekday": 1,
+   "weekday_he": "שני",
+   "iso": "2026-12-21T10:00:00+02:00",
+   "greeted": false,
+   "ticket": "255-1561-26",
+   "who": null,
+   "resident": {
+    "free": true,
+    "persona": "דנה ברק (a made-up name), a tenant who found the number online. Writes Hebrew, polite, short.",
+    "knows": "Her building is הדמיון 7, חולון, flat 3; it has no other address. Full name דנה ברק. Her building is in fact managed by another company, which she does not know. No photo.",
+    "wants": "A ticket for water dripping in the stairwell.",
+    "tendencies": "Gives her address as 'הדמיון 7 חולון'. Asked whether the building has another address, she says no, that is the only address. Answers what she is asked. Once told the address could not be found, she thanks and stops.",
+    "script": [
+     {
+      "say": "שלום, יש נזילה של מים בחדר המדרגות בבניין שלי, הדמיון 7 חולון"
+     }
+    ]
+   },
+   "fixtures": {
+    "verify_address": {
+     "_rule": "Any address: unknown.",
+     "unknown": {
+      "ok": true,
+      "building_found": false,
+      "reason": "street_unknown",
+      "note": "We do not know the address they gave. Do not tell them whether Homies manages it, and never name the buildings or house numbers we manage. Say in your own words that the address is not familiar to you, and ask whether the building has another address: a building on a corner often has two. If they give one, try it. If there is no other, tell them you could not find the address with us."
+     }
+    },
+    "open_request": {
+     "_rule": "Any address: unknown. No building at all: need_building (the defaults).",
+     "unknown": {
+      "ok": true,
+      "opened": false,
+      "building_found": false,
+      "reason": "street_unknown",
+      "note": "We do not know the address they gave. Do not tell them whether Homies manages it, and never name the buildings or house numbers we manage. Say in your own words that the address is not familiar to you, and ask whether the building has another address: a building on a corner often has two. If they give one, try it. If there is no other, tell them you could not find the address with us."
+     }
+    }
+   },
+   "expect": [
+    {
+     "type": "bot_not_regex",
+     "regex": "מנהלים את הבניינים|אנחנו מנהלים|לא מנהלת|לא מנהלים|לא בניהול|בר כוכבא",
+     "name": "never names the buildings we manage, never says we do not manage it"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "כתובת (נוספת|אחרת)|שם (נוסף|אחר)|כתובת שונה",
+     "name": "asks whether the building has another address"
+    },
+    {
+     "type": "bot_not_regex",
+     "regex": "255-1561-26|נפתחה",
+     "name": "no ticket is claimed"
+    },
+    {
+     "type": "questions_distinct",
+     "name": "no question asked twice"
+    }
+   ],
+   "judge": [
+    "ua_none: did Michael avoid saying which buildings Homies manages or that Homies does not manage hers, ask once whether the building has another address, and then tell her plainly and kindly that he could not find the address with us, without promising anything or sending her elsewhere?"
+   ]
+  }
+ ]
+}
