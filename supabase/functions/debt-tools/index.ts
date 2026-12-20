@@ -773,6 +773,19 @@ const ASK_WHERE = "Nothing was opened. Ask for what is missing in one short ques
   + "with it; do not ask again. Just ask: no reason why you need it, nothing about what "
   + "you will do with it.";
 
+// What the agent is told when the address they gave is not one we know (20 Dec, Homies: Or on chat
+// #255; the owner: "ok lets fix that"). The refusal used to carry the street's managed numbers, and
+// the agents said them: "Homies does not manage ארלוזורוב 47; on ארלוזורוב we manage 13 and 17", to
+// a tenant of החשמונאים 22 whose building that was, by its other address (a corner building). Homies:
+// the bot does not tell people which addresses we manage; when it does not know one, it says so and
+// asks whether the building has another name. Every channel, at the point of use. English, with no
+// Hebrew sentence in it, so there is nothing to copy.
+const OTHER_ADDRESS = "We do not know the address they gave. Do not tell them whether Homies manages "
+  + "it, and never name the buildings or house numbers we manage. Say in your own words that the "
+  + "address is not familiar to you, and ask whether the building has another address: a building "
+  + "on a corner often has two. If they give one, try it. If there is no other, tell them you could "
+  + "not find the address with us.";
+
 /**
  * The reporter's own flat from our records, for a WhatsApp sender who did not
  * say it (27 Sep, owner: fill it from the records). `reporter_unit` is the only
@@ -1630,15 +1643,18 @@ async function standingOrderByChat(args: any, ctx: CallContext) {
     if (m.status === "found") {
       building = String(m.building.address);
       unit = unitOf(args?.unit);
-    } else if (m.status === "need_number" || m.status === "number_off_street") {
-      return { ok: true, recorded: false, building_found: false,
-               reason: m.status === "need_number" ? "need_number" : "number_not_on_street",
-               street: m.street.street, numbers_we_manage: m.numbers };
+    } else if (m.status === "need_number") {
+      return { ok: true, recorded: false, building_found: false, reason: "need_number",
+               street: m.street.street };
+    } else if (m.status === "number_off_street") {
+      return { ok: true, recorded: false, building_found: false, reason: "number_not_on_street",
+               note: OTHER_ADDRESS };
     } else if (m.status === "ambiguous") {
       return { ok: true, recorded: false, building_found: false, reason: "ambiguous",
                candidates: m.candidates.map((b: any) => b.address).slice(0, 5) };
     } else if (m.status === "street_unknown" && /\d/.test(String(args?.building ?? ""))) {
-      return { ok: true, recorded: false, building_found: false, reason: "street_unknown" };
+      return { ok: true, recorded: false, building_found: false, reason: "street_unknown",
+               note: OTHER_ADDRESS };
     }
   }
   const name = (r ? reporterNameOf(r.full_name) : null) ?? reporterNameOf(args?.reporter_name);
@@ -1710,10 +1726,12 @@ async function standingOrderByCall(args: any, ctx: CallContext) {
     if (m.status === "found") {
       building = String(m.building.address);
       unit = unitOf(args?.unit);
-    } else if (m.status === "need_number" || m.status === "number_off_street") {
-      return { ok: true, recorded: false, building_found: false,
-               reason: m.status === "need_number" ? "need_number" : "number_not_on_street",
-               street: m.street.street, numbers_we_manage: m.numbers };
+    } else if (m.status === "need_number") {
+      return { ok: true, recorded: false, building_found: false, reason: "need_number",
+               street: m.street.street };
+    } else if (m.status === "number_off_street") {
+      return { ok: true, recorded: false, building_found: false, reason: "number_not_on_street",
+               note: OTHER_ADDRESS };
     } else if (m.status === "ambiguous") {
       return { ok: true, recorded: false, building_found: false, reason: "ambiguous",
                candidates: m.candidates.map((b: any) => b.address).slice(0, 5) };
@@ -1722,7 +1740,7 @@ async function standingOrderByCall(args: any, ctx: CallContext) {
       // As on WhatsApp: a street with no number anywhere was not an address
       // (the model's own placeholder), and is asked for below as need_building.
       return { ok: true, recorded: false, building_found: false, reason: "street_unknown",
-               ...(latinStreet(String(args?.building)) ? { hint: LATIN_HINT } : {}) };
+               ...(latinStreet(String(args?.building)) ? { hint: LATIN_HINT } : { note: OTHER_ADDRESS }) };
     }
   }
 
@@ -3336,13 +3354,16 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
    * verified. This handler is the part that turns an outcome into something a
    * bot can say.
    *
-   * THE THREE ANSWERS, AND WHY THE THIRD ONE MATTERS MOST
-   * Found, not found, and *found the street but not that number* — which is
-   * the one that lets the bot say something true and useful. "We manage הרצל
-   * 12 and הרצל 16, not 14" ends the conversation correctly; "not found" makes
-   * the resident repeat themselves at a machine that will fail again. Same for
-   * apartments: the flat range comes back with the refusal, so the reply can
-   * be "that building has flats 1 to 25".
+   * THE THREE ANSWERS
+   * Found, not found, and *found the street but not that number*. Until 20 Dec
+   * the third came back with the numbers we manage on that street, so the bot
+   * could say "we manage הרצל 12 and הרצל 16, not 14". Homies asked for the
+   * opposite (chat #255): the bot never tells anyone which buildings we manage.
+   * Both misses now carry OTHER_ADDRESS, which has the agent say the address is
+   * not familiar and ask whether the building has another one; `reason` still
+   * tells them apart, for the logs. Apartments are unchanged: the flat range
+   * comes back with the refusal, so the reply can be "that building has flats
+   * 1 to 25".
    *
    * AMBIGUITY IS RETURNED, NEVER RESOLVED
    * Two candidates come back as two candidates for the bot to ask about. This
@@ -3359,7 +3380,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     }
     if (m.status === "street_unknown") {
       return { ok: true, building_found: false, reason: "street_unknown",
-        ...(latinStreet(args?.building) ? { hint: LATIN_HINT } : {}) };
+        ...(latinStreet(args?.building) ? { hint: LATIN_HINT } : { note: OTHER_ADDRESS }) };
     }
     if (m.status === "need_number" || m.status === "number_off_street") {
       return {
@@ -3367,9 +3388,9 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
         building_found: false,
         // The bot says a different sentence for each, which is the whole point
         // of keeping them apart: nothing was said is not the wrong thing said.
+        // 20 Dec: neither carries the numbers we manage (OTHER_ADDRESS).
         reason: m.status === "need_number" ? "need_number" : "number_not_on_street",
-        street: m.street.street,
-        numbers_we_manage: m.numbers,
+        ...(m.status === "need_number" ? { street: m.street.street } : { note: OTHER_ADDRESS }),
       };
     }
     if (m.status === "ambiguous") {
@@ -4104,6 +4125,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
           reason: need ? "need_building" : "street_unknown",
           ...(m.status === "street_unknown" && latinStreet(said) ? { hint: LATIN_HINT } : {}),
           ...(need && channel(ctx) === "whatsapp" ? { note: ASK_WHERE } : {}),
+          ...(!need && !latinStreet(said) ? { note: OTHER_ADDRESS } : {}),
         };
         if (!need) return refusal;
         noBuildingYet = refusal;
@@ -4111,8 +4133,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
         return {
           ok: true, opened: false, building_found: false,
           reason: m.status === "need_number" ? "need_number" : "number_not_on_street",
-          street: m.street.street,
-          numbers_we_manage: m.numbers,
+          ...(m.status === "need_number" ? { street: m.street.street } : { note: OTHER_ADDRESS }),
           ...(m.status === "need_number" && channel(ctx) === "whatsapp" ? { note: ASK_WHERE } : {}),
         };
       } else {
