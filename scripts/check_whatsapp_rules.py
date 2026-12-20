@@ -352,9 +352,9 @@ PINS = {
     # 3 Dec (n8n_whatsapp_intake.py, epoch 119): never without the picture and the yes; the question whether to open
     # confirms the building and apartment to be recorded, and a recognised sender's apartment is confirmed, never asked.
     # 7 Dec (n8n_whatsapp_askwho.py, epoch 122): the name and flat the tenant gave, over the record's.
-    'open_request / tool': '0148e2dd6e88',
+    'open_request / tool': 'ac194ec8b341',   # 20 Dec (unknownaddr.py): never name a building they did not give
     'show_menu / tool': '427d364be55d',
-    'verify_address / tool': '1d0288dbbe17',   # 11 Nov, night (lineonly.py): no "location during an emergency"
+    'verify_address / tool': '676628330795',   # 20 Dec (unknownaddr.py): no numbers we manage to offer
 }
 
 

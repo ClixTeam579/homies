@@ -230,7 +230,11 @@ TEMPERATURE = 1.0
 # was minted for, and check_memory_epoch() refuses the deploy when the live text
 # has moved and the epoch has not. Same shape as check_greeting(), for the same
 # reason -- two things that must move together, asserted rather than trusted.
-MEMORY_EPOCH = 124
+MEMORY_EPOCH = 125
+# 124 -> 125, 20 Dec (n8n_whatsapp_unknownaddr.py; Homies: Or on Chatwoot conversation 255, Yariv: "חד משמעי!
+# חשוב ביותר"; the owner: "ok lets fix that", then "they say this follow this"): an address Michael does not
+# know is never answered with the buildings we manage or with "we do not manage it"; he says it is not familiar
+# and asks whether the building has another address (debt-tools' OTHER_ADDRESS note, PR #78). Tool texts only.
 # 123 -> 124, 13 Dec (n8n_whatsapp_case199.py; Chatwoot conversation 199, Yonatan: "The tenant is right; it doesn't
 # concern him"; the owner: "ok can we fix that", "test it first", then "yes" to putting it live): a special payment
 # (גבייה מיוחדת) is the flat owner's, told plainly to a renter who asks, with no note, and a card link sent to him
@@ -920,7 +924,9 @@ EPOCH_COVERS = {
     # empty note (n8n_whatsapp_procedure.py).
     # 19 Oct: get_request_status is called first, with nothing; the number they
     # write from finds their tickets (n8n_whatsapp_norepeat.py).
-    "tools": "bbabf1bc7874",  # 13 Dec, epoch 124 (n8n_whatsapp_case199.py): notify_team: a renter's special payment
+    "tools": "c3220e17db92",  # 20 Dec, epoch 125 (n8n_whatsapp_unknownaddr.py): verify_address and open_request no
+    # longer offer the numbers we manage; never name a building they did not give, never "we do not manage it".
+    # Before: bbabf1bc7874, 13 Dec, epoch 124 (n8n_whatsapp_case199.py): notify_team: a renter's special payment
     # is the owner's, told with no note, a caller_request note carries every matter told, and a told matter is not
     # asked again; get_payment_link: a renter who said he is charged a special hears the page may show it, the owner's.
     # Before: d263d4d7df44, 9 Dec, epoch 123 (n8n_whatsapp_payways.py): get_payment_link and notify_team say another
