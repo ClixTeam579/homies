@@ -720,6 +720,10 @@ const S = {
   'dial.callName':     { he: 'חייג ל{name}', en: 'Call {name}' },
   'dial.empty':        { he: 'אף אחד לא חייב כרגע.', en: 'Nobody owes anything right now.' },
   'dial.emptySearch':  { he: 'אף דייר לא תואם ל"{q}".', en: 'No tenant matches “{q}”.' },
+  'dial.emptyFilter':  { he: 'אין חייבים בסינון הזה.', en: 'Nobody owes under this filter.' },
+  // Owners or renters (21 Dec, Yariv): the filter beside the months, by the role OXS gives.
+  'dial.roleOwners':   { he: 'בעלים', en: 'Owners' },
+  'dial.roleRenters':  { he: 'שוכרים', en: 'Renters' },
   'dial.rules':        { he: 'מיכאל מקבל את הסכום והחודשים של כל דייר, כמו בשיחות הבדיקה. שיחה שאף אחד לא ענה לה תוך 2 דקות נרשמת "לא ענה" ונספרת כניסיון. כשאין מענה, מיכאל מנסה שוב בעצמו כעבור שעתיים, רק בשעות החיוג, עד 4 ניסיונות לחוב. אם יש תקלה במערכת של אומני, החייגן שולח את השיחה שוב אחרי דקה, ואם התקלה נמשכת, הוא עוצר, בודק מול אומני כל 10 דקות וממשיך לבד כשהם עונים כרגיל. אחרי 5 שיחות ברצף שלא נענו, החייגן עוצר לחצי שעה וממשיך לבד; אם גם אחרי זה אף שיחה לא נענית, הוא ממשיך לבד רק למחרת. אפשר תמיד ללחוץ "המשך" לפני כן. שיחה שלא נשלחה לא נספרת כניסיון. מי שביקש שלא יתקשרו אליו, או ששילם בינתיים, מדולג.',
                          en: "Michael is given each tenant's amount and months, as on the test calls. A call nobody picks up within 2 minutes is marked no answer and counts as a try. When nobody answers, Michael tries again by himself two hours later, only in calling hours, up to 4 tries per debt. If Omni's system has an error, the dialer sends the call again a minute later, and if the error continues, it pauses, checks with Omni every 10 minutes and carries on by itself once they answer normally. After 5 calls in a row that nobody answered, the dialer pauses for half an hour and carries on by itself; if still no call is answered after that, it carries on by itself only the next day. Resume can always be pressed sooner. A call that was never sent does not count as a try. Anyone who asked not to be called, or who has paid since, is skipped." },
   'dial.st.waiting':   { he: 'ממתין בתור', en: 'Waiting' },

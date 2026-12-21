@@ -8,8 +8,9 @@ import {
   board, callNumber, callsAround, queueCalls, resumeCalls, setDoNotCall, stopCalls, type OxsSync,
 } from '@/lib/dialer-queue';
 import {
-  ACTIVE_STATUSES, MAX_TRIES, SCHEDULED, blockOf, dayCounts, flatMatches, israelDate, matches, monthRange,
-  parseSummary, pickDay, shiftDay, todayByPhone, type DialerCall, type Owing,
+  ACTIVE_STATUSES, MAX_TRIES, ROLE_FILTERS, SCHEDULED, blockOf, dayCounts, flatMatches, israelDate, matches,
+  monthRange, parseSummary, pickDay, pickRole, roleMatches, shiftDay, todayByPhone, type DialerCall, type Owing,
+  type RoleFilter,
 } from '@/lib/dialer-board';
 import { Pager, pageFrom, pageSlice, perParam, sizeFrom } from '@/components/pager';
 import { PendingButton } from '@/components/pending-button';
@@ -43,8 +44,17 @@ import {
 // 3 Dec, the day filter (the owner: "we cant see how many we called yesterday"): Today, Yesterday or
 // any earlier date, above the cards. The cards and the calls under the list are that day's; the line,
 // the queue and who may be called stay on now.
+//
+// 21 Dec, owners or renters (Yariv: "הפרדת החייבים מבעלי הדירה / שוכרים לפי בחירה"): beside the months,
+// All, Owners or Renters, by the role OXS gives (lib/dialer-board.ts, roleMatches). Select all and Call
+// take only the rows shown, so the choice is also who is called.
 
-type Q = Partial<Record<'month' | 'q' | 'page' | 'per' | 'day' | 'r' | 'n' | 'k' | 'w' | 'b' | 'p', string>>;
+type Q = Partial<Record<'month' | 'q' | 'page' | 'per' | 'day' | 'role' | 'r' | 'n' | 'k' | 'w' | 'b' | 'p', string>>;
+type Over = Partial<Record<'month' | 'q' | 'page' | 'day' | 'role', string>>;
+
+const ROLE_LABEL: Record<RoleFilter, Key> = {
+  all: 'status.all', owner: 'dial.roleOwners', renter: 'dial.roleRenters',
+};
 
 const OUTCOME_PARAMS = ['r', 'n', 'k', 'w', 'b', 'p'] as const;
 
@@ -305,6 +315,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
   const page = pageFrom(q);
   const size = sizeFrom(q);
   const search = (q.q ?? '').trim().slice(0, 80);
+  const role = pickRole(q.role);
 
   const now = new Date();
   const open = inCallingHours(now);
@@ -369,7 +380,8 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
   // month would fill the bar; an older month is still in every row's tooltip, and under All.
   const months = [...new Set(owing.flatMap((r) => r.months))].sort().reverse().slice(0, 12);
   const month = q.month && months.includes(q.month) ? q.month : 'all';
-  const rows = owing.filter((r) => (month === 'all' || r.months.includes(month)) && matches(r, search));
+  const rows = owing.filter((r) => (month === 'all' || r.months.includes(month)) && roleMatches(r, role)
+    && matches(r, search));
   const visible = pageSlice(rows, page, size);
   const today = todayByPhone(calls, day);
   const totalOwed = rows.reduce((s, r) => s + r.owed, 0);
@@ -378,10 +390,12 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
   const bareOwed = bare.reduce((s, f) => s + f.owed, 0);
 
   // Every link and form carries the filters it is not changing, as the Debts page's do.
-  const params = (over: Partial<Record<'month' | 'q' | 'page' | 'day', string>>) => {
+  const params = (over: Over) => {
     const p = new URLSearchParams();
     const m = over.month ?? month;
     if (m !== 'all') p.set('month', m);
+    const ro = over.role ?? role;
+    if (ro !== 'all') p.set('role', ro);
     const s = over.q ?? search;
     if (s) p.set('q', s);
     const per = perParam(size);
@@ -392,7 +406,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
     if (d !== day) p.set('day', d);
     return p;
   };
-  const href = (over: Partial<Record<'month' | 'q' | 'page' | 'day', string>>) => {
+  const href = (over: Over) => {
     const s = params(over).toString();
     return s ? `/dialer?${s}` : '/dialer';
   };
@@ -466,6 +480,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
         </nav>
         <form method="get" action="/dialer" className="rangeform">
           {month !== 'all' && <input type="hidden" name="month" value={month} />}
+          {role !== 'all' && <input type="hidden" name="role" value={role} />}
           {search && <input type="hidden" name="q" value={search} />}
           {perParam(size) && <input type="hidden" name="per" value={perParam(size)!} />}
           {page > 1 && <input type="hidden" name="page" value={String(page)} />}
@@ -513,9 +528,18 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
             </Link>
           ))}
         </nav>
+        {/* The month survives the role and the role survives the month, as on the Debts page. */}
+        <nav className="seg" aria-label={t('tenants.role')}>
+          {(['all', ...ROLE_FILTERS] as const).map((ro) => (
+            <Link key={ro} href={href({ role: ro, page: '1' })} aria-current={role === ro ? 'true' : undefined}>
+              {t(ROLE_LABEL[ro])}
+            </Link>
+          ))}
+        </nav>
       </div>
       <form method="get" action="/dialer" className="search">
         {month !== 'all' && <input type="hidden" name="month" value={month} />}
+        {role !== 'all' && <input type="hidden" name="role" value={role} />}
         {perParam(size) && <input type="hidden" name="per" value={perParam(size)!} />}
         {!isToday && <input type="hidden" name="day" value={shown} />}
         <input name="q" defaultValue={search} dir="auto" aria-label={t('dial.search')} placeholder={t('dial.search')} />
@@ -524,7 +548,8 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
       </form>
 
       <Pager page={page} size={size} total={rows.length} basePath="/dialer"
-             params={{ month: month === 'all' ? undefined : month, q: search || undefined, day: isToday ? undefined : shown }}
+             params={{ month: month === 'all' ? undefined : month, role: role === 'all' ? undefined : role,
+                       q: search || undefined, day: isToday ? undefined : shown }}
              unit={t('dial.unit')} t={t} />
 
       <form id="dialer-list" action={call} className="panel">
@@ -629,7 +654,10 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
         ) : (
           <div className="empty">
             <IconInbox />
-            <div>{search ? t('dial.emptySearch', { q: search }) : t('dial.empty')}</div>
+            <div>
+              {search ? t('dial.emptySearch', { q: search })
+                : role !== 'all' || month !== 'all' ? t('dial.emptyFilter') : t('dial.empty')}
+            </div>
           </div>
         )}
         <p className="setnote">{t('dial.rules')}</p>

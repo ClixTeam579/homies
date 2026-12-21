@@ -274,6 +274,28 @@ export function matches(row: Owing, q: string): boolean {
   return [row.name, ...row.buildings, ...row.units].some((v) => v.toLowerCase().includes(s));
 }
 
+// ---- the role filter (21 Dec) -------------------------------------------------------------------
+// Yariv: "איך מתקדם הפרדת החייבים מבעלי הדירה / שוכרים לפי בחירה ? (בבוט)"; the owner: "ok build the
+// owner or renter filter in the dialer". ?role=owner or ?role=renter keeps the numbers someone owes on
+// with that role in OXS (051's payer_role, the list's "שוכר או בעלים" column). A number owing as both, an
+// owner of one flat and the renter of another, is under both, and its call is about all it owes, as
+// every call is. A property manager, or a number OXS gave no role for, is under All only. A press sends
+// only the boxes ticked on the page, so the filter is also who gets called.
+
+export const ROLE_FILTERS = ['owner', 'renter'] as const;
+export type RoleFilter = 'all' | (typeof ROLE_FILTERS)[number];
+
+/** The URL's role, if the filter knows it; else all. */
+export function pickRole(raw: string | undefined): RoleFilter {
+  const s = String(raw ?? '').trim();
+  return (ROLE_FILTERS as readonly string[]).includes(s) ? (s as RoleFilter) : 'all';
+}
+
+/** A row is under the filter when someone owing on its number has that role in OXS. */
+export function roleMatches(row: Pick<Owing, 'roles'>, role: RoleFilter): boolean {
+  return role === 'all' || row.roles.includes(role);
+}
+
 /** An owed flat OXS has no phone for anywhere (16 Dec, migration 054's v_oxs_flats_no_phone). */
 export type NoPhoneRow = { apartment_ref: string; address: string | null; number: string | null; with_month: number | string | null };
 export type NoPhoneFlat = { ref: string; building: string; unit: string; owed: number };

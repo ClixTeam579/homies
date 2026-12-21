@@ -170,6 +170,42 @@ test("groupOwing: renter or owner in OXS, each once per number, none when OXS ga
   assert.deepEqual(by.get("+972548888888"), []);
 });
 
+test("the role filter: owners or renters by their role in OXS; a number owing as both is under both, a manager or no role under All only (Yariv, 21 Dec)", () => {
+  // Yariv: "איך מתקדם הפרדת החייבים מבעלי הדירה / שוכרים לפי בחירה ? (בבוט)". Made-up rows.
+  assert.equal(list.pickRole("owner"), "owner");
+  assert.equal(list.pickRole("renter"), "renter");
+  assert.equal(list.pickRole(" renter "), "renter");
+  for (const bad of [undefined, "", "all", "manager", "Owner", "owners", "x"]) assert.equal(list.pickRole(bad), "all", String(bad));
+
+  const kinds: Array<[string[], boolean, boolean]> = [
+    // roles, under Owners, under Renters
+    [["owner"], true, false],
+    [["renter"], false, true],
+    [["owner", "renter"], true, true],
+    [["manager"], false, false],
+    [[], false, false],
+  ];
+  for (const [roles, owner, renter] of kinds) {
+    assert.equal(list.roleMatches({ roles }, "all"), true, roles.join("+") || "none");
+    assert.equal(list.roleMatches({ roles }, "owner"), owner, roles.join("+") || "none");
+    assert.equal(list.roleMatches({ roles }, "renter"), renter, roles.join("+") || "none");
+  }
+
+  // On groupOwing's own rows: the renter, the number owing as owner and renter, one with no role.
+  const charges = [
+    { resident_id: "r", period: "2026-11-01", amount: 300, attempts: 0, unit: "3", residents: person("+972545555555", "אבי", { payer_role: "renter" }) },
+    { resident_id: "o", period: null, amount: 950, attempts: 0, unit: "3", kind: "special", label: "מצלמות לבניין", residents: person("+972546666666", "משה", { payer_role: "owner" }) },
+    { resident_id: "o2", period: "2026-10-01", amount: 500, attempts: 0, unit: "8", residents: person("+972546666666", "משה", { payer_role: "renter" }) },
+    { resident_id: "m", period: "2026-10-01", amount: 200, attempts: 0, unit: "5", residents: person("+972541111111", "מנהל", { payer_role: "manager" }) },
+    { resident_id: "n", period: "2026-10-01", amount: 100, attempts: 0, unit: "1", residents: person("+972547777777", "בלי תפקיד", { payer_role: null }) },
+  ];
+  const rows = list.groupOwing(charges as any, []);
+  const under = (role: "all" | "owner" | "renter") => rows.filter((r) => list.roleMatches(r, role)).map((r) => r.phone).sort();
+  assert.deepEqual(under("owner"), ["+972546666666"]);
+  assert.deepEqual(under("renter"), ["+972545555555", "+972546666666"]);
+  assert.deepEqual(under("all"), ["+972541111111", "+972545555555", "+972546666666", "+972547777777"]);
+});
+
 test("groupOwing: a flat is listed under its own building, not the one the resident row names (16 Dec)", () => {
   // Yonatan: a tenant owing on a flat in one building was missing from it, because her row names her
   // other flat. The charge's own address wins; a charge with none still shows the row's. Made-up places.
