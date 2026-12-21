@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-21
 
+### A short message for Yariv: the owners-or-renters filter is live (the owner: "draft a message for yariv that the filter is live short one"), 09:40 UTC
+- The follow-up to this morning's English reply ("we're building it now"), so English first, with the Hebrew under it (his messages are read on WhatsApp in Hebrew). Three sentences: the choice between owners and renters is live on the Dialer; three buttons beside the months, All, Owners and Renters, so staff call only owners or only renters; "Thanks!". One optional line for the video, if it goes with it. Given in chat, nothing sent.
+
 ### The owners-or-renters video for staff, Hebrew, 47 s (the owner: "create a video using the new vapi key in ronit project i think its v2"), 09:00-09:30 UTC
 - **Read as:** a staff tutorial for the filter that went live at 08:53 (PR #79), voiced on the Ronit project's new key. That key is `CARTESIA-V2_KEY` in `D:\work\RONIT-AUTOMATION\.env`, a Cartesia key ("vapi" in the ask; it is the only new key there, 29 characters, `sk_`).
 - **The file:** `local/dialer-video/homies-dialer-owners-renters-he.mp4` (gitignored), 46.7 s, 1920x1080, Ayala (sonic-3.6), opened in File Explorer. Eight beats: choose whom to call; the "שוכר או בעלים" column, as OXS has it; the three buttons beside the months; Owners leaves only the owners; tick all and Call selected; only the owners went into the queue (the notice, "4 ממתינים בתור", the four under today's calls); Renters; the choice survives search and months, and All brings everyone back.
