@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-21
 
+### "we created a price breakdown of the subscription ... like the cartesia, vapi, vps and LLM": not found (read only)
+- **Searched:** every branch of this repo, the other folders under d:\work, and the owner's claude.ai artifacts. None has a subscription breakdown that covers Cartesia, Vapi, the VPS and the LLM together. If one exists, it was made outside these (a claude.ai chat, a Sheet).
+- **The nearest:** `docs/reference/Homies-Build-Stack-Checklist.md` section 8, the pre-build plan (Supabase ~$25, n8n ~$20, Chatwoot $0-20, VPS ~$30; ~$75-120/mo plus usage), with no Cartesia or Vapi line.
+- **Measured figures given instead:** OpenRouter about $8 a week for the WhatsApp bot (9-15 Nov), about $0.11 a tool turn; a 177 s phone call $0.37 (LLM $0.19, Vapi $0.15, STT $0.03, TTS $0 on the client's Cartesia key); Chatwoot's VPS $7-15 a month against $361 for Chatwoot Cloud at 19 staff.
+- Nothing written or sent. CONTEXT and HANDOVER need nothing from it: no decision, and nothing a later session would act on.
+
 ### Yonatan's gender question on the debt calls: found, and built in the repo, not live (the owner: "its for the voice debt collection not the chatbot"), from 14:30 UTC
 - **The cause, from the 44 debt calls Vapi still kept (7-21 Dec; it keeps 14 days):** the record said a man on 24, a woman on 8, and nothing on 12 (ten names used for both sexes, two not on the list).
   - The model points none of its words: 0 of 253 replies, against prompt.md's 15 Nov note. So all 139 bare לך, אותך, שלך, אליך and איתך were said by the voice's dictionary.
