@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-21
 
+### The subscriptions only, a name and a price a month (the owner: "ONLY THE SUBSCRIPTION ON HOW MUCH THEY ARE PER MONTH", with a screenshot of a two-column Hebrew sheet)
+- `local/costs/Homies-Subscriptions-Monthly.xlsx`, right to left, שם מנוי / מחיר, as in the screenshot: Open Router 35-50$, Vapi 12-15$, Cartesia 5$, Hosting 9-15$, Database 0$, Vercel 0$ a month.
+- Usage ones are ranges from what was measured (OpenRouter about $34 in mid-November, $46 in December; Vapi $11-14). Cartesia is the Pro price, the least a plan that clones a voice costs; the client's actual plan is not on file. Hosting is Hostinger KVM 2's list price to its renewal price.
+- Read only, new: Vercel is on the Hobby plan ($0), team `thesupershyys-projects` (`VERCEL_ADMIN_KEY`; `VERCEL_TOKEN` gets 403). No domain is paid for: the dashboard is on vercel.app.
+- HANDOVER and CONTEXT need nothing more: the OpenRouter cap warning is already in HANDOVER, and nothing here is a standing decision.
+
 ### The monthly cost sheet in Excel (the owner: "make a monthly price breakdown from those figures THE SUBSCRIPTION WE HAVE ... IN EXCEL"; read only)
 - **The file:** `local/costs/Homies-Monthly-Costs-Dec-2026.xlsx` (gitignored), one tab, formulas: monthly = measured ÷ days measured × 30, then a month and a year total. **About $68.98 a month, $827.76 a year.**
 - **Measured on 21 Dec (free reads, nothing written):**
