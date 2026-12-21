@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-21
 
+### "we have yariv supabase right is it on free tier?" (read only, Management API)
+- Both Free. The live HOMIES `nmxlhlmcnnggnnuxyelt` (`SUPABASE_URL`) is still in chocomen30@'s org, ACTIVE_HEALTHY; Yariv's org holds only the 13 Aug Seoul copy `tfldjbwtghfgdwoyauio`, ACTIVE_HEALTHY, stale. The 7 Dec transfer is still not done, as HANDOVER says; nothing changed, so HANDOVER and CONTEXT need nothing.
+
 ### "are we sure that those are the only tools we use for this project on our end?" (read only)
 - Checked `.env`'s service names and read Hostinger's billing API: one subscription, KVM 2, $24.49 a month, monthly, auto-renewed (the owner's figure, confirmed). Vercel Hobby and Supabase free stand.
 - Also ours, $0 or unreadable: Brevo (Chatwoot's and the standing-order emails; SMTP key only), GitHub (Actions CI). Unknown, asked: Zadarma (a number since 18 Oct?) and the owner's Grok plan. UChat's trial ended about 16 Nov; ManyChat, Telnyx and Twilio are not in use; Make, Omnitelecom, Meta's template charges and OXS are the client's.
