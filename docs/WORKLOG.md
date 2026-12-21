@@ -11,6 +11,10 @@ conversation that produced it.
 
 ## 2026-12-21
 
+### "are you sure they are new and the sync is not late" (the owner, on #258's tenant), read only, 12:05 UTC
+- **New:** his OXS tenant record (רחובות הנהר 8, flat 11, active) has id 6b28f6f2…, and an OXS id carries its creation time: 21 Dec 09:52:50 UTC. That is one minute after Or's 09:52:41 message and six after he sent his details (09:46). On 20 Dec at 17:20, when get_payment_link answered `number_not_on_file`, OXS had no record of him. He had moved in on 18 Dec, and Or found the owner had paid December.
+- **Not late:** the hourly OXS sync ran and succeeded at 15:17, 16:17, 17:17 and 18:17 UTC on 20 Dec. On 21 Dec it ran at 09:17, at 09:41 (finished 09:54, so its tenant pass came before 09:52:50) and at 10:17. The 10:17 run brought him in: a `residents` row as the renter of flat 11, source oxs, created 10:28:03 UTC. So the bot can send him a payment link now.
+
 ### A short message for Yonatan: #258 is fixed (the owner: "draft a message for yonatan that its fixed short only"), 11:55 UTC
 - It is in English first with the Hebrew under it, like this morning's message to Yariv. It says it's fixed and live; the bot knows we have a tenants' app and asks a tenant who wants it for the full details, so we update him and send the link; and a payment with no link is a payment request, not a service call, going only to collections in Chatwoot, not to OXS. "Thanks!" It was given in chat and nothing was sent.
 - **"wdym we can update it", then "make it clear the team updates it, not the bot" (the owner):** the app sentence now says the bot collects the full details and passes them to the team in Chatwoot, and the team updates the tenant in the system and sends the link ("הבוט אוסף ממנו את הפרטים המלאים ומעביר אותם לצוות ב-Chatwoot, והצוות מעדכן אותו במערכת ושולח לו קישור"). It says "the team", not "the service team", because a move note can land with either service or collections. It was given in chat and nothing was sent.
