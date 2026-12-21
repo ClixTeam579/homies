@@ -11,6 +11,9 @@ conversation that produced it.
 
 ## 2026-12-21
 
+### A short message for Yonatan: #258 is fixed (the owner: "draft a message for yonatan that its fixed short only"), 11:55 UTC
+- It is in English first with the Hebrew under it, like this morning's message to Yariv. It says it's fixed and live; the bot knows we have a tenants' app and asks a tenant who wants it for the full details, so we update him and send the link; and a payment with no link is a payment request, not a service call, going only to collections in Chatwoot, not to OXS. "Thanks!" It was given in chat and nothing was sent.
+
 ### LIVE 11:38-11:42 UTC: Yonatan's #258 fix (the owner: "push it live"), 11:35-11:50 UTC
 - **debt-tools:** PR #80 (`fix/payment-request`, c0b0af3 on main 1bcea6f, no rebase needed). The PR's `checks` passed in 26 s and both Vercel previews were green. It was squash-merged at 11:37:57 UTC (main 01a4066), and main's CI ran `checks` then `deploy-function`, which succeeded at 11:38:51 UTC.
   - **Read back on live** from a test-prefix number (never on file, never into OXS): get_service_info("אפליקציה") and ("להוריד את האפליקציה") return "האפליקציה לדיירים" with its two facts. get_payment_link returns `number_not_on_file`, with the route naming a payment request (בקשת תשלום).
