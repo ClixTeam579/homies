@@ -3229,6 +3229,8 @@ The owner's figure is the price; anything else is measured or a list price, and 
 - **OpenRouter and Vapi are usage.** Read them, don't remember them. OpenRouter: `/api/v1/key` usage_monthly ($32.49 for 1-21 Dec, about $34 a month in mid-November). Vapi: the `/call` list's cost on Yariv's account ($6.34 in 8-21 Dec, of which $1.00 was simulations). Vapi keeps only 14 days.
 - **Cartesia is the client's own account,** so it costs $0 per call to us (Vapi shows voice $0). $5 a month is Pro, the least a voice-cloning plan costs; their real plan is not on file.
 - **$0:** Supabase (free plan), Vercel (Hobby, team `thesupershyys-projects`, read with `VERCEL_ADMIN_KEY`), n8n and Chatwoot (self-hosted on the VPS). No domain is paid for.
+- **Confirmed from Hostinger's billing API** (`/api/billing/v1/subscriptions`, `HOSTINGER_API_KEY`, 21 Dec): one subscription, KVM 2, $24.49 a month, monthly, auto-renewed, server `srv1879140.hstgr.cloud`. Nothing else is on that account, so no domain.
+- **Also on our side, not in the sheet:** Brevo, Chatwoot's email relay (only an SMTP key in `.env`, so the plan cannot be read; the free plan covers it), and GitHub (repo owned by TheSuperShyy, Actions for CI; plan not readable from ClixTeam579). Unknown: whether Zadarma (18 Oct, "we have zadarma now") still bills a number, and the owner's Grok plan used for the test chats. Not ours: Make (the client's), Omnitelecom, Meta's template charges (Homies' card), OXS.
 - **The owner's format** is a two-column sheet, "Service | Price", one price a month per row (`local/costs/Homies-Subscriptions.xlsx`), not a cost model.
 
 ## A minimum and a maximum look identical in a sentence

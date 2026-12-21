@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-12-21
 
+### "are we sure that those are the only tools we use for this project on our end?" (read only)
+- Checked `.env`'s service names and read Hostinger's billing API: one subscription, KVM 2, $24.49 a month, monthly, auto-renewed (the owner's figure, confirmed). Vercel Hobby and Supabase free stand.
+- Also ours, $0 or unreadable: Brevo (Chatwoot's and the standing-order emails; SMTP key only), GitHub (Actions CI). Unknown, asked: Zadarma (a number since 18 Oct?) and the owner's Grok plan. UChat's trial ended about 16 Nov; ManyChat, Telnyx and Twilio are not in use; Make, Omnitelecom, Meta's template charges and OXS are the client's.
+- The sheet is unchanged (a question, answered). CONTEXT's cost section carries it; HANDOVER needs nothing: no id, key or live state changed.
+
 ### The subscriptions only, a name and a price a month (the owner: "ONLY THE SUBSCRIPTION ON HOW MUCH THEY ARE PER MONTH", with a screenshot of a two-column Hebrew sheet)
 - `local/costs/Homies-Subscriptions-Monthly.xlsx`, right to left, שם מנוי / מחיר, as in the screenshot: Open Router 35-50$, Vapi 12-15$, Cartesia 5$, Hosting 9-15$, Database 0$, Vercel 0$ a month.
 - Usage ones are ranges from what was measured (OpenRouter about $34 in mid-November, $46 in December; Vapi $11-14). Cartesia is the Pro price, the least a plan that clones a voice costs; the client's actual plan is not on file. Hosting is Hostinger KVM 2's list price to its renewal price.
