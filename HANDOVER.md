@@ -8,6 +8,19 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **21 Dec, built in the test version, NOT live: Yonatan's #258** (Michael told a tenant Homies has no app, and a payment with no link became a "קריאה" that was copied into OXS; the owner: "ok lets fix that"; WORKLOG 21 Dec).
+> - **debt-tools:** branch `fix/payment-request` (worktree `D:/work/Homie-payreq`, commit c0b0af3, not pushed; debt-tools-sandbox v36 runs it). A payment ticket opened on WhatsApp is never mirrored into OXS. The debt call's still is, as Homies asked on 3 Dec. get_service_info has an `app` topic, and get_payment_link's no-link route is a payment request (בקשת תשלום), never a קריאה.
+> - **WhatsApp, epoch 126, `scripts/n8n_whatsapp_payreq.py`:** the prompt's payment line; a new app line, with Or's details asked once and what they are for; the three payment tool texts; Worth a word? never promises a link. It is in the sandbox bot (`n8n_sandbox.py --apply --with n8n_whatsapp_payreq --fresh-memory`).
+> - **The live step, on the owner's go:**
+>   1. Push, open the PR and merge it; the function deploys itself.
+>   2. Run `n8n_whatsapp_payreq.py --doc`.
+>   3. Set `MEMORY_EPOCH` 126 with EPOCH_COVERS: prompt e7833f8ca4db, tools a5706f5b1b35.
+>   4. Move the pins: Answer the resident/system to e7833f8ca4db, Worth a word?/system to 66041b10ee37, get_payment_link/tool to 35b5c4b17aac, notify_team/tool to 476adaa09f63, and open_request/tool to 0661103e3baa.
+>   5. Run the gate on a fresh `--dump`.
+>   6. Run `--apply --owner-approved` and read the result back.
+>   7. Run `N8N_BASE_URL= python scripts/vapi_sync.py inbound --keep-voice --apply` after the by-value comparison.
+> - **The phone line:** get_service_info's description names the app (`vapi_tools.py`) and is synced at the live step. The phone's own app-details step is owed.
+
 > **21 Dec, LIVE 08:53 UTC: the Dialer filters by owners or renters** (Yariv in the group: "הפרדת החייבים מבעלי הדירה / שוכרים לפי בחירה ? (בבוט)"; the owner: "ok build the owner or renter filter in the dialer"; PR #79, main 1bcea6f; WORKLOG 21 Dec). Beside the month chips: "הכול / בעלים / שוכרים", `?role=owner|renter`, by `residents.payer_role` (`pickRole`, `roleMatches` in `dashboard/lib/dialer-board.ts`). A number owing as both is under both; a property manager or a number with no role is under All only. Every link, form, the pager and the press's redirect keep it; Select all and Call send only the rows shown, so it is also who is called. On live at 08:55 UTC: 1,131 numbers, 749 under Owners, 370 under Renters, 12 under All only. No migration, no function change. Yariv's reply ("we're building it now") was given to the owner before the build; he is owed the word that it is live. Undo: revert PR #79.
 > **The staff video for it is made:** `local/dialer-video/homies-dialer-owners-renters-he.mp4` (46.7 s, Hebrew, Ayala, made-up tenants; rebuild `python local/dialer-video/build_role.py` against a DEMO worktree, kit in the same folder). Voiced on the Ronit project's new Cartesia key `CARTESIA-V2_KEY` (the owner: "the new vapi key in ronit project ... v2"), which is now the first key for tutorials. Speech-to-text writes "שוכרים" as "סוחרים" without context, but the Hebrew models hear it right in context, so it was kept (WORKLOG 21 Dec). Seen, not changed: after a press, the list's "select all" box stays ticked across a filter link while no row is.
 

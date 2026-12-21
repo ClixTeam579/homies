@@ -139,6 +139,7 @@ The user is the builder. The client is Homies.
   - The every-reporter switch (`OXS_MIRROR_TYPES`) holds all 13 types `open_request` takes, so any reporter's ticket goes in, as the listed numbers' always did. Set by `oxs_mirror_list.py --every-tenant --apply`: one secret, no deploy, read back by digest.
   - Test prefixes (+972599, +9725000000) still never qualify. **Any other test ticket now goes into OXS too**, in the test building or wherever it is filed, so a test that must stay out of OXS uses a test-prefix number.
   - `--every-tenant-off --apply` takes it back to the list alone. (11 Nov had it off: *"ok keep it off for now only the 4 can open a ticket rn"*.)
+  - **Built 21 Dec, not live (`fix/payment-request`): a payment request opened on WhatsApp never goes into OXS**, whoever writes (Yonatan on #258; the owner: "ok lets fix that"). It reaches Collections in Chatwoot only. The debt call's payment ticket still goes in, as Homies asked on 3 Dec after #142, so payment stays in `OXS_MIRROR_TYPES`, and the cut is in `oxsMirrorAllowed`. Once it is live, this line says so.
   - **To prove the every-tenant gate on the phone (4 Dec):**
     - Send one `open_request` tool call to the live function with `customer: {}`, `phone_declined: true` and a call id that is neither `probe-` nor `wa:`. With no number it cannot pass the phone list, and no stranger's number gets a notice.
     - The owner's +63 is on the list, so a test from it proves nothing about the gate.

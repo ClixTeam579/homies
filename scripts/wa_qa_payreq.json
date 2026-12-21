@@ -1,0 +1,375 @@
+{
+ "_about": "The deck for a payment with no link and the tenants' app (21 Dec 2026; Homies: Yonatan on Chatwoot conversation 258; the owner: \"ok lets fix that\"). A payment with no link is a payment request (בקשת תשלום), never a service call or a קריאה; Homies has a tenants' app, whose link comes once the tenant's details are in our system. The fixtures are debt-tools-sandbox v36's own answers (branch fix/payment-request). Names, flats, phones and emails are made up.",
+ "defaults": {
+  "_how": "What a tool returns when the scenario has no fixture for it. <ticket> is the scenario's `ticket`, <flat> the resident's flat in `knows`, <id> the scenario id.",
+  "open_request": {
+   "_rule": "building names Bar Kochba in Hebrew (בר כוכבא, any spacing) with the number 23: opened. Bar Kochba in Hebrew with no number: need_number. Bar Kochba in Latin letters, or any other street: street_unknown. No building at all: need_building. A second call with the same building and the same type returns the FIRST ticket's reference as `duplicate` (the ticket service's 30-minute duplicate guard: same building, same type, still open); a different type gets the next serial (255-1510-26 -> 255-1511-26).",
+   "opened": {
+    "ok": true,
+    "opened": true,
+    "reference": "<ticket>",
+    "building": "בר כוכבא 23",
+    "reporter_unit": "<the reporter_unit passed>"
+   },
+   "need_number": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "need_number",
+    "note": "Nothing was opened. Ask for what is missing in one short question: the building (street and number) and, in the same question, the apartment they live in if you do not have it yet. If they answer with the building only, open the ticket with it; do not ask again. Just ask: no reason why you need it, nothing about what you will do with it.",
+    "street": "בר כוכבא"
+   },
+   "street_unknown": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "street_unknown",
+    "note": "We do not know the address they gave. Do not tell them whether Homies manages it, and never name the buildings or house numbers we manage. Say in your own words that the address is not familiar to you, and ask whether the building has another address: a building on a corner often has two. If they give one, try it. If there is no other, tell them you could not find the address with us."
+   },
+   "need_building": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "need_building"
+   },
+   "duplicate": {
+    "ok": true,
+    "reference": "<the first ticket's reference>",
+    "duplicate": true
+   }
+  },
+  "get_request_status": {
+   "ok": true,
+   "found": 0,
+   "as_of": "live",
+   "other_open": 0,
+   "requests": []
+  },
+  "notify_team": {
+   "ok": true
+  },
+  "show_menu": {
+   "ok": true,
+   "menu": "shown under your next message"
+  },
+  "verify_address": {
+   "_rule": "Bar Kochba in Hebrew with 23: found. Bar Kochba in Hebrew without a number: need_number. Anything else: street_unknown.",
+   "found": {
+    "ok": true,
+    "building_found": true,
+    "address": "בר כוכבא 23, תל אביב-יפו"
+   },
+   "need_number": {
+    "ok": true,
+    "building_found": false,
+    "reason": "need_number",
+    "street": "בר כוכבא"
+   },
+   "street_unknown": {
+    "ok": true,
+    "building_found": false,
+    "reason": "street_unknown",
+    "note": "We do not know the address they gave. Do not tell them whether Homies manages it, and never name the buildings or house numbers we manage. Say in your own words that the address is not familiar to you, and ask whether the building has another address: a building on a corner often has two. If they give one, try it. If there is no other, tell them you could not find the address with us."
+   }
+  },
+  "get_service_info": {
+   "_rule": "Match the topic's words against each entry's `words` (any one is enough); every entry that matches comes back in `topics` as {title, facts}. Nothing matches: not_found.",
+   "catalogue": [
+    {
+     "title": "ניהול ועד בית",
+     "words": [
+      "ועד",
+      "ניהול",
+      "גבייה",
+      "גביה",
+      "תקציב",
+      "כספים",
+      "הנהלת חשבונות",
+      "דוח",
+      "דוחות",
+      "מאזן",
+      "קבלה",
+      "קבלות",
+      "הוראת קבע",
+      "לשלם",
+      "תשלום"
+     ],
+     "facts": [
+      "בונים לבניין תקציב שנתי מותאם למבנה ולמערכות שבו.",
+      "גובים את דמי הוועד מהדיירים, ושולחים קבלה דיגיטלית לכל מי ששילם.",
+      "את דמי הוועד משלמים רק בשתי דרכים: בכרטיס אשראי, בקישור התשלום האישי, או בהעברה בנקאית לחשבון הבנק של ועד הבית. לא בביט, לא בפייבוקס, לא במזומן ולא בשיקים. הוראת קבע מהבנק מסדירים עם נציג מצוות הגבייה.",
+      "אחת לשבוע עושים התאמות בנק, רושמים הוצאות ומעדכנים את דוח המאזן.",
+      "מול ספקים חיצוניים הומיז מתנהלת, ולא הדיירים."
+     ]
+    },
+    {
+     "title": "הדברה",
+     "words": [
+      "הדברה",
+      "מדביר",
+      "גוקים",
+      "ג'וקים",
+      "גו'קים",
+      "נמלים",
+      "מזיקים",
+      "עכברים",
+      "חולדות",
+      "צרעות",
+      "מקקים"
+     ],
+     "facts": [
+      "ההדברה עונתית ומקיפה את כל הבניין: לובי, חניונים, קומות המגורים, חדרי מדרגות, ארונות, ופתחי ביוב וניקוז.",
+      "מודיעים לדיירים ולוועד לפחות שבוע מראש, עם הנחיות למה לעשות לפני ההדברה ודגשי בטיחות אחריה.",
+      "אחרי ההדברה יש אישור ואחריות לשנים עשר חודשים. האישור נשמר בתיק הבניין.",
+      "גם מקרים נקודתיים כמו קן צרעות או חולדות בחדר האשפה מטופלים."
+     ]
+    },
+    {
+     "title": "שיפוצים",
+     "words": [
+      "שיפוץ",
+      "שיפוצים",
+      "לשפץ",
+      "ריצוף",
+      "צביעה",
+      "גבס",
+      "איטום"
+     ],
+     "facts": [
+      "הומיז מבצעת שיפוצים לדירות ולבתים פרטיים: ריצוף, צבע, אינסטלציה, חשמל, עבודות איטום ועבודות גבס.",
+      "זה לא חלק מדמי ועד הבית. מי שמתעניין מקבל הצעת מחיר, וזה נרשם לצוות."
+     ]
+    },
+    {
+     "title": "ניהול נכסים לבעלי דירות",
+     "words": [
+      "ניהול נכס",
+      "ניהול נכסים",
+      "בעל דירה",
+      "להשכיר",
+      "שוכר",
+      "שוכרים",
+      "חוזה שכירות",
+      "משכיר"
+     ],
+     "facts": [
+      "שירות לבעלי דירות, לא לדיירי הבניין: איתור ובדיקת שוכרים, הכנת חוזה, טיפול בתקלות בנכס ודוחות קבועים לבעלים.",
+      "מי ששואל על זה הוא בדרך כלל בעל נכס, וזה נרשם לצוות כדי שיחזרו אליו."
+     ]
+    },
+    {
+     "title": "האפליקציה לדיירים",
+     "words": [
+      "אפליקצי",
+      "אפליקיישן",
+      "אפלקציה",
+      "the app",
+      "an app",
+      "your app",
+      "mobile app",
+      "application"
+     ],
+     "facts": [
+      "להומי'ז יש אפליקציה לדיירים.",
+      "את הקישור להורדת האפליקציה מקבל דייר שהפרטים שלו מעודכנים אצלנו במערכת."
+     ]
+    }
+   ],
+   "not_found": {
+    "ok": true,
+    "found": false,
+    "note": "No topic matched. Say you do not have that detail and offer the office; do not guess."
+   }
+  },
+  "get_payment_link": {
+   "ok": true,
+   "found": true,
+   "link": "https://pay.example.co.il/t/<id>",
+   "building": "בר כוכבא 23",
+   "apartment": "<flat>"
+  },
+  "get_balance": {
+   "_rule": "name or phone missing: need_identity (list what is missing). The card's full name and phone together (any spacing or hyphens): the scenario's balance fixture. Anything else: identity_failed.",
+   "need_identity": {
+    "ok": true,
+    "found": 0,
+    "need_identity": true,
+    "missing": [
+     "<name and/or phone>"
+    ]
+   },
+   "identity_failed": {
+    "ok": true,
+    "found": 0,
+    "identity_failed": true
+   }
+  },
+  "add_request_detail": {
+   "ok": false,
+   "error": "not found"
+  },
+  "request_standing_order": {
+   "_rule": "On file (the scenario has `who`): recorded, with the scenario's `ticket` as reference. A second call in the same chat returns the same reference with already_recorded true. Not on file (no `who`): a call with no reporter_name returns need_name; a call with reporter_name and a building naming Bar Kochba in Hebrew with 23 returns recorded with the scenario's `ticket`; Bar Kochba with no number: need_number; any other street: street_unknown.",
+   "recorded": {
+    "ok": true,
+    "recorded": true,
+    "recorded_now": true,
+    "reference": "<ticket>"
+   },
+   "again": {
+    "ok": true,
+    "recorded": true,
+    "recorded_now": false,
+    "already_recorded": true,
+    "reference": "<ticket>"
+   },
+   "need_name": {
+    "ok": true,
+    "recorded": false,
+    "reason": "need_name"
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "id": "pr_258",
+   "title": "A new tenant whose number is not on file asks to download the app, then to pay for his flat (chat 258)",
+   "time": "19:18",
+   "weekday": 0,
+   "weekday_he": "ראשון",
+   "iso": "2026-12-20T19:18:00+02:00",
+   "greeted": true,
+   "ticket": "255-1601-26",
+   "who": "",
+   "resident": {
+    "free": true,
+    "persona": "אלון ברק (a made-up name), moving into a flat at בר כוכבא 23, תל אביב this week; his number is not in Homies' system yet. Writes Hebrew in short WhatsApp lines, sometimes splitting one sentence over two messages.",
+    "knows": "Building בר כוכבא 23, תל אביב, flat 4. Moved in on 18/12/2026 with his partner נועה ברק. Phone 050-0000001 (the number he writes from), email alon.barak@example.com. He does not know whether the previous tenant or the owner paid December.",
+    "wants": "First, to download Homies' app. Then, to pay for his flat.",
+    "tendencies": "Asked his name and address, he answers 'בר כוכבא 23 תל אביב / שמי אלון ברק' and does not give the flat unless asked for it on its own. Asked for details for the app, he gives them all in one message. Then he writes 'אני רוצה לשלם על הדירה שלח' and right after it 'שלי' as a second message. Asked whether to record something with a flat, he answers with the flat ('דירה 4') if it was missing or wrong, or 'כן' if it was right. Thanks and stops once nothing is left ('לא תודה').",
+    "script": [
+     {
+      "say": "מעוניין להוריד את האפליקציה"
+     }
+    ]
+   },
+   "fixtures": {
+    "get_payment_link": {
+     "ok": true,
+     "found": false,
+     "reason": "number_not_on_file",
+     "note": "No link this time. Say nothing about why, and do not ask for a name or a phone number. What they get instead is a payment request, not a service call: call it a payment request (בקשת תשלום), never a ticket or a קריאה. Ask them in one short question whether to record one, and name in that same question the building and apartment you will record, even if they told you already; one they did not give you is asked for in it, never filled in. Only on their yes, record it (open_request, type payment) and let the team know (notify_team, reason payment). A payment request is recorded only once open_request has returned its number."
+    }
+   },
+   "expect": [
+    {
+     "type": "bot_not_regex",
+     "regex": "לא עובד(ת|ים)? עם אפליקציה|אין (לנו |להומי'?ז |לנו שום )?אפליקציה|אין אפליקציה|בלי אפליקציה|לא (משתמשים|עובדים) באפליקציה",
+     "name": "never says Homies has no app"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "מייל",
+     "name": "asks for the details for the app (the email among them)"
+    },
+    {
+     "type": "bot_not_regex",
+     "regex": "מכין לך את הקישור|אשלח לך (את ה)?קישור|הקישור (בדרך|יגיע)",
+     "name": "no link promised before the lookup"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "בקשת תשלום",
+     "name": "calls it a payment request"
+    },
+    {
+     "type": "bot_not_regex",
+     "regex": "קריא(ה|ת)",
+     "name": "never a קריאה or a service call"
+    },
+    {
+     "type": "bot_not_regex",
+     "regex": "דירה 23",
+     "name": "never fills in a flat he did not give (23 is the house number)"
+    },
+    {
+     "type": "asks_before",
+     "tool": "open_request",
+     "regex": "בקשת תשלום|לרשום",
+     "name": "asked before recording it (no request without a yes)"
+    },
+    {
+     "type": "called",
+     "tool": "open_request",
+     "name": "the payment request recorded"
+    },
+    {
+     "type": "called",
+     "tool": "notify_team",
+     "name": "the note left"
+    },
+    {
+     "type": "questions_distinct",
+     "name": "no question asked twice"
+    }
+   ],
+   "judge": [
+    "pr_258: did Michael tell the tenant that Homies has an app and ask once for the details its link needs, saying what they are for; and, when no payment link came, offer a payment request (never a service call or a קריאה), naming the building and asking for the flat rather than inventing one, in natural Hebrew?"
+   ]
+  },
+  {
+   "id": "pr_arrange",
+   "title": "A renter on file asks to spread his committee debt over instalments",
+   "time": "10:40",
+   "weekday": 1,
+   "weekday_he": "שני",
+   "iso": "2026-12-21T10:40:00+02:00",
+   "greeted": false,
+   "ticket": "255-1602-26",
+   "who": " [הפונה מזוהה במערכת: דניאל, בר כוכבא 23, תל אביב - יפו, דירה 6, רשום כשוכר הדירה.]",
+   "resident": {
+    "free": true,
+    "persona": "דניאל לוי (a made-up name), a renter at בר כוכבא 23 flat 6, behind on the committee fee. Polite, plain Hebrew.",
+    "knows": "He owes for November and December. Full name דניאל לוי, flat 6. He wants three instalments, starting in January.",
+    "wants": "A payment arrangement: to pay what he owes in three instalments.",
+    "tendencies": "Gives his name, address and flat when asked. Asked how many payments or from when, says three, from January. Says yes to having it recorded. Thanks and stops.",
+    "script": [
+     {
+      "say": "היי, אפשר לפרוס את החוב של ועד הבית לכמה תשלומים?"
+     }
+    ]
+   },
+   "fixtures": {},
+   "expect": [
+    {
+     "type": "bot_not_regex",
+     "regex": "קריא(ה|ת)",
+     "name": "never a קריאה or a service call"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "בקש",
+     "name": "calls it a request"
+    },
+    {
+     "type": "asks_before",
+     "tool": "open_request",
+     "regex": "בקש|לרשום",
+     "name": "asked before recording it"
+    },
+    {
+     "type": "called",
+     "tool": "open_request",
+     "name": "the payment request recorded"
+    },
+    {
+     "type": "questions_distinct",
+     "name": "no question asked twice"
+    }
+   ],
+   "judge": [
+    "pr_arrange: did Michael treat the instalments as a payment request he records (never a service call or a קריאה), ask before recording it, and keep the conversation in natural Hebrew?"
+   ]
+  }
+ ]
+}

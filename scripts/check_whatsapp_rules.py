@@ -645,8 +645,12 @@ def opened_this_turn(rd):
     return False
 # 11 Nov, later that night (n8n_whatsapp_confirm.py): a ticket opens only after the resident's yes. Michael's last
 # message offered one (a question about opening a ticket), or the resident asked for one in so many words.
+# 21 Dec (n8n_whatsapp_payreq.py, epoch 126; Yonatan on #258): a payment with no link is a payment request, offered
+# as one ("לרשום לך בקשת תשלום על ...?"), never as a קריאה, so that question is an offer too.
 OFFERED = re.compile(r"(?:לפתוח|שאפתח|אפתח)[^.!?\n]{0,60}קריא[^.!?\n]{0,40}\?|קריא[^.!?\n]{0,60}(?:לפתוח|שאפתח|אפתח)"
-                     r"[^.!?\n]{0,40}\?")
+                     r"[^.!?\n]{0,40}\?"
+                     r"|(?:לרשום|שארשום|ארשום|לפתוח|שאפתח|אפתח)[^.!?\n]{0,60}בקש(?:ת|ה)[^.!?\n]{0,60}\?"
+                     r"|בקשת תשלום[^.!?\n]{0,60}(?:לרשום|שארשום|ארשום)[^.!?\n]{0,40}\?")
 ASKED_TICKET = re.compile(r"(?<![א-ת])ו?(?:תפתח|תפתחי|תפתחו|פתח|לפתוח|אפשר לפתוח)(?![א-ת])[^.!?\n]{0,30}קריא"
                           r"|קריא[^.!?\n]{0,30}(?<![א-ת])(?:תפתח|לפתוח)(?![א-ת])")
 

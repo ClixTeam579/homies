@@ -11,6 +11,38 @@ conversation that produced it.
 
 ## 2026-12-21
 
+### Yonatan's #258, built in the test version, not live: Homies' app in Michael's facts, a payment with no link is a payment request, and a WhatsApp payment request stays out of OXS (the owner: "ok lets fix that"), 10:20-11:10 UTC
+- **debt-tools** (`fix/payment-request` from main 1bcea6f, worktree `D:/work/Homie-payreq`, commit c0b0af3, not pushed):
+  - `oxsMirrorAllowed`: a payment ticket opened on WhatsApp is never copied into OXS, whoever writes, so it reaches Collections in Chatwoot only. The debt call's payment ticket (`send_payment_link`, payment/voice) still goes in, as Homies asked on 3 Dec after #142, so payment stays in `OXS_MIRROR_TYPES` and only WhatsApp's is cut.
+  - get_service_info's catalogue has an `app` topic, "האפליקציה לדיירים": Homies has a tenants' app, and the download link goes to a tenant whose details are up to date in our system. Its words are אפליקצי, אפליקיישן, אפלקציה, the app, an app, your app, mobile app, application (a bare "app" would match "happy"). The overview list leaves it out, as it does areas.
+  - get_payment_link's no-link ROUTE: a payment request (בקשת תשלום), never a ticket or a קריאה, asked in one question that names the building and flat. A flat the tenant did not give is asked, never filled in (in #258 Michael offered flat 8, the house number).
+- **WhatsApp, epoch 126, `scripts/n8n_whatsapp_payreq.py`** (snapshot `local/n8n-whatsapp-live-before-payreq.json`, `--restore`):
+  - The prompt's payment line says such a payment and an arrangement are recorded as a payment request and a note, "not a service call, and that is what you call it".
+  - A new facts line on the app: Homies has one, and a tenant who asks for it is asked once for Or's details (full names of whoever lives there, phone, email, move-in date). Unlike a ticket's missing detail, Michael says what they are for: to update his details and send the link. The details are recorded with the building and flat, as any move-in.
+  - get_payment_link's, open_request's and notify_team's texts call it a payment request.
+  - Worth a word?'s quick line, which goes out before the lookup, no longer says a link is being prepared (#258's "מכין לך את הקישור", then no link).
+- **The phone line:** get_service_info's description names the tenants' app (`vapi_tools.py`), synced at the live step. The app's details step on the phone is owed.
+- **The watch:** `check_whatsapp_rules.py`'s offer check (a ticket opened with no yes) also reads "לרשום לך בקשת תשלום ...?" and "שארשום", tested on six lines.
+- **Checked, free:**
+  - The function: syntax ok; the suite 244 pass plus the 3 known CRLF fails of `check_route`, as on main.
+  - The mirror on five cases: a WhatsApp payment from a tenant and from a listed number, out; a voice payment, in; WhatsApp plumbing and a listed number's "other", in.
+  - The topics: every app phrasing finds it, and "happy … cleaning" and "ניקיון" do not.
+  - debt-tools-sandbox v36 probed: the app topic for "אפליקציה", "להוריד את האפליקציה" and "the app"; a stranger's get_payment_link gives the new route.
+  - The gate on the candidate: 848 pass, and only the 5 pins fail, moved at the live step. The replay changes 0 of 2,248 replies, and Reply usable? and Team note 0.
+  - The sandbox bot: built with `--with n8n_whatsapp_payreq --fresh-memory` (79 nodes, memory -125-sbx81) and read back.
+  - Claude-played, `local/wa_qa/2026-12-21-payreq`: 15 of 15 expectations pass, 0 flags.
+    - **pr_arrange** (a known renter, three instalments) asked "לרשום בקשת תשלום לפריסת החוב לשלושה תשלומים החל מינואר, בבר כוכבא 23 על דירה 6?", recorded it on the yes, and paged Collections with the number. No "קריאה".
+    - **pr_258** (#258 again, a made-up newcomer in בר כוכבא 23):
+      - "מעוניין להוריד את האפליקציה" got the name and address question, not "no app".
+      - Then one message asked for the flat, the full names of whoever lives there, phone, email and move-in date, "כדי לעדכן את הפרטים שלך במערכת ולשלוח לך קישור להורדת האפליקציה".
+      - The payment's quick line was "בטח, אני בודק את זה בשבילך עכשיו.", with no link promised.
+      - After the lookup: "קישור לתשלום אין לי לשלוח לך כרגע, אבל אפשר לרשום בקשת תשלום. לרשום אותה על בר כוכבא 23 בתל אביב, דירה 4?". It was recorded on "כן" (255-1601-26) and Collections was paged.
+    - **Seen in pr_258, not changed:**
+      - The tenant gave the details without the flat. Michael noted them (move), asked for the flat, then sent a second move note with it.
+      - The player feared the second note is dropped as a duplicate, as notify_team's text says. It is not: since 3 Dec (6a, "Hand to a person") a same-reason note with new words is added to the open hand-over. That tool sentence is older than 6a.
+      - The tenant's "שלי", fixing a typo, got the same yes-question again in other words.
+- **The live step, on the owner's go:** the PR and merge (the function deploys itself); `--doc`; epoch 126 with EPOCH_COVERS; the 5 pins; the gate on a fresh dump; `--apply --owner-approved`; then `vapi_sync.py inbound --keep-voice --apply` after the by-value comparison.
+
 ### Yonatan: in #258 Michael said Homies has no app and opened a service call for a payment (his group message, 15:05 on the owner's handset = 07:05 UTC), read only, 09:50-10:20 UTC
 - **The chat, 20 Dec 17:18-17:22 UTC,** a number not in OXS (label לא-מזוהה; he is moving into flat 11 at רחובות הנהר 8 רמת גן, he wrote the next morning). "מעוניין להוריד את האפליקציה": Michael asked his name and address, then said "הומי'ז לא עובדת עם אפליקציה, אנחנו כאן בוואטסאפ לכל דבר שצריך" (run 278649). "אני רוצה לשלם על הדירה שלי" came as two messages, two runs: 278658 called no tool and said "אני בודק את זה ממש עכשיו ומכין לך את הקישור"; 278661's get_payment_link answered `number_not_on_file` with the payment-ticket route, and Michael asked "אני רוצה לפתוח קריאה. לפתוח אותה על רחובות הנהר 8, דירה 8?" (no flat had been given; 8 is the house number). On "דירה 11", 278677 opened 255-1501-26 (open_request with no type; the function typed it payment from the words) and paged Collections.
 - **Why "no app":** get_service_info("אפליקציה") found no app topic and answered with Homies in general, its note "Anything it does not cover you do not have: say so and offer the office; do not guess". Michael guessed. The live prompt (read 10:10 UTC) names the building's app only in the line for האלוף נחמיה תמרי 2 and 4 (epoch 120). Homies' own answer is Or's, 21 Dec 09:10 UTC in the same chat: the full details of whoever moves in (full names, phone, email, move-in date), then the system is updated and the app link is sent.
