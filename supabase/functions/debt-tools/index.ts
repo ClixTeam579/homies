@@ -974,6 +974,12 @@ async function matchBuilding(saidRaw: unknown): Promise<Match> {
  */
 function oxsMirrorAllowed(reporter: string | null, type: string | null = null,
                           via: string | null = null): boolean {
+  // 21 Dec (Homies: Yonatan on Chatwoot conversation 258, "the bot started opening a service call, which was not
+  // needed at all"; the owner: "ok lets fix that"): a payment request from the chat is ours and Collections', paged
+  // in the chat, and never a call in OXS, for any reporter, the phone list's included. 255-1501-26 went in as a call
+  // with no category because OXS_MIRROR_TYPES has held every type since 24 Nov. The debt call's payment ticket (a
+  // link the call could not send) still goes in on the type gate below: Homies looked for it in OXS on 3 Dec.
+  if (String(type ?? "") === "payment" && String(via ?? "") === "whatsapp") return false;
   const list = (Deno.env.get("OXS_MIRROR_PHONES") ?? "")
     .split(",").map((s) => s.trim()).filter(Boolean);
   if (reporter && list.includes(String(reporter).trim())) return true;
@@ -1894,9 +1900,12 @@ function urgency(value: unknown): string {
 //   * "מענה 24/7", "מעל עשור", "15 שנה". Marketing copy, and the years
 //     contradict each other across pages (5, 10 and 15). CONTEXT's rule: the
 //     site is reference, the client's facts outrank it.
-//   * The committee app. Real on the site, unverified by us, and a resident
-//     told an app exists that they cannot then find is worse off than one told
-//     to ask the office.
+//   * The committee app, until 21 Dec: real on the site, unverified by us, and
+//     a resident told an app exists that they cannot then find is worse off
+//     than one told to ask the office. Homies verified it on 21 Dec (Yonatan on
+//     Chatwoot conversation 258: the bot told a tenant "הומי'ז לא עובדת עם
+//     אפליקציה", "מידע שגוי לחלוטין"; Or offered him the download link once his
+//     details were in the system), so it is the `app` topic below.
 // Prices are absent because the site quotes none: every page says "contact us
 // for a tailored quote", which is what `notify_team` reason `quote` is for.
 
@@ -2059,6 +2068,19 @@ const SERVICES: Topic[] = [
       "אילו בניינים בדיוק בניהול הומי'ז אתה לא יודע, ואת זה בודקים מול הצוות או לפי הכתובת כשפותחים קריאה.",
     ],
   },
+  // 21 Dec (Homies: Yonatan on #258; Or's reply there): the tenant asked to download the app, get_service_info
+  // found no topic, and the bot said Homies has no app. What a tenant is told is Or's: there is one, and its link
+  // comes once his details are in our system. No actor in the facts, so neither agent promises who sends it. Not a
+  // service, so the overview's list leaves it out. "app" alone is not a keyword: hasWord would find it in "happy".
+  {
+    id: "app",
+    title: "האפליקציה לדיירים",
+    words: ["אפליקצי", "אפליקיישן", "אפלקציה", "the app", "an app", "your app", "mobile app", "application"],
+    facts: [
+      "להומי'ז יש אפליקציה לדיירים.",
+      "את הקישור להורדת האפליקציה מקבל דייר שהפרטים שלו מעודכנים אצלנו במערכת.",
+    ],
+  },
 ];
 
 /**
@@ -2080,7 +2102,7 @@ const OVERVIEW: Topic = {
   words: [],
   facts: [
     "הומי'ז היא חברה לניהול ואחזקת בניינים.",
-    "השירותים שלה: " + SERVICES.filter((t) => t.id !== "areas").map((t) => t.title).join(", ") + ".",
+    "השירותים שלה: " + SERVICES.filter((t) => t.id !== "areas" && t.id !== "app").map((t) => t.title).join(", ") + ".",
     ...(SERVICES.find((t) => t.id === "areas")?.facts.slice(0, 1) ?? []),
   ],
 };
@@ -5168,12 +5190,19 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     // line gave the address, open with the building never named back. The
     // tool's description in the WhatsApp bot says the same
     // (n8n_whatsapp_intake.py, epoch 119).
+    // 21 Dec (Homies: Yonatan on #258, "sharpen the difference between a payment request and opening a service
+    // call"): it is a payment request, and said so. The bot asked "אני רוצה לפתוח קריאה כדי שנסדר את התשלום
+    // בשבילך", Send cut the promise and left "אני רוצה לפתוח קריאה", and the flat it named (8, the house number)
+    // was one the tenant never gave. The route itself is unchanged; the WhatsApp bot's texts say the same
+    // (n8n_whatsapp_payreq.py, epoch 126).
     const ROUTE = "No link this time. Say nothing about why, and do not ask for a name or a " +
-      "phone number. Ask them in one short question whether to open a payment ticket, and name " +
-      "in that same question the building and apartment you will record, even if they told you " +
-      "already; if you do not have them yet, ask for them in it. Only on their yes, open it " +
-      "(open_request, type payment) and let the team know (notify_team, reason payment). A " +
-      "ticket is open only once open_request has returned its number.";
+      "phone number. What they get instead is a payment request, not a service call: call it a " +
+      "payment request (בקשת תשלום), never a ticket or a קריאה. Ask them in one short question " +
+      "whether to record one, and name in that same question the building and apartment you will " +
+      "record, even if they told you already; one they did not give you is asked for in it, never " +
+      "filled in. Only on their yes, record it (open_request, type payment) and let the team know " +
+      "(notify_team, reason payment). A payment request is recorded only once open_request has " +
+      "returned its number.";
     const miss = (reason: string) => ({ ok: true, found: false, reason, note: ROUTE });
 
     // Refusals return before interactionId(): they write nothing.
