@@ -2397,13 +2397,15 @@ the conversation. A name in WhatsApp is still a guess and still counts for
 nothing. The distinction is the whole of the policy: never infer, always use
 what was actually written.
 
-**21 Dec: the owner approved a reading in code for WhatsApp too (gender v1,
-`scripts/n8n_whatsapp_gendercode.py`; built in the test version, NOT live).**
-Yonatan's question (*"שמיכאל מדבר בלשון זכר לנקבה והפוך"*) came from the
-model's own guesses. It took the record's first name before anyone wrote a
-gendered word, which a husband writing from his wife's number gets wrong, and it
-missed women who never wrote "אני צריכה". So the code decides, and Michael is
-told on every message in a second bracket. What the person writes about
+**21 Dec: a reading in code for WhatsApp was built and is PARKED (gender v1,
+`scripts/n8n_whatsapp_gendercode.py`, in the test version only).** The owner's
+"ok lets fix that" on Yonatan's question was for the debt calls (*"its for the
+voice debt collection not the chatbot"*), so this goes live only if the owner
+asks. What it would do: the WhatsApp model guesses today. It takes the record's
+first name before anyone writes a gendered word, which a husband writing from
+his wife's number gets wrong, and it misses women who never write "אני צריכה".
+With gender v1 the code decides, and Michael is told on every message in a
+second bracket. What the person writes about
 themselves wins. Else the first name they gave in this chat, read by 038's list
 and rules. Else the record's `call_gender`. Else unknown, which is the old
 default above: masculine until it is clear.
@@ -2431,6 +2433,26 @@ conflict do update`, never an edit to 038. Live on the debt agent since 15:21 UT
 (`call.ts` `GENDER_FORMS`) reaches Vercel only on the owner's say. **No gender is
 shown on the Debts page:** the owner, 1 Oct, *"i dont think that is necessary"*; the
 check runs on its own before every call.
+
+**On a call, the gender the listener hears is the voice's, not the model's
+(21 Dec, Yonatan's *"שמיכאל מדבר בלשון זכר לנקבה והפוך"*).** The debt model writes
+לך, אותך and שלך bare. It pointed none of 253 replies between 7 and 21 Dec,
+although the prompt asks it to. So Cartesia says them by the pronunciation
+dictionary the call was started with: feminine for a record that says a woman,
+masculine for everyone else. Correct text with the wrong sound is invisible in a
+transcript. The 12:55 reading of the calls found nothing wrong, and a woman on
+the 12:36 call still heard "נוח לך" as a man right after Michael wrote "את
+צודקת". Vapi changes a call's voice only by a handoff to an assistant. So the
+fix (built, NOT live) is two silent handoff tools from the debt agent to itself,
+each carrying the live voice with the other dictionary
+(`vapi_sync.handoff_tools`).
+- The tool is called alone in its turn: words said with it still get the old
+  dictionary.
+- The copies of the voice inside the tools go stale when the voice changes, so
+  `vapi_set_voice.py` rebuilds them whenever it writes the voice.
+- Whether Vapi lets an assistant hand a call to itself is not documented.
+  `scripts/vapi_sim_debt_gender.py` proves it on a throwaway copy first. If it
+  does not, the fallback is a feminine twin assistant.
 
 **Every instruction the model reads is in brackets, so a bracket in its output
 is its own thinking.** A probe on 26 Aug returned an English deliberation
