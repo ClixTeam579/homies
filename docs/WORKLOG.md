@@ -16,6 +16,7 @@ conversation that produced it.
 - Usage ones are ranges from what was measured (OpenRouter about $34 in mid-November, $46 in December; Vapi $11-14). Cartesia is the Pro price, the least a plan that clones a voice costs; the client's actual plan is not on file. Hosting is Hostinger KVM 2's list price to its renewal price.
 - Read only, new: Vercel is on the Hobby plan ($0), team `thesupershyys-projects` (`VERCEL_ADMIN_KEY`; `VERCEL_TOKEN` gets 403). No domain is paid for: the dashboard is on vercel.app.
 - Then the owner's second screenshot, an English "Service | Price" sheet ("$24.49/month"): the same figures as `local/costs/Homies-Subscriptions.xlsx`, English, left to right, green header. The VPS row is the list price; the owner's example pays $24.49 a month for a VPS, so the invoice should settle ours.
+- **The owner: "BUT VPS COST LIKE" $24.49/month.** The VPS row is now $24.49/month in both subscription sheets (24.49$ in the Hebrew one), the owner's figure in place of the list price.
 - HANDOVER and CONTEXT need nothing more: the OpenRouter cap warning is already in HANDOVER, and nothing here is a standing decision.
 
 ### The monthly cost sheet in Excel (the owner: "make a monthly price breakdown from those figures THE SUBSCRIPTION WE HAVE ... IN EXCEL"; read only)
