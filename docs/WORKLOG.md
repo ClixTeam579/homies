@@ -11,6 +11,20 @@ conversation that produced it.
 
 ## 2026-12-21
 
+### LIVE 11:38-11:42 UTC: Yonatan's #258 fix (the owner: "push it live"), 11:35-11:50 UTC
+- **debt-tools:** PR #80 (`fix/payment-request`, c0b0af3 on main 1bcea6f, no rebase needed). The PR's `checks` passed in 26 s and both Vercel previews were green. It was squash-merged at 11:37:57 UTC (main 01a4066), and main's CI ran `checks` then `deploy-function`, which succeeded at 11:38:51 UTC.
+  - **Read back on live** from a test-prefix number (never on file, never into OXS): get_service_info("אפליקציה") and ("להוריד את האפליקציה") return "האפליקציה לדיירים" with its two facts. get_payment_link returns `number_not_on_file`, with the route naming a payment request (בקשת תשלום).
+- **WhatsApp, epoch 126:**
+  - `--doc` wrote the new prompt into prompt.md (1 edit).
+  - In `n8n_whatsapp.py`, MEMORY_EPOCH is 126 and EPOCH_COVERS holds prompt e7833f8ca4db and tools a5706f5b1b35.
+  - The five pins moved in `check_whatsapp_rules.py`.
+  - The gate on a fresh `--dump`: all green, 848 pass, and the replay changes 0 of 2,248 replies, with Reply usable? and Team note 0.
+  - `check_patchers_idle`: 82 of 106 not idle against live's 83; none is newly not idle, and payreq is idle.
+  - `--apply --owner-approved` at 11:40 UTC wrote 77 nodes (active), and the six changed nodes read back "as written". The memory key is `-126`, and the snapshot is `local/n8n-whatsapp-live-before-payreq.json`.
+  - A re-run reports "Nothing to do", and the gate on live is all green.
+- **The incoming phone agent:** by value, the only real difference was get_service_info's description; the speaking plans differ as 1 against 1.0. It was synced at 11:42:02 UTC with `--keep-voice` (assistant 10ae859a). A comparison after the sync shows no tool difference. The phone's own app-details step is owed.
+- **Owed:** `check_whatsapp_rules.py --watch 2026-12-21T11:41:00` once tenants write.
+
 ### Yonatan's #258, built in the test version, not live: Homies' app in Michael's facts, a payment with no link is a payment request, and a WhatsApp payment request stays out of OXS (the owner: "ok lets fix that"), 10:20-11:10 UTC
 - **debt-tools** (`fix/payment-request` from main 1bcea6f, worktree `D:/work/Homie-payreq`, commit c0b0af3, not pushed):
   - `oxsMirrorAllowed`: a payment ticket opened on WhatsApp is never copied into OXS, whoever writes, so it reaches Collections in Chatwoot only. The debt call's payment ticket (`send_payment_link`, payment/voice) still goes in, as Homies asked on 3 Dec after #142, so payment stays in `OXS_MIRROR_TYPES` and only WhatsApp's is cut.

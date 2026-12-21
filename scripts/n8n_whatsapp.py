@@ -230,7 +230,11 @@ TEMPERATURE = 1.0
 # was minted for, and check_memory_epoch() refuses the deploy when the live text
 # has moved and the epoch has not. Same shape as check_greeting(), for the same
 # reason -- two things that must move together, asserted rather than trusted.
-MEMORY_EPOCH = 125
+MEMORY_EPOCH = 126
+# 125 -> 126, 21 Dec (n8n_whatsapp_payreq.py; Homies: Yonatan on Chatwoot conversation 258, "מידע שגוי לחלוטין";
+# the owner: "ok lets fix that", then "push it live"): Homies has a tenants' app, and a tenant who asks for it
+# is asked once for the details (Or's: full names, phone, email, move-in date) and told what they are for; a
+# payment with no link is a payment request (בקשת תשלום), never a קריאה; Worth a word? never promises a link.
 # 124 -> 125, 20 Dec (n8n_whatsapp_unknownaddr.py; Homies: Or on Chatwoot conversation 255, Yariv: "חד משמעי!
 # חשוב ביותר"; the owner: "ok lets fix that", then "they say this follow this"): an address Michael does not
 # know is never answered with the buildings we manage or with "we do not manage it"; he says it is not familiar
@@ -880,7 +884,9 @@ MEMORY_TURNS = 12
 # sha256[:12] of the two texts a buffer can contradict. Update BOTH the epoch
 # and the hash it covers, together; check_memory_epoch prints the new value.
 EPOCH_COVERS = {
-    "prompt": "890e69eb1b24",   # docs/features/11-whatsapp-bot/prompt.md (13 Dec, epoch 124,
+    "prompt": "e7833f8ca4db",   # docs/features/11-whatsapp-bot/prompt.md (21 Dec, epoch 126,
+    # n8n_whatsapp_payreq.py: the tenants' app line, and a payment with no link recorded as a payment request).
+    # Before: 890e69eb1b24 (13 Dec, epoch 124,
     # n8n_whatsapp_case199.py: a special payment is the flat owner's; a told matter is never asked again). Before:
     # 82df19ca65c0 (9 Dec, epoch 123,
     # n8n_whatsapp_payways.py: the two ways to pay, and the move-out asked about first). Before: c32462ad6409 (7 Dec, epoch 122,
@@ -924,7 +930,10 @@ EPOCH_COVERS = {
     # empty note (n8n_whatsapp_procedure.py).
     # 19 Oct: get_request_status is called first, with nothing; the number they
     # write from finds their tickets (n8n_whatsapp_norepeat.py).
-    "tools": "c3220e17db92",  # 20 Dec, epoch 125 (n8n_whatsapp_unknownaddr.py): verify_address and open_request no
+    "tools": "a5706f5b1b35",  # 21 Dec, epoch 126 (n8n_whatsapp_payreq.py): get_payment_link, open_request and
+    # notify_team call a payment with no link a payment request (בקשת תשלום), never a ticket or a קריאה, and a flat
+    # the tenant did not give is asked, never filled in.
+    # Before: c3220e17db92, 20 Dec, epoch 125 (n8n_whatsapp_unknownaddr.py): verify_address and open_request no
     # longer offer the numbers we manage; never name a building they did not give, never "we do not manage it".
     # Before: bbabf1bc7874, 13 Dec, epoch 124 (n8n_whatsapp_case199.py): notify_team: a renter's special payment
     # is the owner's, told with no note, a caller_request note carries every matter told, and a told matter is not
