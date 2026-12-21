@@ -11,6 +11,15 @@ conversation that produced it.
 
 ## 2026-12-21
 
+### The monthly cost sheet in Excel (the owner: "make a monthly price breakdown from those figures THE SUBSCRIPTION WE HAVE ... IN EXCEL"; read only)
+- **The file:** `local/costs/Homies-Monthly-Costs-Dec-2026.xlsx` (gitignored), one tab, formulas: monthly = measured ÷ days measured × 30, then a month and a year total. **About $68.98 a month, $827.76 a year.**
+- **Measured on 21 Dec (free reads, nothing written):**
+  - OpenRouter key: usage_monthly $32.49 for 1-21 Dec, so $46.41 a month. The key's cap is $50 with **$10.81 left**, about a week at December's rate; the wallet has $41.37 of $110 bought. HANDOVER carries the cap warning.
+  - Vapi (Yariv's account, the live `VAPI_PRIVATE_KEY`): 54 calls kept for 8-21 Dec, $6.34 in all (LLM $3.10, Vapi $2.37, STT $0.74, voice $0). Real calls: 41 on the debt agent `4bc03b57`, 38 minutes, $5.34, so $11.44 a month. Simulations: 10 calls, $1.00, so $2.14 a month.
+- **Not on file, yellow cells to fill from the invoice:** Cartesia (the client's own key, $0 per call to us), Vercel's plan. The Hostinger KVM 2 VPS is put at $8.99, Hostinger's 2-year list price (renews at $14.99), until the invoice amount is entered.
+- **$0 rows:** n8n and Chatwoot (self-hosted on the VPS), Supabase (free plan), Meta (only templates are billed, a few cents each, not measured).
+- The skill's `recalc.py` cannot run on Windows (no AF_UNIX) and Excel is not installed, so each formula was checked against its value in Python, and the file is set to calculate when it opens.
+
 ### "we created a price breakdown of the subscription ... like the cartesia, vapi, vps and LLM": not found (read only)
 - **Searched:** every branch of this repo, the other folders under d:\work, and the owner's claude.ai artifacts. None has a subscription breakdown that covers Cartesia, Vapi, the VPS and the LLM together. If one exists, it was made outside these (a claude.ai chat, a Sheet).
 - **The nearest:** `docs/reference/Homies-Build-Stack-Checklist.md` section 8, the pre-build plan (Supabase ~$25, n8n ~$20, Chatwoot $0-20, VPS ~$30; ~$75-120/mo plus usage), with no Cartesia or Vapi line.
