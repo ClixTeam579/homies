@@ -11,6 +11,27 @@ conversation that produced it.
 
 ## 2026-12-21
 
+### Yonatan: "יש פתרון שאפשר לעשות לנושא שמיכאל מדבר בלשון זכר לנקבה והפוך?" (his group message, 20:52 on the owner's handset = 12:52 UTC, sent with no text), read only, 12:55-13:20 UTC
+- **How each channel decides today:**
+  - **WhatsApp:** the AI decides, message by message: masculine until a woman writes of herself in the feminine ("אני צריכה"). It also sometimes takes the gender from the record's first name in the "[הפונה מזוהה במערכת: …]" brackets (the first word of `full_name`, sometimes a surname) or from the name the tenant gives. Nothing in code decides it.
+  - **Debt calls:** since 30 Sep (migration 038) the gender comes from `residents.gender` if a person set it, else the first name through `name_gender()`, a curated list (about 80% of names decided, names used for both left undecided), else masculine. The call switches if the person speaks of themselves in the other gender.
+  - **The incoming phone line:** masculine until it is clear.
+- **Measured, the chat log since 21 Nov** (scratchpad `gender_audit.py`, `--detail`; phones masked; 96 real chats; first-person and second-person forms by regex):
+  - 31 chats with a woman (by her own words, else her record) and 40 with a man; 25 could not be told.
+  - Of 7 women's chats flagged with a masculine form, 4 were false ("בטוח" was Michael about himself; "תוכל" was a mother or a photo, third person). That leaves 3:
+    - A woman on file wrote only neutral lines, never gave her name, and got "תוכל", "שתשלח", "תכתוב" throughout (Gnessin 9's gate, 16 Dec).
+    - A woman wrote "צריכה" and "חייבת" with no "אני" and got "ספר לי" and "תוכל לפרט" until she gave her name.
+    - A menu tap got "אתה".
+  - Feminine to a man: 1 chat. A writer who started in English gave a woman's name and wrote "אני לא בטוח"; Michael stayed feminine apart from one "תעדכן".
+  - In other chats Michael took the gender from the bracket's record name before the person wrote anything gendered, which a husband writing from his wife's number would get.
+- **Phone calls since 1 Nov** (`gender_calls.py`): 65 calls (58 debt, 7 incoming), 55 with a transcript. 7 people spoke of themselves with a gendered form (1 woman, 6 men), and none got the other gender.
+- **What would fix it (not built, waiting on the owner):** decide the gender in code for WhatsApp, like the debt calls, and hand Michael the result each turn.
+  1. What the person writes about themselves wins.
+  2. Otherwise, the first name they give in the chat, through `name_gender()`.
+  3. Before that, the record's name.
+  4. A name used for both, or none: masculine.
+  - The incoming phone line would be owed the same.
+
 ### "are you sure they are new and the sync is not late" (the owner, on #258's tenant), read only, 12:05 UTC
 - **New:** his OXS tenant record (רחובות הנהר 8, flat 11, active) has id 6b28f6f2…, and an OXS id carries its creation time: 21 Dec 09:52:50 UTC. That is one minute after Or's 09:52:41 message and six after he sent his details (09:46). On 20 Dec at 17:20, when get_payment_link answered `number_not_on_file`, OXS had no record of him. He had moved in on 18 Dec, and Or found the owner had paid December.
 - **Not late:** the hourly OXS sync ran and succeeded at 15:17, 16:17, 17:17 and 18:17 UTC on 20 Dec. On 21 Dec it ran at 09:17, at 09:41 (finished 09:54, so its tenant pass came before 09:52:50) and at 10:17. The 10:17 run brought him in: a `residents` row as the renter of flat 11, source oxs, created 10:28:03 UTC. So the bot can send him a payment link now.
