@@ -3221,6 +3221,16 @@ The same rule caught the opposite error on 30 Aug, when "Cartesia publishes no
 balance" turned out to be false — a synthesis call answers "is there credit"
 even though nothing answers "how much".
 
+## What the subscriptions cost a month (21 Dec)
+
+The owner's figure is the price; anything else is measured or a list price, and the sheet says which.
+
+- **VPS (Hostinger KVM 2, n8n + Chatwoot): $24.49 a month.** The owner gave this figure ("BUT VPS COST LIKE"). Hostinger's 2-year list price ($8.99, renewing at $14.99) is not what we pay.
+- **OpenRouter and Vapi are usage.** Read them, don't remember them. OpenRouter: `/api/v1/key` usage_monthly ($32.49 for 1-21 Dec, about $34 a month in mid-November). Vapi: the `/call` list's cost on Yariv's account ($6.34 in 8-21 Dec, of which $1.00 was simulations). Vapi keeps only 14 days.
+- **Cartesia is the client's own account,** so it costs $0 per call to us (Vapi shows voice $0). $5 a month is Pro, the least a voice-cloning plan costs; their real plan is not on file.
+- **$0:** Supabase (free plan), Vercel (Hobby, team `thesupershyys-projects`, read with `VERCEL_ADMIN_KEY`), n8n and Chatwoot (self-hosted on the VPS). No domain is paid for.
+- **The owner's format** is a two-column sheet, "Service | Price", one price a month per row (`local/costs/Homies-Subscriptions.xlsx`), not a cost model.
+
 ## A minimum and a maximum look identical in a sentence
 
 Cartesia's guide says a voice clone can be made "with as little as 10 seconds of
