@@ -2450,9 +2450,13 @@ each carrying the live voice with the other dictionary
   dictionary.
 - The copies of the voice inside the tools go stale when the voice changes, so
   `vapi_set_voice.py` rebuilds them whenever it writes the voice.
-- Whether Vapi lets an assistant hand a call to itself is not documented.
-  `scripts/vapi_sim_debt_gender.py` proves it on a throwaway copy first. If it
-  does not, the fallback is a feminine twin assistant.
+- Vapi does not document whether an assistant may hand a call to itself.
+  `scripts/vapi_sim_debt_gender.py` proved it on a throwaway copy (21 Dec): two
+  activations, the variables carried, and the word measured masculine before
+  and feminine after.
+- The trigger has to name someone who answers instead of the person called. A
+  son on his mother's phone got no switch while the text spoke only of a person
+  turning out to be the other sex mid-call.
 
 **Every instruction the model reads is in brackets, so a bracket in its output
 is its own thinking.** A probe on 26 Aug returned an English deliberation
