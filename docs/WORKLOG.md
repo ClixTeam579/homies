@@ -16,6 +16,10 @@ conversation that produced it.
 - **Not live, the "by choice" part:** the Dialer on main takes only a search and a day filter, so staff cannot choose to call only owners or only renters; that filter was never built. The "monthly payment only" switch (PR #67, built 13 Dec for Weizmann 19) is still OPEN: it waits on the owner's go for 053 and the merge, and since PR #70 it conflicts with main in three dashboard files, so it is rebased first. Nothing changed.
 - **The original Hebrew (the owner's next screenshot):** "איך מתקדם הפרדת החייבים מבעלי הדירה / שוכרים לפי בחירה ? (בבוט)". "לפי בחירה" is a selection: on the calling bot, staff choose to call the debtors who are owners or those who are renters. So the ask is the role filter on the Dialer, which was never built. Nothing changed.
 
+### An English reply for Yariv on the owner-or-renter filter (the owner: "ok build the owner or renter filter in the dialer", stopped, then "ok draft an english reply for yariv that is like customer service oriented like we say we are building it already but we already build this part"), 08:40 UTC
+- One paragraph, warm, no lists, given in chat, nothing sent. Already live: each flat's debt split between renter and owner, the monthly fee on the renter and special payments on the owner, so every call raises only what that person owes; the renter-or-owner column on every Dialer row. Missing: the filter to call only owners or only renters, "we're building it now", with an update when it's live.
+- **The filter itself is not started:** the owner stopped the build request before any work.
+
 ## 2026-12-20
 
 ### An English group message on Or's feedback (the owner: "ok draft a message in english for the changes regarding or feedback"), 16:32 UTC
