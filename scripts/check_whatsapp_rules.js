@@ -49,6 +49,8 @@ function build(X) {
     lastWord: X.last_word ? compile(['$input', '$'], X.last_word, 'Still the last word?') : null,
     // 10 Dec (scripts/n8n_whatsapp_role.py): the sender's bracket, run as n8n runs it.
     addWho: X.add_who ? compile(['$input', '$'], X.add_who, 'Add who') : null,
+    // 21 Dec (scripts/n8n_whatsapp_gendercode.py): the clues to whether a man or a woman is writing, run as n8n runs it.
+    genderClues: X.gender_clues ? compile(['$input'], X.gender_clues, 'Gender clues') : null,
     // 20 Nov (scripts/n8n_whatsapp_greetgap.py): Sort's window, with `Date` a stand-in clock.
     greetWindow: X.sort_window ? compile(['store', 'from', 'Date'], X.sort_window + NL + 'return greeted;', 'Sort greeting window') : null,
   };
@@ -2516,21 +2518,149 @@ function cases(E) {
     };
     const who = (rows) => () => E.addWho({ all: () => rows.map((json) => ({ json })) }, $)[0].json.who_text;
     const at = { full_name: 'אסף קליקס', building: 'בר כוכבא 23, תל אביב - יפו', unit: '2' };
+    // 21 Dec (gender v1): the record's bracket is followed by the gender's, unknown here, where no clue node ran.
+    const GU = String(P.code.add_who).indexOf('gender v1') !== -1 ? ' [לא ידוע אם כותב לך גבר או אישה.]' : '';
     expect('an owner', who([{ ...at, payer_role: 'owner' }]),
-           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2, רשום כבעל הדירה.]');
+           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2, רשום כבעל הדירה.]' + GU);
     expect('a renter', who([{ ...at, unit: '3', payer_role: 'renter' }]),
-           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 3, רשום כשוכר הדירה.]');
+           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 3, רשום כשוכר הדירה.]' + GU);
     expect('a manager', who([{ ...at, payer_role: 'manager' }]),
-           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2, רשום כמנהל הנכס.]');
+           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2, רשום כמנהל הנכס.]' + GU);
     expect('no role on file: the bracket as before', who([{ ...at, payer_role: null }]),
-           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2.]');
+           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2.]' + GU);
     expect('a role OXS never gives: as before', who([{ ...at, payer_role: 'tenant' }]),
-           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2.]');
+           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2.]' + GU);
     expect('several flats: each its own role', who([{ ...at, payer_role: 'owner' }, { ...at, unit: '5', payer_role: 'renter' }]),
            ' [הפונה מזוהה במערכת: אסף, עם כמה דירות: בר כוכבא 23, תל אביב - יפו דירה 2 (רשום כבעל הדירה); '
-           + 'בר כוכבא 23, תל אביב - יפו דירה 5 (רשום כשוכר הדירה).]');
-    expect('nobody on file (the empty item Who is writing? always gives): nothing', who([{}]), '');
+           + 'בר כוכבא 23, תל אביב - יפו דירה 5 (רשום כשוכר הדירה).]' + GU);
+    expect('nobody on file (the empty item Who is writing? always gives): nothing', who([{}]), '' + GU);
     expect('the message passes through', () => E.addWho({ all: () => [] }, $)[0].json.text, 'המעלית תקועה');
+  }
+  // 21 Dec (scripts/n8n_whatsapp_gendercode.py, gender v1). Homies' Yonatan: "יש פתרון שאפשר לעשות לנושא שמיכאל מדבר
+  // בלשון זכר לנקבה והפוך?"; the owner: "ok lets fix that". Whether a man or a woman is writing is decided in code, as
+  // the debt calls decide it, and told to Michael on every message: what they write about themselves; else the first
+  // name they gave in this chat (038's list and rules); else their record (residents.call_gender); else unknown, which
+  // reads as before. The names here are made up; the shapes are the real chats' (read locally on 21 Dec, none kept).
+  if (E.genderClues && E.addWho && String((P.code || {}).add_who || '').indexOf('gender v1') !== -1) {
+    console.log(NL + '--- 21 Dec: a man or a woman, decided in code and told to Michael (gender v1) ---');
+    // The name table as the live one holds these (probed 21 Dec).
+    const TABLE = { 'דנה': 'f', 'דני': 'm', 'חביבה': 'f', 'שי': 'u', 'רינת': 'f', 'יהודית': 'f', 'משה': 'm', 'רון': 'm',
+      'נועה': 'f', 'אור': 'u', 'גולדי': 'f', 'יגאל': 'm', 'הגר': 'f', 'מעיין': 'u', 'ירון': 'm', 'איתי': 'm', 'ניב': 'm',
+      'לינוי': 'f', 'רביד': 'u', 'יואב': 'm', 'יהושע': 'm', 'שירה': 'f', 'אבנר': 'm', 'אינה': 'f', 'ענבל': 'f', 'אייל': 'm',
+      'רועי': 'm', 'לי': 'f', 'שלום': 'm', 'מיכאל': 'm', 'מאיר': 'm', 'אביגיל': 'f', 'אברהם': 'm', 'סמואל': 'm', 'תמרי': 'f',
+      'בר': 'u', 'בן': 'm', 'בת': 'f', 'טל': 'u', 'שרה': 'f', 'דוד': 'm', 'הרצל': 'm', 'ים': 'u', 'שמחה': 'u' };
+    const T0 = Date.parse('2026-12-21T09:00:00Z');
+    // rows: [dir, body] oldest first, a minute apart, or [dir, body, minutesFromStart]; handed over newest first, as
+    // `Their words so far` orders them.
+    const conv = (rows) => rows.map(([d, b, m], i) => ({ json: { direction: d === '<' ? 'inbound' : 'outbound', body: b,
+      created_at: new Date(T0 + 60000 * (m === undefined ? i : m)).toISOString() } })).reverse();
+    const NQ = ['>', 'תודה. מה השם שלך, ובאיזו כתובת ודירה מדובר?'];
+    const C = (rows) => E.genderClues({ all: () => conv(rows) })[0].json;
+    const self = (rows) => () => C(rows).self;
+    const names = (rows) => () => JSON.stringify(C(rows).names);
+    const said = (w) => (/לא ידוע/.test(w) ? 'unknown' : /כותבת לך אישה/.test(w) ? 'woman' : /כותב לך גבר/.test(w) ? 'man' : w);
+    const decide = (rows, residents) => () => {
+      const c = E.genderClues({ all: () => conv(rows) });
+      const found = c[0].json.words.filter((w) => TABLE[w]).map((w) => ({ json: { name: w, gender: TABLE[w] } }));
+      const nodes = {
+        'Still the last word?': { all: () => [{ json: { text: 'x' } }] },
+        'Gender clues': { first: () => c[0] },
+        'Name list': { all: () => (found.length ? found : [{ json: {} }]) },
+      };
+      const $ = (nm) => { if (!nodes[nm]) throw new Error('no node ' + nm); return nodes[nm]; };
+      return said(E.addWho({ all: () => (residents || [{}]).map((json) => ({ json })) }, $)[0].json.who_text);
+    };
+
+    // What they write about themselves.
+    expect('אני צריכה', self([['<', 'שלום, אני צריכה עזרה עם הדוד']]), 'f');
+    expect("a line opening with a woman's form", self([['<', 'האם החשבון שולם?\nמבקשת את אישור ההעברה']]), 'f');
+    expect('after a greeting', self([['<', 'בוקר טוב, צריכה דחוף שתפתחו את הגג']]), 'f');
+    expect('"לא בטוחה" opening a line', self([['<', 'לא בטוחה שזה עבר']]), 'f');
+    expect("a man's form opening a line, not a question", self([['<', 'מבקש לבטל את הוראת הקבע']]), 'm');
+    expect("a man's form opening a question to Michael: no clue", self([['<', 'שולח לי את הקישור?']]), '');
+    expect('"צריך" opening a line is impersonal: no clue', self([['<', 'צריך להחליף את הנורה בלובי']]), '');
+    expect('"יכול" opening a question to Michael: no clue', self([['<', 'יכול לבדוק לי מה המצב?']]), '');
+    expect("a woman's form mid-line about the lift: no clue", self([['<', 'המעלית תקועה, צריכה טכנאי']]), '');
+    expect('אני ממש מצטער', self([['<', 'אני ממש מצטער על הבלבול']]), 'm');
+    expect('אני הדיירת', self([['<', 'אני הדיירת בדירה 4']]), 'f');
+    expect('אני בעל הדירה', self([['<', 'אני בעל הדירה']]), 'm');
+    expect('ואני לא יכולה', self([['<', 'הטכנאי לא הגיע ואני לא יכולה לחכות כל היום']]), 'f');
+    expect('the latest wins', self([['<', 'אני צריכה עזרה'], ['>', 'בשמחה, מה קרה?'], ['<', 'אני בעלה שלה, אני צריך לדעת מתי']]), 'm');
+    expect("Michael's own words never count", self([['>', 'אני בטוח שנסדר את זה'], ['<', 'תודה']]), '');
+    expect('a conversation 9 hours ago is not this one', self([['<', 'אני צריכה עזרה', 0], ['>', 'בשמחה', 1], ['<', 'יש נזילה', 600]]), '');
+    expect('within the 8 hours it is', self([['<', 'אני צריכה עזרה', 0], ['>', 'בשמחה', 1], ['<', 'יש נזילה', 400]]), 'f');
+    expect('niqqud does not hide it', self([['<', 'אֲנִי צְרִיכָה']]), 'f');
+    expect('"בינתיים לא יודעת" opening a line', self([['<', 'אין עליכם!!\nבינתיים לא יודעת מה נדרש']]), 'f');
+    expect('"בכוונה לא כותבת" opening a line', self([['<', 'בכוונה לא כותבת באפליקציה']]), 'f');
+    expect('"מעריכה" opening a line', self([['<', 'מעריכה את העזרה']]), 'f');
+    expect('a man\'s "מעדכן" opening a line', self([['<', 'מעדכן שהמעלית תוקנה']]), 'm');
+    expect('English: no clue', self([['<', 'I need help with the boiler']]), '');
+
+    // The names they give.
+    expect('name, then the address on its own line', names([NQ, ['<', 'דנה לוי\nהרצל 12 דירה 4']]), '[["דנה","לוי"]]');
+    expect('the address first: the street is not the name', names([NQ, ['<', 'יהודית 10 דירה 3, דני לוי']]), '[["דני","לוי"]]');
+    expect('a street named for a person, alone: no name', names([NQ, ['<', 'משה שרת 12, דירה 3']]), '[]');
+    expect('a street on the second line', names([NQ, ['<', 'ירון כהן\nאביגיל 7 רמת גן\nדירה 22']]), '[["ירון","כהן"]]');
+    expect('name and flat in one line', names([NQ, ['<', 'רועי כהן דירה 16']]), '[["רועי","כהן"]]');
+    expect('names and phones', names([NQ, ['<', 'רון כהן 0500000001\nנועה לוי 050-0000002']]), '[["רון","כהן"],["נועה","לוי"]]');
+    expect('שמי with a title', names([['<', 'בוקר טוב,\nסליחה חשבתי שאתה מזהה.\nשמי ד״ר חביבה כהן\nדירה 38']]), '[["חביבה","כהן"]]');
+    expect('לי קוראים', names([NQ, ['<', 'לי קוראים יהושע\nיהודה הנשיא 16']]), '[["יהושע"]]');
+    expect('קוראים לי', names([['<', 'קוראים לי דוד, אני מנהל קשרי קהילה']]), '[["דוד"]]');
+    expect('שם מלא:', names([['<', 'שם מלא: רינת כהן\nכתובת: הרצל 5']]), '[["רינת","כהן"]]');
+    expect('אני X', names([['<', 'היי, אני רינת מדירה 5, יש נזילה']]), '[["רינת"]]');
+    expect('זה X opening the message', names([['<', 'שלום, זה דני מקומה 3']]), '[["דני"]]');
+    expect('זה mid-message is not a name', names([['<', 'יש נזילה. זה דחוף']]), '[]');
+    expect('"שלום" and "מיכאל" are never a name', names([NQ, ['<', 'שלום מיכאל, תסתכל בהיסטוריה']]), '[["תסתכל","בהיסטוריה"]]');
+    expect('outside an answer, a plain line is no name', names([['<', 'רינת כהן\nיש נזילה בדירה']]), '[]');
+    expect('a message with no name question: nothing', names([['<', 'המעלית לא עובדת']]), '[]');
+    expect('an answer over two messages: the latest first', names([NQ, ['<', 'הרצל 10 דירה 5'], ['<', 'גולדי']]), '[["גולדי"]]');
+    expect("only the latest question's answer", names([NQ, ['<', 'דנה לוי'], ['>', 'תודה דנה, ומה קרה?'], ['<', 'שירה אמרה שיש נזילה']]), '[["דנה","לוי"]]');
+    expect('the words to look up', () => JSON.stringify(C([NQ, ['<', 'דנה לוי\nהרצל 12']]).words), '["דנה","לוי"]');
+    expect('nothing fetched (the empty item alwaysOutputData gives): no clue',
+      () => JSON.stringify(E.genderClues({ all: () => [{ json: {} }] })[0].json), '{"self":"","names":[],"words":[]}');
+    expect('the fetch failed (its error item): no clue',
+      () => JSON.stringify(E.genderClues({ all: () => [{ json: { error: { message: 'timeout' } } }] })[0].json), '{"self":"","names":[],"words":[]}');
+
+    // The decision (Add who).
+    const W_REC = [{ full_name: 'רינת לוי', building: 'בר כוכבא 23, תל אביב - יפו', unit: '2', call_gender: 'f' }];
+    const M_REC = [{ full_name: 'משה לוי', building: 'בר כוכבא 23, תל אביב - יפו', unit: '2', call_gender: 'm' }];
+    expect('a woman on record, neutral lines, no name: a woman', decide([['<', 'יש נזילה בחדר המדרגות']], W_REC), 'woman');
+    expect('her husband writes "אני צריך": a man', decide([['<', 'שלום, אני צריך טכנאי']], W_REC), 'man');
+    expect('her husband gives his name: a man', decide([NQ, ['<', 'דני לוי\nבר כוכבא 23 דירה 2']], W_REC), 'man');
+    expect('a man on record, she writes "אני צריכה": a woman', decide([['<', 'אני צריכה עזרה']], M_REC), 'woman');
+    expect('a name for both genders: unknown, and the record is not asked', decide([NQ, ['<', 'שי כהן']], W_REC), 'unknown');
+    expect('what they write about themselves wins over the name', decide([NQ, ['<', 'רינת כהן'], ['<', 'אני לא בטוח שזה נכון']]), 'man');
+    expect('the name wins over the record', decide([NQ, ['<', 'גולדי רובינס']], M_REC), 'woman');
+    expect('a name not in the list: the record', decide([NQ, ['<', 'Miriam Amselem']], W_REC), 'woman');
+    expect('nobody on file, no clue: unknown', decide([['<', 'המעלית תקועה']]), 'unknown');
+    expect('two flats on file, two genders: unknown', decide([['<', 'שאלה על התשלום']], [W_REC[0], { ...M_REC[0], unit: '5' }]), 'unknown');
+    expect('two flats, one gender: that one', decide([['<', 'שאלה על התשלום']], [W_REC[0], { ...W_REC[0], unit: '5' }]), 'woman');
+    expect('a surname first: "כהן רינת"', decide([NQ, ['<', 'כהן רינת']]), 'woman');
+    expect('a בן-surname first: "בן דוד שרה"', decide([NQ, ['<', 'בן דוד שרה']]), 'woman');
+    expect('the name "בן" alone is a man', decide([NQ, ['<', 'בן לוי']]), 'man');
+    expect('a title, then the name', decide([['<', 'שמי ד"ר חביבה כהן']], M_REC), 'woman');
+    expect('noise first, then the name', decide([NQ, ['<', 'סליחה חשבתי שאתה מזהה\nאינה שטיין\nצהל 20 דירה 9']], M_REC), 'woman');
+    expect('"שלום" opening an answer is not a man\'s name', decide([NQ, ['<', 'שלום, רינת כהן']], M_REC), 'woman');
+    expect('Gender clues and Name list failed (their error items): the record still counts', () => {
+      const nodes = { 'Still the last word?': { all: () => [{ json: {} }] },
+        'Gender clues': { first: () => ({ json: { error: { message: 'x' } } }) },
+        'Name list': { all: () => [{ json: { error: { message: 'x' } } }] } };
+      const $ = (nm) => { if (!nodes[nm]) throw new Error('no node ' + nm); return nodes[nm]; };
+      return said(E.addWho({ all: () => W_REC.map((json) => ({ json })) }, $)[0].json.who_text);
+    }, 'woman');
+    expect('Gender clues never ran: the record bracket as before, the gender unknown, and the reply goes on', () => {
+      const nodes = { 'Still the last word?': { all: () => [{ json: {} }] } };
+      const $ = (nm) => { if (!nodes[nm]) throw new Error('no node ' + nm); return nodes[nm]; };
+      return E.addWho({ all: () => W_REC.map((json) => ({ json })) }, $)[0].json.who_text;
+    }, ' [הפונה מזוהה במערכת: רינת, בר כוכבא 23, תל אביב - יפו, דירה 2.] [לא ידוע אם כותב לך גבר או אישה.]');
+    expect('the role bracket as before, then the gender, and the message passes through', () => {
+      const nodes = { 'Still the last word?': { all: () => [{ json: { text: 'המעלית תקועה' } }] },
+        'Gender clues': { first: () => ({ json: { self: 'f', names: [], words: [] } }) },
+        'Name list': { all: () => [{ json: {} }] } };
+      const $ = (nm) => { if (!nodes[nm]) throw new Error('no node ' + nm); return nodes[nm]; };
+      return JSON.stringify(E.addWho({ all: () => [{ json: { ...M_REC[0], payer_role: 'owner' } }] }, $)[0].json);
+    }, JSON.stringify({ text: 'המעלית תקועה',
+      who_text: ' [הפונה מזוהה במערכת: משה, בר כוכבא 23, תל אביב - יפו, דירה 2, רשום כבעל הדירה.] [כותבת לך אישה: פנה אליה בלשון נקבה.]' }));
   }
   // 19 Nov, later (scripts/n8n_whatsapp_cardwords.py, epoch 116, sonote v1). The owner's Grok run of epoch 115:
   // cheques' "שיחזור אליך כאן" was cut by Send's promise cutter (193143), so the line now says "will write to you here";

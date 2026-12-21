@@ -2397,6 +2397,24 @@ the conversation. A name in WhatsApp is still a guess and still counts for
 nothing. The distinction is the whole of the policy: never infer, always use
 what was actually written.
 
+**21 Dec: the owner approved a reading in code for WhatsApp too (gender v1,
+`scripts/n8n_whatsapp_gendercode.py`; built in the test version, NOT live).**
+Yonatan's question (*"שמיכאל מדבר בלשון זכר לנקבה והפוך"*) came from the
+model's own guesses. It took the record's first name before anyone wrote a
+gendered word, which a husband writing from his wife's number gets wrong, and it
+missed women who never wrote "אני צריכה". So the code decides, and Michael is
+told on every message in a second bracket. What the person writes about
+themselves wins. Else the first name they gave in this chat, read by 038's list
+and rules. Else the record's `call_gender`. Else unknown, which is the old
+default above: masculine until it is clear.
+- A name used for both is not guessed from, and then the record is not asked
+  either: the person writing is the one who gave that name.
+- A rare name not on the list stays unknown, and Michael reads it as he does
+  today.
+- Once live, the watch flags a masculine form to a woman the bracket named, and
+  a feminine one to a man.
+- The incoming phone line is owed the same.
+
 **The debt call is the exception, by the owner's decision (30 Sep): one person,
 in the gender the name gives.** *"i dont want that because it means im multiple
 people it should depend the gender based on the name for the debt collection"*.

@@ -8,12 +8,25 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **21 Dec, built in the test version, NOT live: Yonatan's gender question** ("יש פתרון שאפשר לעשות לנושא שמיכאל מדבר בלשון זכר לנקבה והפוך?"; the owner: "ok lets fix that"; WORKLOG 21 Dec). WhatsApp decides in code whether a man or a woman is writing and tells Michael on every message, in a second bracket after the record's.
+> - **The order:** what they write about themselves; else the first name they gave in this chat (038's list and rules; a name used for both is not guessed); else the record's `call_gender`; else unknown, which reads as before.
+> - **`scripts/n8n_whatsapp_gendercode.py`, gender v1:** three new nodes (Their words so far, Gender clues, Name list) and the sticky note "Man or woman". `Who is writing?` reads `call_gender` and runs once, and `Add who` writes the bracket. One prompt sentence is replaced, so the prompt goes from e7833f8ca4db to fbb1bf4e2d82; the tools are unchanged.
+> - **Checked:** the gate on the candidate passes 912, and only the Answer the resident/system pin fails. The replay changes 0 messages and 0 replies. The sandbox bot is built (`--with n8n_whatsapp_gendercode --fresh-memory`). `--watch`, `wa_qa.py`'s rubric and its judges read the bracket.
+> - **The live step, on the owner's go:**
+>   1. `--doc`.
+>   2. MEMORY_EPOCH 127, with EPOCH_COVERS prompt fbb1bf4e2d82 and tools a5706f5b1b35.
+>   3. The pin.
+>   4. The gate on a fresh `--dump`, then `check_patchers_idle`: fresh and patch go idle once the epoch moves.
+>   5. `--apply --owner-approved`.
+> - **Owed:** the incoming phone line's twin (still masculine until it is clear). Send's fixed masculine sentences are left as they are.
+> - **The watch since #258's deploy** (11:41 UTC): 7 real turns, nothing broke the rules, so it is no longer owed.
+
 > **21 Dec, LIVE 11:38-11:42 UTC: Yonatan's #258** (Michael told a tenant Homies has no app, and a payment with no link became a "קריאה" that was copied into OXS; the owner: "ok lets fix that", then "push it live"; WORKLOG 21 Dec).
 > - **debt-tools, PR #80 (main 01a4066, deployed 11:38:51 UTC):** a payment ticket opened on WhatsApp is never mirrored into OXS; the debt call's still is, as Homies asked on 3 Dec. get_service_info has an `app` topic, and get_payment_link's no-link route is a payment request (בקשת תשלום), never a קריאה. Both were read back on live from a test-prefix number.
 > - **WhatsApp, epoch 126, `scripts/n8n_whatsapp_payreq.py` (applied 11:40 UTC):** the prompt's payment line; a new app line, with Or's details asked once and what they are for; the three payment tool texts; Worth a word? never promises a link. The gate on live is all green, and the pins are Answer the resident/system e7833f8ca4db, Worth a word?/system 66041b10ee37, get_payment_link/tool 35b5c4b17aac, notify_team/tool 476adaa09f63 and open_request/tool 0661103e3baa. The snapshot is `local/n8n-whatsapp-live-before-payreq.json` (`--restore`).
 > - **The incoming phone agent (synced 11:42 UTC, `--keep-voice`):** get_service_info's description names the app; the by-value comparison showed it was the only real difference. The phone's own app-details step (asking Or's details on a call) is owed.
 > - **Tested before live:** 15 of 15 checks in the Claude-played tests, and the real AI on the sandbox bot for 4 turns ($0.29, sandbox conversation 204). One plural "שלכם" was seen and not changed.
-> - **Owed:** `check_whatsapp_rules.py --watch 2026-12-21T11:41:00` once tenants write.
+> - **The watch since the deploy** (`--watch 2026-12-21T11:41:00`, run 14:05 UTC): 7 real turns, nothing broke the rules.
 
 > **21 Dec, LIVE 08:53 UTC: the Dialer filters by owners or renters** (Yariv in the group: "הפרדת החייבים מבעלי הדירה / שוכרים לפי בחירה ? (בבוט)"; the owner: "ok build the owner or renter filter in the dialer"; PR #79, main 1bcea6f; WORKLOG 21 Dec). Beside the month chips: "הכול / בעלים / שוכרים", `?role=owner|renter`, by `residents.payer_role` (`pickRole`, `roleMatches` in `dashboard/lib/dialer-board.ts`). A number owing as both is under both; a property manager or a number with no role is under All only. Every link, form, the pager and the press's redirect keep it; Select all and Call send only the rows shown, so it is also who is called. On live at 08:55 UTC: 1,131 numbers, 749 under Owners, 370 under Renters, 12 under All only. No migration, no function change. Yariv's reply ("we're building it now") was given to the owner before the build; he is owed the word that it is live. Undo: revert PR #79.
 > **The staff video for it is made:** `local/dialer-video/homies-dialer-owners-renters-he.mp4` (46.7 s, Hebrew, Ayala, made-up tenants; rebuild `python local/dialer-video/build_role.py` against a DEMO worktree, kit in the same folder). Voiced on the Ronit project's new Cartesia key `CARTESIA-V2_KEY` (the owner: "the new vapi key in ronit project ... v2"), which is now the first key for tutorials. Speech-to-text writes "שוכרים" as "סוחרים" without context, but the Hebrew models hear it right in context, so it was kept (WORKLOG 21 Dec). Seen, not changed: after a press, the list's "select all" box stays ticked across a filter link while no row is.

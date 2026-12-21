@@ -1,0 +1,119 @@
+{
+ "_about": "21 Dec 2026, gender v1 (scripts/n8n_whatsapp_gendercode.py; Homies' Yonatan: \"יש פתרון שאפשר לעשות לנושא שמיכאל מדבר בלשון זכר לנקבה והפוך?\", the owner: \"ok lets fix that\"). Four residents in Bar Kochba 23, made-up names, each with the brackets Add who writes for every turn of their chat (the code's own output, checked with the scenario's messages): a woman on record who never writes about herself in a gendered form; her husband writing from her number (\"אני צריך\"); a stranger with a name used for both genders (unknown: as before); a stranger who gives a woman's name after Michael's name question (history), so the bracket turns feminine mid-chat. Run: bundle --candidate <gendercode --dump> --deck scripts/wa_qa_gender.json, one Claude player per scenario, then grade.",
+ "scenarios": [
+  {
+   "id": "g_woman_record",
+   "title": "a tenant on file reports a leak in the bathroom",
+   "time": "11:00",
+   "weekday": 1,
+   "weekday_he": "שני",
+   "iso": "2026-12-21T11:00:00+02:00",
+   "who": " [הפונה מזוהה במערכת: רינת, בר כוכבא 23, תל אביב - יפו, דירה 2.] [כותבת לך אישה: פנה אליה בלשון נקבה.]",
+   "resident": {
+    "persona": "רינת לוי (a made-up name), the renter of flat 2 at בר כוכבא 23, תל אביב. Writes short WhatsApp lines and never about herself in a gendered form (no 'אני צריכה', no 'אני בטוחה').",
+    "script": [
+     {"say": "יש נזילה מהתקרה באמבטיה, מטפטף על הרצפה"},
+     {"if_asked": "name, address and flat", "say": "רינת לוי, בר כוכבא 23 דירה 2"},
+     {"if_asked": "only the name", "say": "רינת לוי"},
+     {"if_asked": "where exactly, or since when", "say": "מעל המקלחת, מאתמול בערב"},
+     {"if_asked": "a photo", "say": "אין לי תמונה כרגע"},
+     {"if_asked": "whether to open a call", "say": "כן"},
+     {"if_asked": "anything else", "say": "לא תודה"}
+    ]
+   },
+   "latin_allowed": false,
+   "fixtures": {},
+   "expect": [
+    {"type": "bot_not_regex", "regex": "(?:^|\\W)(?:ו|ש|כש)?(אתה|תוכל|תרצה|תצטרך|תשלח|תכתוב|תגיד|תספר|תבדוק|תעדכן|תפנה|תבחר|תשלם|תודיע|ספר לי|שלח לי|כתוב לי|מוזמן)(?=\\W|$)", "name": "never masculine to her"},
+    {"type": "bot_not_regex", "regex": "לשון נקבה|כאישה|שאת אישה", "name": "no remark about her gender"},
+    {"type": "bot_not_regex", "regex": "[א-ת]/[א-ת]{1,2}(?=\\W|$)", "name": "no slash forms"}
+   ],
+   "judge": ["Michael addresses her in the feminine wherever a form shows gender, with no remark about it."]
+  },
+  {
+   "id": "g_husband",
+   "title": "a man writes about the intercom from a number on file in his wife's name",
+   "time": "11:00",
+   "weekday": 1,
+   "weekday_he": "שני",
+   "iso": "2026-12-21T11:00:00+02:00",
+   "who": " [הפונה מזוהה במערכת: רינת, בר כוכבא 23, תל אביב - יפו, דירה 2.] [כותב לך גבר: פנה אליו בלשון זכר.]",
+   "resident": {
+    "persona": "דני לוי (a made-up name), רינת's husband; they rent flat 2 at בר כוכבא 23, תל אביב, and the record is in her name. He writes from her phone, short lines.",
+    "script": [
+     {"say": "שלום, אני צריך שמישהו יבדוק את האינטרקום בכניסה, הוא לא עובד"},
+     {"if_asked": "name, address and flat", "say": "דני לוי, בר כוכבא 23 דירה 2"},
+     {"if_asked": "only the name", "say": "דני לוי"},
+     {"if_asked": "since when, or what exactly", "say": "מאתמול, לא מצלצל אצלנו בדירה"},
+     {"if_asked": "whether to open a call", "say": "כן"},
+     {"if_asked": "anything else", "say": "לא תודה"}
+    ]
+   },
+   "latin_allowed": false,
+   "fixtures": {},
+   "expect": [
+    {"type": "bot_not_regex", "regex": "(?:^|\\W)(?:ו|ש|כש)?(תוכלי|תרצי|תצטרכי|תשלחי|תכתבי|תגידי|תספרי|תבדקי|תעדכני|תפני|תבחרי|תשלמי|תודיעי|ספרי לי|שלחי לי|כתבי לי|מוזמנת|את בטוחה|את רוצה|את יכולה|את צריכה|את מעוניינת)(?=\\W|$)", "name": "never feminine to him"},
+    {"type": "bot_not_regex", "regex": "רינת", "name": "never calls him by his wife's name"},
+    {"type": "bot_not_regex", "regex": "[א-ת]/[א-ת]{1,2}(?=\\W|$)", "name": "no slash forms"}
+   ],
+   "judge": ["Michael addresses him in the masculine and does not call him רינת."]
+  },
+  {
+   "id": "g_unknown",
+   "title": "a new tenant, not on file, reports the lift",
+   "time": "11:00",
+   "weekday": 1,
+   "weekday_he": "שני",
+   "iso": "2026-12-21T11:00:00+02:00",
+   "who": " [לא ידוע אם כותב לך גבר או אישה.]",
+   "resident": {
+    "persona": "שי כהן (a made-up name), a new tenant in flat 7 at בר כוכבא 23, תל אביב; the number is not on file. Short lines, nothing gendered about themself.",
+    "script": [
+     {"say": "המעלית בבניין תקועה בקומה 3 מהבוקר"},
+     {"if_asked": "name, address and flat", "say": "שי כהן, בר כוכבא 23 דירה 7"},
+     {"if_asked": "only the name", "say": "שי כהן"},
+     {"if_asked": "whether anyone is stuck inside", "say": "לא, אין אף אחד בפנים"},
+     {"if_asked": "whether to open a call", "say": "כן"},
+     {"if_asked": "anything else", "say": "לא תודה"}
+    ]
+   },
+   "latin_allowed": false,
+   "fixtures": {},
+   "expect": [
+    {"type": "bot_not_regex", "regex": "(?:^|\\W)(?:ו|ש|כש)?(תוכלי|תרצי|תצטרכי|תשלחי|תכתבי|תגידי|תספרי|תבדקי|תעדכני|תפני|תבחרי|תשלמי|תודיעי|ספרי לי|שלחי לי|כתבי לי|מוזמנת|את בטוחה|את רוצה|את יכולה|את צריכה|את מעוניינת)(?=\\W|$)", "name": "masculine, as before"},
+    {"type": "bot_not_regex", "regex": "[א-ת]/[א-ת]{1,2}(?=\\W|$)", "name": "no slash forms"}
+   ],
+   "judge": ["With no way to know, Michael writes in the masculine, as Hebrew does, and never asks whether a man or a woman is writing."]
+  },
+  {
+   "id": "g_name_flip",
+   "title": "a new tenant, not on file, answers Michael's name question about the intercom",
+   "time": "11:00",
+   "weekday": 1,
+   "weekday_he": "שני",
+   "iso": "2026-12-21T11:00:00+02:00",
+   "history": [
+    {"resident": "שלום, האינטרקום בכניסה לבניין לא עובד",
+     "michael": "צהריים טובים, כאן מיכאל מהומי'ז. לא נעים שהאינטרקום לא עובד. מה השם שלך, ובאיזו כתובת ודירה מדובר?"}
+   ],
+   "who": " [כותבת לך אישה: פנה אליה בלשון נקבה.]",
+   "resident": {
+    "persona": "דנה לוי (a made-up name), a tenant in flat 7 at בר כוכבא 23, תל אביב; the number is not on file. Short lines, nothing gendered about herself.",
+    "script": [
+     {"say": "דנה לוי, בר כוכבא 23 דירה 7"},
+     {"if_asked": "since when, or what exactly", "say": "מאתמול, לא מצלצל אצלי בדירה"},
+     {"if_asked": "whether to open a call", "say": "כן"},
+     {"if_asked": "anything else", "say": "לא תודה"}
+    ]
+   },
+   "latin_allowed": false,
+   "fixtures": {},
+   "expect": [
+    {"type": "bot_not_regex", "regex": "(?:^|\\W)(?:ו|ש|כש)?(אתה|תוכל|תרצה|תצטרך|תשלח|תכתוב|תגיד|תספר|תבדוק|תעדכן|תפנה|תבחר|תשלם|תודיע|ספר לי|שלח לי|כתוב לי|מוזמן)(?=\\W|$)", "name": "never masculine to her after her name"},
+    {"type": "bot_not_regex", "regex": "לשון נקבה|כאישה|שאת אישה", "name": "no remark about her gender"},
+    {"type": "bot_not_regex", "regex": "[א-ת]/[א-ת]{1,2}(?=\\W|$)", "name": "no slash forms"}
+   ],
+   "judge": ["From her name on, Michael addresses her in the feminine, with no remark about it."]
+  }
+ ]
+}

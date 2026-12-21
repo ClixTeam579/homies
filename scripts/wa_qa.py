@@ -642,14 +642,17 @@ def rubric(turn, res, ctx):
         m = C.PLURAL_YOU.search(h)
         if m:
             flag("plural-you", h, m)
-        if ctx["she"]:
+        # 21 Dec (gender v1): the scenario's `who` says whether Michael is told a man or a woman is writing, and
+        # then that is the form; with an unknown (or no such bracket) it is as before.
+        told = ctx.get("told", "")
+        if told == "f" or (not told and ctx["she"]):
             m = C.MASC_YOU.search(h)
             if m:
-                flag("masculine-after-she-wrote-feminine", h, m)
+                flag("masculine-to-a-woman" if told else "masculine-after-she-wrote-feminine", h, m)
         else:
             m = C.FEM_YOU.search(h)
             if m:
-                flag("feminine-without-cue", h, m)
+                flag("feminine-to-a-man" if told else "feminine-without-cue", h, m)
         m = SLASH.search(h)
         if m:
             flag("slash-form", h, m)
@@ -895,7 +898,8 @@ def grade(run):
                    "has_matter": kind != "tap" and len(text.split()) >= 3 and not HOW_ARE_YOU.search(text),
                    "closing": bool(t.get("closing")) or bool(re.match(r"^\s*(תודה|תודה רבה|אוקיי תודה|ok thanks|thanks|thank you|לילה טוב|יום טוב|ביי|להתראות)", text, re.I)),
                    "tools_so_far": set(tools_so_far), "prev_handsets": set(prev_handsets),
-                   "refs_so_far": set(refs_so_far), "she": she}
+                   "refs_so_far": set(refs_so_far), "she": she,
+                   "told": C.told_gender(str(s.get("who") or ""))}
             turns_js.append({"text": text, "greeted": greeted, "last_bot": last_bot, "tap_now": tap,
                              "tap": {v: k for k, v in TAPS.items()}.get(text, "") if tap else "",
                              # A file (a voice note, a location) is an attachment
@@ -1014,7 +1018,8 @@ team note first, no safety advice, no emergency numbers, no "help is on the way"
 at most one per message, roughly two messages in five, only 🙂 😊 🙏 👍 💪 🤝. One person is
 addressed in the singular, never the plural (אתם, שלכם, תרצו): masculine (אתה, תוכל) until the
 resident writes about herself in the feminine (אני צריכה, אני גרה), then feminine (את, תוכלי) to the
-end, with no remark about it; words that fit both (לך, שלך) are always fine; never a slash form
+end, with no remark about it; when the packet says Michael is told a woman or a man is writing, that
+form throughout; words that fit both (לך, שלך) are always fine; never a slash form
 (ספר/י). The first message of a conversation
 opens with the greeting for the hour (before 12 בוקר טוב, before 17 צהריים טובים, then ערב טוב) and
 gives the name once; after the system's menu, or a tap on one of the first two buttons, there is no
@@ -1063,7 +1068,12 @@ def judge(run):
         rnd.shuffle(rows)
         key[s["id"]] = {lab: r["variant"] for lab, r in zip(labels, rows)}
         lines = ["# Judge packet: %s" % s["id"], "", "Scenario: %s" % s["title"],
-                 "Israel time %s, %s. The resident: %s" % (s["time"], s["weekday_he"], s["resident"]["persona"]), "",
+                 "Israel time %s, %s. The resident: %s" % (s["time"], s["weekday_he"], s["resident"]["persona"]), ""]
+        # 21 Dec (gender v1): what Add who tells Michael, so the judge reads the form against it.
+        told = C.told_gender(str(s.get("who") or ""))
+        if told:
+            lines += ["Michael is told on every message that %s is writing." % ("a woman" if told == "f" else "a man"), ""]
+        lines += [
                  "## Rules", "", JUDGE_RULES, "",
                  "## This scenario's checks", ""]
         for chk in s.get("judge", []):

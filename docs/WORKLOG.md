@@ -11,6 +11,39 @@ conversation that produced it.
 
 ## 2026-12-21
 
+### Yonatan's gender question, built in the test version, not live: WhatsApp decides a man or a woman in code and tells Michael on every message (the owner: "ok lets fix that"), 13:20-14:30 UTC
+- **WhatsApp, gender v1, `scripts/n8n_whatsapp_gendercode.py`** (snapshot `local/n8n-whatsapp-live-before-gendercode.json`, `--restore`; 77 nodes to 81):
+  - Three nodes between `Still the last word?` and `Who is writing?`. `Their words so far` reads the chat's last 40 messages, newest first. `Gender clues` (Code) reads what the person writes about themselves and the names they give. `Name list` looks the given names up in 038's `first_name_gender`. A sticky note, "Man or woman", explains them.
+  - `Who is writing?` also reads `call_gender` (038, the debt calls' own reading of the record) and runs once.
+  - `Add who` keeps the record's bracket and adds a second one: "[כותבת לך אישה: פנה אליה בלשון נקבה.]", "[כותב לך גבר: פנה אליו בלשון זכר.]" or "[לא ידוע אם כותב לך גבר או אישה.]". The order is the owner's:
+    1. What they write about themselves: "אני צריכה", "אני הדיירת", or a line that opens with a woman's form ("מבקשת…"). A man's form opening a line counts only when the line is not a question, and the latest clue wins.
+    2. Else the first name they gave in this chat (after "שמי", "קוראים לי", "אני X", or in answer to Michael's name question), read by 038's rules. A name used for both genders is not guessed from, and then the record is not asked either.
+    3. Else the record's gender, when all its flats agree.
+    4. Else unknown, which reads as before: masculine until it is clear a woman is writing.
+  - Only this chat counts: messages before a gap of 8 hours are left out. A node that fails gives the unknown bracket, and the reply goes on.
+  - **The prompt:** its Hebrew sentence on gender now says to follow the bracket ("כמו שכתוב לך בסוגריים…"), and to follow a person who writes of themselves in the other form, with no remark. That one sentence replaces the old one, and nothing was added beside it. The prompt moves from e7833f8ca4db to fbb1bf4e2d82 (32,076 to 32,098 characters); the tools are unchanged (a5706f5b1b35).
+- **Measured on the real chats since 21 Nov** (local and read only; the copy was deleted after): 96 chats, 513 answered turns.
+  - 494 turns agree with what Michael wrote, or carry no gendered form.
+  - 19 turns differ, in 9 chats, and each is explained:
+    - Two women on record were answered in the masculine, and one man in the feminine; the new code corrects all three.
+    - Two were the comparison's own false hits (Michael's "אני בטוח" about himself).
+    - One was spam.
+    - Three were rare names not on the list, which Michael had read right himself. Those get "unknown", so Michael reads them as he does today.
+- **The gate:**
+  - `check_whatsapp_rules.py` extracts `Gender clues`.
+  - The JS has 64 new gender cases: the build's 63 unit cases, with the failure case split in two (the nodes' error items still let the record count; a node that never ran gives unknown). The role cases expect the unknown bracket after the record's.
+  - `--watch` reads the bracket Michael was given. A masculine form to a woman, or a feminine one to a man, is a flag, and with an unknown bracket it reads as before. `wa_qa.py`'s rubric and its judges read it the same way.
+  - On the candidate: all 912 pass, and only the "Answer the resident / system" pin fails, moved at the live step. The replay changes 0 of 2,193 messages and 0 of 2,255 replies. On live: all 848 pass, all green.
+- **`check_patchers_idle`:** 84 of 107 not idle on the candidate, against live's 83. gendercode is idle. fresh and patch are newly not idle only because the repo is still at epoch 126 with the old prompt.md, and both are moved at the live step.
+- **The sandbox bot:** built with `--with n8n_whatsapp_gendercode --fresh-memory` (83 nodes), and `check_n8n_sandbox` says the copy is ok. It was rebuilt at 14:25 UTC after one code comment's example phone number became 050-0000000.
+- **Claude-played, `local/wa_qa/2026-12-21-gender`** (deck `scripts/wa_qa_gender.json`, four made-up tenants in בר כוכבא 23, each with the brackets the code writes for their messages, checked step by step): 11 of 11 expectations pass, with 0 flags and no guard rejection, over 20 turns.
+  - **g_woman_record:** she is on file as a woman and writes nothing gendered. Michael answered "את כבר יודעת…", "תכתבי לי כאן".
+  - **g_husband:** he writes from his wife's number, "אני צריך". Michael answered "תוכל לשלוח", called him דני, the name he gave, never רינת, and opened the ticket on his yes.
+  - **g_unknown:** a stranger named שי, a name used for both genders. Michael answered "תוכל לשלוח", as before, and never asked whether a man or a woman was writing.
+  - **g_name_flip:** a stranger answered the name question with דנה. From then on Michael answered "תוכלי לספר לי", with no remark about it.
+- **The owed watch since the #258 deploy** (`--watch 2026-12-21T11:41:00`): 7 real turns, nothing broke the rules. In two of them Michael wrote to a woman by her record's name in the feminine, which the old watch logs only as an info line.
+- **Left as they are:** Send's fixed masculine sentences (the emergency line's "בבקשה תתקשר…", and the fixer that turns a plural "you" masculine). The incoming phone line's twin is owed: it is still masculine until it is clear.
+
 ### Yonatan: "יש פתרון שאפשר לעשות לנושא שמיכאל מדבר בלשון זכר לנקבה והפוך?" (his group message, 20:52 on the owner's handset = 12:52 UTC, sent with no text), read only, 12:55-13:20 UTC
 - **How each channel decides today:**
   - **WhatsApp:** the AI decides, message by message: masculine until a woman writes of herself in the feminine ("אני צריכה"). It also sometimes takes the gender from the record's first name in the "[הפונה מזוהה במערכת: …]" brackets (the first word of `full_name`, sometimes a surname) or from the name the tenant gives. Nothing in code decides it.

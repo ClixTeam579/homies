@@ -463,6 +463,8 @@ def extract(wf):
         "last_word": (by.get("Still the last word?") or {}).get("parameters", {}).get("jsCode", ""),
         # 10 Dec (n8n_whatsapp_role.py): the bracket the model gets about the sender, with his role in OXS (role v1).
         "add_who": (by.get("Add who") or {}).get("parameters", {}).get("jsCode", ""),
+        # 21 Dec (n8n_whatsapp_gendercode.py): the clues to whether a man or a woman is writing (gender v1).
+        "gender_clues": (by.get("Gender clues") or {}).get("parameters", {}).get("jsCode", ""),
         # 11 Nov (n8n_whatsapp_hiintro.py): the greeting's sentence in Sort, and what posts it.
         "sort_menu": (code[max(0, code.find("const MENU = {") - 400):code.find("};", code.find("const MENU = {")) + 2]
                       if "const MENU = {" in code else ""),
@@ -689,6 +691,16 @@ MASC_YOU = re.compile(r"(?:^|\W)(?:ו|ש|כש)?(אתה|תוכל|תרצה|תצט�
                       r"תפנה|תבחר|תשלם|תודיע|ספר לי|שלח לי|כתוב לי|מוזמן)(?=\W|$)")
 FEM_YOU = re.compile(r"(?:^|\W)(?:ו|ש|כש)?(תוכלי|תרצי|תצטרכי|תשלחי|תכתבי|תגידי|תספרי|תבדקי|תעדכני|"
                      r"תפני|תבחרי|תשלמי|תודיעי|ספרי לי|שלחי לי|כתבי לי|מוזמנת|את בטוחה)(?=\W|$)")
+# 21 Dec (gender v1, n8n_whatsapp_gendercode.py): the gender Add who's bracket tells Michael, "f", "m" or ""
+# (unknown, or a bracket from before gender v1). Read by --watch here and by wa_qa.py's rubric.
+def told_gender(who_text):
+    if "[כותבת לך אישה" in who_text:
+        return "f"
+    if "[כותב לך גבר" in who_text:
+        return "m"
+    return ""
+
+
 # A woman writing about herself: "אני" and a feminine present form. "אני" is
 # required -- "המעלית צריכה" is the lift, not the resident.
 FEM_CUE = re.compile(r"(?:^|\W)(?:ו|ש|כש|כי )?אני\s+(?:לא\s+|כבר\s+|עדיין\s+|ממש\s+|גם\s+|פשוט\s+)?"
@@ -915,20 +927,30 @@ def watch(since):
         # 1 Oct: one person, in the singular; feminine once she has written in
         # the feminine (in this window: an earlier cue is not seen, so a
         # feminine reply with no cue here is an info line, not a flag).
+        # 21 Dec (gender v1, n8n_whatsapp_gendercode.py): Add who tells Michael whether a man or a woman is
+        # writing, and that is what the reply is read against; an unknown one (or none, before gender v1) reads
+        # as before. Future 2nd person masculine is also 3rd person feminine, so a hit is still read, not trusted.
         if not canned:
             who = str(S.get("to") or "")
             if FEM_CUE.search(str(S.get("text") or "")):
                 she.add(who)
+            told = told_gender(str((first("Add who") or {}).get("who_text") or ""))
             for k, t in sent:
                 m = PLURAL_YOU.search(t)
                 if m:
                     flags.append("plural 'you' in the %s: %s" % (k, m.group(1)))
                 m = MASC_YOU.search(t)
-                if m and who in she:
+                if m and told == "f":
+                    flags.append("masculine to a woman (Add who said a woman is writing), in the %s: %s"
+                                 % (k, m.group(1)))
+                elif m and not told and who in she:
                     flags.append("masculine to a resident who wrote in the feminine, in the %s: %s"
                                  % (k, m.group(1)))
                 m = FEM_YOU.search(t)
-                if m and who not in she:
+                if m and told == "m":
+                    flags.append("feminine to a man (Add who said a man is writing), in the %s: %s"
+                                 % (k, m.group(1)))
+                elif m and not told and who not in she:
                     infos.append("feminine with no feminine cue in this window, in the %s: %s"
                                  % (k, m.group(1)))
         # 4 Oct: "typing…" is Meta's answer to a side call that continues on
