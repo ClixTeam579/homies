@@ -19,6 +19,7 @@ conversation that produced it.
 ### An English reply for Yariv on the owner-or-renter filter (the owner: "ok build the owner or renter filter in the dialer", stopped, then "ok draft an english reply for yariv that is like customer service oriented like we say we are building it already but we already build this part"), 08:40 UTC
 - One paragraph, warm, no lists, given in chat, nothing sent. Already live: each flat's debt split between renter and owner, the monthly fee on the renter and special payments on the owner, so every call raises only what that person owes; the renter-or-owner column on every Dialer row. Missing: the filter to call only owners or only renters, "we're building it now", with an update when it's live.
 - **The filter itself is not started:** the owner stopped the build request before any work.
+- **"shorten it" (the owner):** two sentences after the greeting: the split live with the role on every Dialer row; the filter being built, with an update once live. Given in chat, nothing sent.
 
 ## 2026-12-20
 
