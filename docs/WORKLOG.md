@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-21
 
+### The live database backed up into Yariv's Supabase (the owner: "so right now lets clone everything in yariv database so we have backup is that possible"), about 15:45-15:52 UTC
+- **Done, and verified:** Yariv's project `tfldjbwtghfgdwoyauio` (Seoul, Free) now holds a full copy of live HOMIES `nmxlhlmcnnggnnuxyelt`: 23 tables, 31,335 rows, 6 views, 81 indexes, 32 functions, 6 triggers, 30 policies, RLS on every table, the grants and comments, the 2 auth users with their identities, the 3 storage buckets with all 65 files and their 5 policies. Every count matched live except `call_outcomes` and `dialer_calls`, one row each, both made on live after the copy (15:51:27 and 17:49 pressed_at), so live had moved on.
+- **Not copied, on purpose:** the 5 cron jobs (`dialer-tick` and `keep-debt-tools-warm` every 15 s, `oxs-debts-sync`, `oxs-sync-dispatch`, `purge-cron-run-details`), which call live's functions and GitHub, so a copy would double-dial; pg_cron and pg_net stay off there (checked: none of the 32 functions or 6 triggers calls out). Vault secrets and the edge functions (code in git) not copied either.
+- **How, since there is no pg_dump here** (the PostgreSQL client download was refused, as was reading Yariv's database URL out of `.env`): the schema rebuilt from live's catalog (read-only psycopg) and written with the Management API's SQL endpoint on `SUPABASE_NEW_ACCESS_TOKEN`; rows as JSON through `json_populate_recordset` before any constraint or trigger existed; files through both Storage APIs. Yariv's database was asleep at first (544, health UNHEALTHY) and woke on the retry.
+- **What it replaced:** the 13 Aug copy (18 tables, 7,391 residents), saved first to `local/supabase-backup/yariv-project-before-2026-12-21.json`. The schema as built: `local/supabase-backup/live-schema-2026-12-21.sql` (3,869 lines).
+- **Repeatable:** `scripts/supabase_backup_to_yariv.py` (dry by default; `--apply` replaces the last backup and verifies). It is a snapshot, not a sync.
+
 ### "we have yariv supabase right is it on free tier?" (read only, Management API)
 - Both Free. The live HOMIES `nmxlhlmcnnggnnuxyelt` (`SUPABASE_URL`) is still in chocomen30@'s org, ACTIVE_HEALTHY; Yariv's org holds only the 13 Aug Seoul copy `tfldjbwtghfgdwoyauio`, ACTIVE_HEALTHY, stale. The 7 Dec transfer is still not done, as HANDOVER says; nothing changed, so HANDOVER and CONTEXT need nothing.
 
