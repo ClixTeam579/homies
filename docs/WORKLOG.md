@@ -14,6 +14,7 @@ conversation that produced it.
 ### "didnt we do this already?" (the owner, with Yariv's group message, translated: "How's the separation of debtors from apartment owners / tenants by choice progressing? (in the bot)", 15:00 on the owner's handset = 07:00 UTC), read only, 08:30 UTC
 - **Partly.** Live: each flat's debt split by who owes it, the monthly fee on the renter and special payments on the owner's phone (11 Dec); the bot on WhatsApp and the phone line knows a renter from an owner (10 Dec); the Dialer shows "שוכר או בעלים" on every row (PR #66, 13 Dec).
 - **Not live, the "by choice" part:** the Dialer on main takes only a search and a day filter, so staff cannot choose to call only owners or only renters; that filter was never built. The "monthly payment only" switch (PR #67, built 13 Dec for Weizmann 19) is still OPEN: it waits on the owner's go for 053 and the merge, and since PR #70 it conflicts with main in three dashboard files, so it is rebased first. Nothing changed.
+- **The original Hebrew (the owner's next screenshot):** "איך מתקדם הפרדת החייבים מבעלי הדירה / שוכרים לפי בחירה ? (בבוט)". "לפי בחירה" is a selection: on the calling bot, staff choose to call the debtors who are owners or those who are renters. So the ask is the role filter on the Dialer, which was never built. Nothing changed.
 
 ## 2026-12-20
 
