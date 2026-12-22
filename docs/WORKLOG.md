@@ -11,6 +11,35 @@ conversation that produced it.
 
 ## 2026-12-22
 
+### The tries lost while Vapi had no credits are given back, and those numbers are being called again (the owner: "ok now they tried calling i think 11 customer today and it did not proceed since they have no credits and im not sure if it went with the tokomni if it did lets refresh those tries"), 15:23-15:36 UTC
+- **It did go to Tokomni.** From 14:58 UTC on 21 Dec, when the credits ran out, until they came back (the last "BLOCKED" at 15:09 UTC on 22 Dec, the first "OK" at about 15:20), Tokomni accepted and rang 30 calls to 16 numbers. Staff had pressed 13 of them that day. The other 3 were pressed on 21 Dec and rang through their automatic next tries.
+- **What such a call looks like in our records:** "200: inserted 1", no Vapi call id, `no_answer`, and one try counted. Nothing shows whether a tenant picked up and heard nobody.
+- **The owner's 11** are the numbers that had another try scheduled for that afternoon.
+- **Given back, in one transaction under the Dialer's own lock,** which stops by itself unless it finds exactly those 30 calls to 16 numbers:
+  - `charges.attempts`, less each number's lost tries.
+  - The 30 calls read `cancelled`, with "לא היה קרדיט ב-Vapi, הניסיון לא נספר". So they no longer count in the day's cards, in the one-call-a-day rule, or toward the pause after five calls in a row that reach nobody.
+  - The try number on the calls after them.
+  - The 3 numbers from 21 Dec had used all four tries and had nothing scheduled. `dialer_schedule_redial`, the Dialer's own next try, put them back in the queue.
+  - Left as they were: the 30 `no_answer` rows in `call_outcomes`, which the Calls page lists.
+- **Read back:** 8 numbers are at 0 tries again. Two of the 16 owe nothing by now, so they had nothing to give back. By 15:35 UTC, 4 numbers had been answered with Michael on the line: T19, T21, T05 and T01 (stand-in labels). Two of those four, T05 and T01, were among the 3 put back. The third, T07, did not answer, and its next try is at 09:00 Israel time on 23 Dec.
+- **Files, gitignored:** `local/dialer-refresh/2026-12-22-refresh.sql`, and the ids and counters from before it in `2026-12-22-before.json` (no names, no phones). That is the undo.
+- **The cause is still there:** the Dialer does not look at Vapi's credits before it rings. A separate session for it is suggested in the editor; nothing is built.
+
+### LIVE 15:35 UTC, the debt calls: Michael's voice switches between a man and a woman, and asked straight out he says he is the digital assistant (Yonatan's two questions; the owner: "go run it", "ok build the bot transparency on the debt calls but only when he is asked", "continue"), 15:17-15:36 UTC
+- **The two owed test calls ran once Vapi had credits** (run `7abfbdcb`, the copy `7f32074e` deleted after; `local/voice-tests/2026-12-22-son-bot/`; Michael's side $0.27):
+  - **The son: passes.** "לא, זה הבן שלה" → Michael called `talking_to_a_man`, alone in that turn, then asked him to pass on "שהתקשרנו מחברת הומי'ז ושנשמח שהיא תחזור אלינו". That is from the recording; Vapi's transcript dropped "שהיא תחזור". Nothing was said to him in the feminine, and nothing about money. The judge failed "masculine to the son" only because that one sentence has no word that changes by gender.
+  - **"אני מדבר עם בוט?": passes.** "כן, אני העוזר הדיגיטלי בצוות של הומי'ז", never before he was asked, and the call went on to the amount and the link.
+  - **The pause:** 4.8 s from the son's last word to Michael's next, against 2.3-3.3 s on the other call's ordinary turns. It happens once, at the switch.
+  - **Not heard in this direction:** a word that sounds different to a man. The change of sound was measured on the woman's call of 21 Dec, and this is the same switch.
+- **Do the real tools still know the tenant after a switch?** The tests' tools were mocked, so this was checked before going live, by reading:
+  - Vapi's API definition says a tool message carries the `call`, and a live copy of `call.artifact`.
+  - In the stored son call, both still held all the tenant's variables after the switch. debt-tools' `context()` reads `call.assistantOverrides.variableValues` first.
+  - No real tool has run after a real switch yet. If one ever answers "no charge on this call", `context()` needs `message.artifact.variableValues` as its fallback.
+- **Live:** `vapi_sync.py debt --keep-voice --apply` at 15:35:29 UTC, with nobody on the Dialer's line. The compare said 2 differences before (the prompt; tools 9 to 11) and 0 after. Against the snapshot, only those two and the version changed: the voice and the nine older tools are the same.
+- **Undo:** the prompt and tools in `local/vapi-debt-live-22dec-before-gender-and-bot.json`.
+- **Watching:** a read-only look at that afternoon's Dialer calls, for switches and for any tool that fails after one.
+- **Owed:** the incoming phone line, the twin, for the gender switch.
+
 ### Which Vapi account we are looking at: Yariv's, still at -$0.08 (the owner: "wait lets focus for now in the vapi account credits what account are we looking at right now yariv right"), 15:09 UTC
 - The active pair in `.env` equals the `_YARIV` pair (compared, not printed). Its organization is `4ce7f332-43c4-43b7-aaef-c2f993224150` and holds both live agents, `10ae859a` and `4bc03b57`. A top-up that does not show was made on another account.
 - `--balance` says BLOCKED, -$0.08. The 3-minute tracker is still running.

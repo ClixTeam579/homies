@@ -529,7 +529,7 @@ The very first words to a unisex name are still a guess.
 22 Dec: a switch replaces `{{gender_forms}}`, and with it the line that keeps speaking of a woman in the feminine to
 someone else ("גם אז בנקבה"), while the message line below is written in the masculine ("שהתקשרנו אליו... שיחזור
 אלינו"). So both switches now say it themselves (`HANDOFF_ABOUT`): the person called is spoken of by their own sex,
-not by that of the person on the line.
+not by that of the person on the line. Live since 22 Dec, 15:35 UTC, with the bot answer below.
 
 ## 21 Dec, later — asked straight out whether he is a bot, he says he is the digital assistant
 
