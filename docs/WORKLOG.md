@@ -11,6 +11,21 @@ conversation that produced it.
 
 ## 2026-12-22
 
+### Can the chatbot and the dialer be one page with two tabs? Yes; checked only, nothing built (Yonatan in the group: "Is there a way to combine the chatbot and the dialer in one browser with two separate tabs?"; the owner: "is it possible to put the entire dashboard in the chatwoot or vice versa"), 12:00-12:10 UTC
+- **In the group:** the owner answered yes and tagged Yariv for approval. Yonatan: if Yariv approves, everything stays the same, just in two tabs. No answer from Yariv in the screenshot.
+- **What stops it today:**
+  - Chatwoot (4.16.2) sends `X-Frame-Options: SAMEORIGIN`, so no other site can show it. Chatwoot has no setting for this; it is changed in Traefik, on our server.
+  - The dashboard sends no such header, but a sign-in does not hold in a frame. Both apps keep it in a `SameSite=Lax` cookie, and `homies-dashboard.vercel.app` and `srv1879140.hstgr.cloud` are two different sites to a browser (`vercel.app` and `hstgr.cloud` are both on the Public Suffix List).
+- **What solves both:** the dashboard gets an address next to Chatwoot's. Any name under `srv1879140.hstgr.cloud` already resolves to our server, so there is no domain to buy and nothing to ask Homies for.
+- **The dashboard inside Chatwoot is the weaker way round.** Chatwoot's Dashboard Apps show only as a tab inside an open conversation (`ConversationBox.vue`), and its side menu has no slot. A menu item would take a script injected through `DASHBOARD_SCRIPTS` (empty today), which a Chatwoot update can break.
+- **Tried on this PC** with the two public login pages in a separate headless Chrome, no sign-in:
+  - the live addresses: Chatwoot refused, the dashboard showed;
+  - two sites, header left out: both showed, a Lax cookie stuck in neither, and the dashboard's language switch did nothing;
+  - one site, header left out: both showed, the cookie stuck in both, and the language switch worked.
+  - Not tried: a real sign-in inside the frame.
+- **Recommended:** one page with two tabs on top, Chatbot and Dialer, each full size as it is today. Two logins stay, one per tab.
+- **Waiting on:** Yariv's approval, then the owner's go.
+
 ### While Vapi has no credits, the gender switch checked for free and one gap closed; still not live (the owner: "continue"), 09:02-09:15 UTC
 - **Vapi is still at -$0.08**, so the two test calls (the son, and "are you a bot?") wait. The balance is read every 3 minutes in the background (free). The owner's "continue" came after "should I run the two test calls (about $0.40), and if both pass, put the gender switch and the bot answer live on the debt agent?", and is taken as that go.
 - **The wallet ran out on my 21 Dec test calls:** they are the last calls Vapi has (14:58 UTC).

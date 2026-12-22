@@ -10,6 +10,10 @@ appended to.
 
 > **The bot's OpenRouter key cap is close (21 Dec):** $10.81 left of its $50 cap, against about $1.55 a day in December, so about a week. The wallet itself has $41.37 left. When the cap is spent the bot goes quiet, which looks like a bot bug: raise the cap in OpenRouter → Keys (`python scripts/check_openrouter.py` reads both). The monthly cost sheet is `local/costs/Homies-Monthly-Costs-Dec-2026.xlsx` (the VPS is $24.49 a month, the owner's figure; the subscriptions alone are `local/costs/Homies-Subscriptions.xlsx`; WORKLOG 21 Dec).
 
+> **22 Dec, asked and checked, NOT built: the chatbot and the dialer as two tabs of one page** (Yonatan in the group; the owner: "is it possible to put the entire dashboard in the chatwoot or vice versa"; WORKLOG 22 Dec). It is possible. Recommended: one page with two tabs on top, Chatbot and Dialer, each full size as today, at an address next to Chatwoot's.
+> - **To build:** a name under `srv1879140.hstgr.cloud` for the dashboard (they all resolve to our server already); Traefik lets that one address frame Chatwoot; Next's `serverActions.allowedOrigins` and the origin check in `dashboard/app/(app)/tenants/chat/route.ts` accept it. Why: CONTEXT, "Chatwoot and the dashboard in one page".
+> - **Waiting on:** Yariv's approval, then the owner's go. A real sign-in inside the frame is still to be tried.
+
 > **22 Dec, built in the repo, NOT live: asked straight out whether he is a bot, Michael on the debt calls says he is the digital assistant** (Yonatan: "האם כדאי לשתף אותם בשקיפות שהוא אכן בוט?"; the owner: "ok build the bot transparency on the debt calls but only when he is asked"; WORKLOG 22 Dec).
 > - **The change:** one sentence in the first paragraph of `docs/features/10-debt-followup/prompt.md` ("21 Dec, later"). Asked straight out, he is the digital assistant on Homies' team: honest, brief, and he carries on. Someone who does not ask never hears it. He never says he is a person, or who built him. "Who are you?" still gets "מיכאל מהצוות של הומי'ז".
 > - **Checked with Claude:** 4 of 4 moments right (asked at the start, not asked, asked mid-call, only "who is this?").

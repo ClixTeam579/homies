@@ -3814,6 +3814,14 @@ high, medium, low and none. Vapi's enum also offers `minimal`, which this model 
   A check the owner calls read-only ("dont edit anything", 30 Oct and 3 Nov) does not run it: in credit
   the probe logs a $0 failed call (`call.start.error-get-resources-validation`) in Yariv's call list,
   which is a write. The newest billed call is the evidence of credit instead.
+- **Vapi's billing, from the client's side (22 Dec, read from the dashboard's public code and docs).** Yariv's plan is
+  `legacy_pay_as_you_go`: `GET /entitlements` with the private key says so, free and read-only, and it also gives the
+  limits (10 calls at once). `GET /subscription/{id}` answers 401, so the balance and a saved card cannot be read.
+  - "Buy credits" sits at the bottom of the side menu on every page; auto-reload is in the same window, and later under
+    Billing & payment, Payments, "Change".
+  - At $0 or below, with auto-reload off, the account is frozen: a strip on top says so, and no call starts.
+  - **When the bank asks for a code, the payment goes through but the auto-reload chosen in the same window is NOT
+    saved.** Check that Payments says "Auto-reload $50 when below $10", not "Auto-reload is off".
 - **The agents live on Yariv's own Vapi account from 23 Oct, the owner's choice** (*"change vapi
   account lets link it using this one"*). It is the "main client acc" the 19 Oct SIP note planned
   for, so the throwaway trial accounts end here and future billing is the client's. A move is
@@ -3851,6 +3859,20 @@ What the 9 Dec video (the Tenants page, `build_tenants.py`) taught:
 - **A contact page opens only through the app's router** (`spa`); a direct load bounces to the dashboard. Its "שלח הודעה" box lists inboxes from `contactable_inboxes`, answered with the real WhatsApp inbox read by GET, minus `provider_config`.
 - **A chat's first mount keeps the reply box's English hints;** another chat and back, and it reads as the real one does. A tenant's answer pushed by the socket clears the red strip but not the template-only hint, so the scene types into the box instead.
 - **Ayala:** "בכמה לחיצות" read back "בכמה נחיצות". "לוחצים על שלח הודעה" read back "שלך הודעה" three times out of four (in a long line, pointed שְׁלַח, and as a short line of its own; pointing did not help), while "יש כפתור: שלח הודעה" read back right, so a button named שלח הודעה is introduced that way.
+
+What the 22 Dec video (putting credit into Vapi, for Yariv, `local/vapi-video/`) taught:
+- **Another company's dashboard can be filmed without its account.** Its public page files run in a local Playwright
+  browser with an invented account behind them (`demo.py`): every request that is not a page file is answered or stopped
+  there, and the build prints which. The page's own code says what each answer must look like. Which layout the client
+  sees depends on their plan, so read the plan first. **Never publish that page:** it holds a card form that looks like
+  theirs. Only the mp4 leaves the PC.
+- **When a window sits in the middle of the screen, the captions go in a card at its side** (`pos="side"` in this
+  video's `build.py`), so they never cover a button. An English name inside a Hebrew caption needs `nowrap`, or
+  "Auto-reload" breaks at its hyphen.
+- **Ayala reads "וואפי", and both pointed forms, as "Wafi".** "Vapi" in Latin letters inside the Hebrew line is right.
+- **`CARTESIA-V2_KEY` takes two requests at once,** and answers 429 above that.
+- **Whisper reads short clips back fastest joined into one track,** a second of silence between them: it works in
+  30-second windows, so eleven clips one by one cost eleven windows.
 
 ## How a WhatsApp change ships
 
@@ -6873,6 +6895,18 @@ fact.** The cleaner-frequency question is named almost verbatim in
 therefore worth reading as a bug report about tool selection before it is
 believed — and the prompt now tells the model to check the tool before
 professing ignorance.
+
+## Chatwoot and the dashboard in one page: what a browser allows (22 Dec)
+
+- **A frame is only useful when both apps are one site.** Each keeps its sign-in in a `SameSite=Lax` cookie (Chatwoot's
+  `cw_d_session_info`, Supabase's session), and a browser drops those in a frame from another site: the login page shows,
+  and signing in does not hold. `vercel.app` and `hstgr.cloud` are both on the Public Suffix List, so
+  `homies-dashboard.vercel.app` and `chat.srv1879140.hstgr.cloud` are two sites. Two names under
+  `srv1879140.hstgr.cloud` are one site, and every name there already resolves to our server.
+- **Chatwoot also refuses to be framed** (`X-Frame-Options: SAMEORIGIN`, Rails' default, no Chatwoot setting). Traefik is
+  where to change it, for our own address only.
+- **Chatwoot's Dashboard Apps are not a menu page.** They show as a tab inside an open conversation and nowhere else
+  (4.16.2).
 
 ## In a dashboard table the value carries its direction; the cell keeps the page's (25 Nov)
 
