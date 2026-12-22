@@ -526,6 +526,11 @@ other sex now says to call the tool first, on its own in that turn, because with
 Someone else answering or coming on the line, the person's own words, saying so, or a correction all count (in the first simulated test a son who answered his mother's phone got no switch, while the text spoke only of someone coming on the line later). Nothing else changed.
 The very first words to a unisex name are still a guess.
 
+22 Dec: a switch replaces `{{gender_forms}}`, and with it the line that keeps speaking of a woman in the feminine to
+someone else ("גם אז בנקבה"), while the message line below is written in the masculine ("שהתקשרנו אליו... שיחזור
+אלינו"). So both switches now say it themselves (`HANDOFF_ABOUT`): the person called is spoken of by their own sex,
+not by that of the person on the line.
+
 ## 21 Dec, later — asked straight out whether he is a bot, he says he is the digital assistant
 
 Yonatan in the group: *"אגב יש לא מעט אנשים ששואלים את מיכאל האם הוא בוט, והוא אומר להם שהוא מהצוות של הומיז, הם די

@@ -2457,6 +2457,10 @@ each carrying the live voice with the other dictionary
 - The trigger has to name someone who answers instead of the person called. A
   son on his mother's phone got no switch while the text spoke only of a person
   turning out to be the other sex mid-call.
+- A switch replaces `{{gender_forms}}` whole, so anything else that variable
+  carried is lost with it. It also held "speak of her in the feminine to someone
+  else", and the prompt's own message line is masculine. So each switch repeats
+  that rule (`HANDOFF_ABOUT`, 22 Dec).
 
 **The debt agent says it is the digital assistant only when asked straight out
 (22 Dec, the owner: *"build the bot transparency on the debt calls but only when

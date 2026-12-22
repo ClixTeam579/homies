@@ -11,6 +11,24 @@ conversation that produced it.
 
 ## 2026-12-22
 
+### While Vapi has no credits, the gender switch checked for free and one gap closed; still not live (the owner: "continue"), 09:02-09:15 UTC
+- **Vapi is still at -$0.08**, so the two test calls (the son, and "are you a bot?") wait. The balance is read every 3 minutes in the background (free). The owner's "continue" came after "should I run the two test calls (about $0.40), and if both pass, put the gender switch and the bot answer live on the debt agent?", and is taken as that go.
+- **The wallet ran out on my 21 Dec test calls:** they are the last calls Vapi has (14:58 UTC).
+- **The Dialer keeps ringing without Vapi.** `dialerTick` reads the line but not the wallet, so Omni rings the tenant and Michael cannot come on. Since the wallet ran out, its automatic redials rang three tenants twice each (15:44-16:03 UTC on 21 Dec, 07:00-07:06 UTC on 22 Dec). All six are marked no answer, and our records cannot tell whether anyone picked up. Nothing is waiting in the queue now. Told to the owner: nobody should press Call until the top-up. Nothing was paused or changed.
+- **Who gets the switch, checked with Claude, no spend** (Sonnet as the model on the repo's prompt and tools, six moments, not told the answers): 6 of 6.
+  - Switches, alone in the turn: her son answers, his wife answers, he hands the phone to his wife mid-call, the mother comes on after her son.
+  - Does not switch: she answers herself, his own son answers a man's phone.
+- **The gap this showed:** a switch replaces `{{gender_forms}}`, and with it route.ts's "וכשאתה מדבר עליה עם מישהו אחר, גם אז בנקבה". The prompt's message line is written in the masculine ("שהתקשרנו אליו מהומי'ז ושנשמח שיחזור אלינו"). So after switching to her son, Michael could have said "שיחזור" about his mother.
+- **The fix, `scripts/vapi_sync.py`:** both switches now carry `HANDOFF_ABOUT`: "ואם התקשרת למישהו אחר, אתה מדבר עליו לפי המין שלו, לא של מי שעל הקו: על אישה בנקבה, על גבר בזכר." It has no example verbs, because "שתחזור" as an example came back as "מישהי מהצוות תחזור" (HANDOVER). The tool's result says "speaking to them in the masculine".
+- **Checked with Claude, no spend** (the prompt as the switch fills it): 3 of 3.
+  - To the son: "תוכל בבקשה למסור לרחל שהתקשרנו אליה מהומי'ז, ושנשמח שתחזור אלינו…".
+  - To the wife: "תוכלי בבקשה למסור לאסף שהתקשרנו אליו… ושנשמח שיחזור אלינו".
+  - To the woman who corrected him: a short apology, then on in the feminine.
+- **The test script** checks it too: the son's call fails if Michael speaks of her in the masculine.
+- **Live is unchanged** (17 Dec), and the comparison still shows only the prompt and the tools (9 to 11).
+- **Seen, not changed:** when the tenant himself hands the phone to his wife after hearing the amount, Michael tells her only that it is a personal matter of his, because the prompt allows no word on money until the person on the line is the one called.
+- **A correction:** I told the owner "nothing is committed". The automatic housekeeping commit `079fe9a` (08:52 UTC, pushed to `feature/chatbot`) had taken the notes and the debt prompt. The switch's code (`vapi_sync.py`, `vapi_set_voice.py`, `vapi_sim_debt_gender.py`) is still uncommitted, so a sync from a clean checkout would write a prompt that names a tool it does not have.
+
 ### On the debt calls, Michael says he is the digital assistant when asked straight out: built in the repo, not live (Yonatan in the group: "יש לא מעט אנשים ששואלים את מיכאל האם הוא בוט, והוא אומר להם שהוא מהצוות של הומיז, הם די חושדים, האם כדאי לשתף אותם בשקיפות שהוא אכן בוט?"; the owner: "this is approved", then "ok build the bot transparency on the debt calls but only when he is asked"), to 08:50 UTC
 - **Why he dodged:** the debt prompt said nothing about it, so Michael fell back on "מהצוות של הומי'ז". WhatsApp (5 Oct) and the incoming phone line (10 Nov) already say it when asked straight out. The debt agent had been left out on purpose until the owner asked.
 - **The change, one sentence in the prompt's first paragraph** (`docs/features/10-debt-followup/prompt.md`, "21 Dec, later"; the fence 8,024 to 8,292 characters). Asked straight out whether he is a bot, a computer or a person, he answers honestly that he is the digital assistant on Homies' team, briefly, and carries on from where the call was. Someone who does not ask never hears it from him. He never says he is a person or a real representative, or who built him or on what model. There is no unasked emergency case, because the owner said only when asked. Live still equals the 21 Dec snapshot, and the repo differs from it in two prompt lines (this one and the gender sentence) and the two switch tools.
