@@ -11,6 +11,16 @@ conversation that produced it.
 
 ## 2026-12-22
 
+### A one-minute Hebrew video for Yariv: put credit into Vapi, and let it refill itself (the owner, with a forwarded message: "You will create a tutorial video and explain to Yariv how to charge some credentials on Vapi, okay? He will do it automatically"; the owner: "we need to create a simple video"), 11:40-12:19 UTC
+- **Made:** `local/vapi-video/vapi-top-up-he.mp4` (62 s, 1920x1080, Hebrew, Ayala; gitignored). The owner sends it. "Automatically" reads two ways (Yariv does it himself, or Vapi refills itself), so it shows both: sign in, the balance at the bottom left, Buy credits, an amount, the card, auto-reload, Add, then a check on the Payments tab.
+- **The amounts are examples from real use:** $50 now, and $50 whenever it drops below $10. The calls cost $6.34 since 8 Dec (54 calls, about $0.13 a minute; read-only `GET /call`).
+- **What is on screen is Vapi's real dashboard,** from its public files, in a local browser with an invented account behind it (`demo.py`). Every request that is not a page file is answered or stopped in the browser: nothing reached Vapi's API, Stripe or a tracker. The card is Stripe's test number, the email is example.com. That page is never published: it holds a card form that looks like Vapi's. Only the mp4 is handed over.
+- **Yariv's screen, read not guessed:** `GET /entitlements` with the live private key (free, read-only) says `legacy_pay_as_you_go`, which gets the layout with "Buy credits" at the bottom of the side menu. Whether a card is saved cannot be read (`GET /subscription/{id}` answers 401); on 24 Nov Vapi asked for a payment method, so there was none then.
+- **Why the last scene checks auto-reload:** when the bank asks for a code, Vapi takes the payment but does not save the auto-reload chosen in the same window (its own words: "Credits purchased. Auto-reload changes were not saved."). "Change" on the Payments tab opens the window again, and "Save" there keeps it without buying.
+- **Voice:** 622 characters for the script and about 200 for test phrases, on `CARTESIA-V2_KEY`. All 11 lines read back right by whisper with no hint.
+- **Checked:** three pictures from every scene of the finished file, and its own sound matched against the 11 voiced lines: each is whole and starts 0.3 s after its scene. The first build had four small flaws (a box cutting through the logo, a box running off the screen, a word alone on a line, "Israel" gone in a blink), fixed and recorded again.
+- **Vapi is still at -$0.08** (12:13 UTC), so the two test calls and going live with the gender switch and the bot answer still wait for the top-up.
+
 ### Can the chatbot and the dialer be one page with two tabs? Yes; checked only, nothing built (Yonatan in the group: "Is there a way to combine the chatbot and the dialer in one browser with two separate tabs?"; the owner: "is it possible to put the entire dashboard in the chatwoot or vice versa"), 12:00-12:10 UTC
 - **In the group:** the owner answered yes and tagged Yariv for approval. Yonatan: if Yariv approves, everything stays the same, just in two tabs. No answer from Yariv in the screenshot.
 - **What stops it today:**
