@@ -2458,6 +2458,17 @@ each carrying the live voice with the other dictionary
   son on his mother's phone got no switch while the text spoke only of a person
   turning out to be the other sex mid-call.
 
+**The debt agent says it is the digital assistant only when asked straight out
+(22 Dec, the owner: *"build the bot transparency on the debt calls but only when
+he is asked"*; built, NOT live).** Homies (Yonatan) reported tenants growing
+suspicious of "מהצוות של הומי'ז" as an answer to "are you a bot?". That dodge
+came from silence: the debt prompt said nothing either way. WhatsApp and the
+phone line got the honest answer in October and November. The debt calls now
+carry the same meaning: honest, brief, then carry on. The debt calls differ in
+one way: there is no case where Michael says it unasked, while WhatsApp and the
+phone line say it unasked in an emergency. "Who are you?" is not the question,
+and it still gets the name and the team.
+
 **Every instruction the model reads is in brackets, so a bracket in its output
 is its own thinking.** A probe on 26 Aug returned an English deliberation
 formatted like the per-turn instructions beside it, addressed to a resident.

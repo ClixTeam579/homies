@@ -1,6 +1,6 @@
 # HANDOVER — Homies, everything you need to take over
 
-**Current as of 2026-12-21.** If you have just been told "read the handover",
+**Current as of 2026-12-22.** If you have just been told "read the handover",
 this file plus `CONTEXT.md` is the whole briefing. Read both, then start
 working. Go to `docs/WORKLOG.md` only when you need to know *why* something
 was decided — it is the chronology with full reasoning, newest first.
@@ -9,6 +9,11 @@ Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
 > **The bot's OpenRouter key cap is close (21 Dec):** $10.81 left of its $50 cap, against about $1.55 a day in December, so about a week. The wallet itself has $41.37 left. When the cap is spent the bot goes quiet, which looks like a bot bug: raise the cap in OpenRouter → Keys (`python scripts/check_openrouter.py` reads both). The monthly cost sheet is `local/costs/Homies-Monthly-Costs-Dec-2026.xlsx` (the VPS is $24.49 a month, the owner's figure; the subscriptions alone are `local/costs/Homies-Subscriptions.xlsx`; WORKLOG 21 Dec).
+
+> **22 Dec, built in the repo, NOT live: asked straight out whether he is a bot, Michael on the debt calls says he is the digital assistant** (Yonatan: "האם כדאי לשתף אותם בשקיפות שהוא אכן בוט?"; the owner: "ok build the bot transparency on the debt calls but only when he is asked"; WORKLOG 22 Dec).
+> - **The change:** one sentence in the first paragraph of `docs/features/10-debt-followup/prompt.md` ("21 Dec, later"). Asked straight out, he is the digital assistant on Homies' team: honest, brief, and he carries on. Someone who does not ask never hears it. He never says he is a person, or who built him. "Who are you?" still gets "מיכאל מהצוות של הומי'ז".
+> - **Checked with Claude:** 4 of 4 moments right (asked at the start, not asked, asked mid-call, only "who is this?").
+> - **Waiting on Vapi:** the wallet is at -$0.08, so no call can start at all, real or test. After a top-up: `python scripts/vapi_sim_debt_gender.py --run local/voice-tests/2026-12-22-son-bot --only son,bot` (about $0.40, the owner's go), then live together with the gender switch below.
 
 > **21 Dec, built in the repo, NOT live: Yonatan's gender question, on the debt calls** ("יש פתרון שאפשר לעשות לנושא שמיכאל מדבר בלשון זכר לנקבה והפוך?"; the owner: "ok lets fix that", then "its for the voice debt collection not the chatbot"; WORKLOG 21 Dec).
 > - **The cause:** the model never points its words (0 of 253 replies, 7-21 Dec), so the voice says every bare לך, אותך and שלך by the dictionary picked before the dial. That is feminine for a record that says a woman and masculine for everyone else, a name used for both sexes included (12 of 44 calls). When Michael found out he was talking to the other sex, his words switched and the voice did not. On 21 Dec at 12:36 UTC a woman asked why he spoke to her as a man, and his "נוח לך" after "את צודקת" was still said as a man.

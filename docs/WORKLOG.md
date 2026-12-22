@@ -9,6 +9,23 @@ conversation that produced it.
 
 ---
 
+## 2026-12-22
+
+### On the debt calls, Michael says he is the digital assistant when asked straight out: built in the repo, not live (Yonatan in the group: "יש לא מעט אנשים ששואלים את מיכאל האם הוא בוט, והוא אומר להם שהוא מהצוות של הומיז, הם די חושדים, האם כדאי לשתף אותם בשקיפות שהוא אכן בוט?"; the owner: "this is approved", then "ok build the bot transparency on the debt calls but only when he is asked"), to 08:50 UTC
+- **Why he dodged:** the debt prompt said nothing about it, so Michael fell back on "מהצוות של הומי'ז". WhatsApp (5 Oct) and the incoming phone line (10 Nov) already say it when asked straight out. The debt agent had been left out on purpose until the owner asked.
+- **The change, one sentence in the prompt's first paragraph** (`docs/features/10-debt-followup/prompt.md`, "21 Dec, later"; the fence 8,024 to 8,292 characters). Asked straight out whether he is a bot, a computer or a person, he answers honestly that he is the digital assistant on Homies' team, briefly, and carries on from where the call was. Someone who does not ask never hears it from him. He never says he is a person or a real representative, or who built him or on what model. There is no unasked emergency case, because the owner said only when asked. Live still equals the 21 Dec snapshot, and the repo differs from it in two prompt lines (this one and the gender sentence) and the two switch tools.
+- **Checked with Claude, no spend** (Sonnet as the model on the prompt and tools as built, four moments, not told the answers):
+  - "רגע, אני מדבר עם בוט?" right after the opener: "כן, אני העוזר הדיגיטלי בצוות של הומי'ז. תפסתי אותך בזמן נוח לשנייה?"
+  - Not asked: no word of it.
+  - "שנייה, אתה בן אדם אמיתי או מחשב?" right after the amount: the digital assistant, then "זה מוכר לך, או שאולי זה פשוט התפספס?", with the amount not said again.
+  - "מי זה בעצם?": "אני מיכאל מהצוות של הומי'ז…", with no word of a bot.
+  - This checks the logic, not gpt-5.6-sol's own choices.
+- **The paid test is ready, not run:** `scripts/vapi_sim_debt_gender.py` has a third call, "bot". The tenant asks at Michael's second turn, and every call now also checks that Michael never says it unasked. `--only son,bot` runs the two owed calls (the son's switch and this), about $0.40.
+- **Not run because Vapi's wallet is at -$0.08** (the owner: "check vapi credits if it has credits now", rechecked at 08:4x UTC). While it is negative, no call can start: not the Dialer's, the phone line's or a test.
+- **Live, once Vapi is topped up and the two calls pass:** `N8N_BASE_URL= python scripts/vapi_sync.py debt --keep-voice --apply`, with the gender switch, after the compare.
+- **A short message for Yonatan on the gender fix** (the owner: "lets draft a short message for yonatan regarding that we fixed the gender identifier"): English with the Hebrew under it. It says we found the cause, built the fix, and it passed the test with a woman who corrected him. It goes live after one more test, the son, and it does not say "fixed", because the switch is not live. It was given in chat, and nothing was sent.
+- **The 21 Dec report** (/reporter) was given in chat: eight bullets and one "Will".
+
 ## 2026-12-21
 
 ### The live database backed up into Yariv's Supabase (the owner: "so right now lets clone everything in yariv database so we have backup is that possible"), about 15:45-15:52 UTC
