@@ -6903,8 +6903,11 @@ professing ignorance.
   and signing in does not hold. `vercel.app` and `hstgr.cloud` are both on the Public Suffix List, so
   `homies-dashboard.vercel.app` and `chat.srv1879140.hstgr.cloud` are two sites. Two names under
   `srv1879140.hstgr.cloud` are one site, and every name there already resolves to our server.
-- **Chatwoot also refuses to be framed** (`X-Frame-Options: SAMEORIGIN`, Rails' default, no Chatwoot setting). Traefik is
-  where to change it, for our own address only.
+- **Chatwoot refuses to be framed by any other address** (`X-Frame-Options: SAMEORIGIN`, Rails' default, no Chatwoot
+  setting). A page on Chatwoot's own address, such as `/homies`, may frame it with no change. Do not change the header for
+  the whole host: `/widget` sets its own frame rules.
+- **Chatwoot's alerts depend on its window being hidden or out of focus** (`WindowVisibilityHelper`, the favicon's red
+  mark). In a frame behind another tab it counts as visible, so nothing rings unless the page tells it.
 - **Chatwoot's Dashboard Apps are not a menu page.** They show as a tab inside an open conversation and nowhere else
   (4.16.2).
 

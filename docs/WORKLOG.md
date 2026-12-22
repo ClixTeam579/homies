@@ -11,6 +11,20 @@ conversation that produced it.
 
 ## 2026-12-22
 
+### Which Vapi account we are looking at: Yariv's, still at -$0.08 (the owner: "wait lets focus for now in the vapi account credits what account are we looking at right now yariv right"), 15:09 UTC
+- The active pair in `.env` equals the `_YARIV` pair (compared, not printed). Its organization is `4ce7f332-43c4-43b7-aaef-c2f993224150` and holds both live agents, `10ae859a` and `4bc03b57`. A top-up that does not show was made on another account.
+- `--balance` says BLOCKED, -$0.08. The 3-minute tracker is still running.
+
+### Yariv approved the chatbot and the dialer as two tabs of one page; the way to build it is worked out, nothing is built, and the owner paused it for the Vapi credits (his screenshot of the group), 14:55-15:08 UTC
+- **In the group (11:37-11:49 UTC):** Yonatan asks for one browser with two tabs and wants everything else to stay as it is. Yariv: "כן אני חושב שזה עדיף".
+- **Read only, nothing live changed:** both sites' headers, the server's containers, Chatwoot 4.16.2's source, the dashboard on main.
+- **A better place for the page than the 12:00 plan: Chatwoot's own address, `chat.srv1879140.hstgr.cloud/homies`** (404 today, so the path is free).
+  - Chatwoot already allows its own address to frame it, so its `SAMEORIGIN` header stays and Traefik changes no header. A header change on that host would also have hit `/widget`, which sets its own frame rules.
+  - The page can then see the chat frame, so today's behaviour survives: the open chat after a refresh, the red mark on the icon, the notification question. Chatwoot rings only when its window is hidden or out of focus, so the page has to tell it when the Dialer tab is in front.
+- **The dashboard** gets `dialer.srv1879140.hstgr.cloud`, passed on to Vercel. One small nginx container does both; its Docker labels add the two routes, so Traefik, Chatwoot and n8n are not restarted, and removing it undoes everything. nginx rewrites the redirects and the Origin header, so Next needs no `allowedOrigins`.
+- **One dashboard change, by PR:** "Message" on the Tenants page opens the chat in the Chatbot tab instead of a new browser tab (inside the page only).
+- **Left on this PC:** the worktree `D:/work/Homie-onepage` (branch `feat/one-page`, main 01a4066, no changes; its npm install was cut off).
+
 ### A one-minute Hebrew video for Yariv: put credit into Vapi, and let it refill itself (the owner, with a forwarded message: "You will create a tutorial video and explain to Yariv how to charge some credentials on Vapi, okay? He will do it automatically"; the owner: "we need to create a simple video"), 11:40-12:19 UTC
 - **Made:** `local/vapi-video/vapi-top-up-he.mp4` (62 s, 1920x1080, Hebrew, Ayala; gitignored). The owner sends it. "Automatically" reads two ways (Yariv does it himself, or Vapi refills itself), so it shows both: sign in, the balance at the bottom left, Buy credits, an amount, the card, auto-reload, Add, then a check on the Payments tab.
 - **The amounts are examples from real use:** $50 now, and $50 whenever it drops below $10. The calls cost $6.34 since 8 Dec (54 calls, about $0.13 a minute; read-only `GET /call`).
