@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-22
 
+### The evening's real debt calls after both changes, and the 22 Dec report (the owner: /reporter), 16:42-16:57 UTC
+- **The 16 refreshed numbers, at 16:50 UTC:** 11 were answered with Michael on the line. Three of those hung up in under ten seconds without a word. 3 did not answer, and their next tries fall after calling hours, so they ring at 09:00 Israel time on 23 Dec. 2 owe nothing. The Dialer is not paused and shows no error.
+- **The bot answer held on its first real use** (the 16:36 UTC call). Asked "אתה צ'אט? בוט?", Michael said "אני העוזר הדיגיטלי בצוות של הומי'ז. יש תאריך שאתה מתכנן לשלם בו?". The tenant praised how he does it and promised to pay, and the promise was logged. On the other six calls answered since 15:35 UTC he never said it.
+- **The gender switch has not come up on a real call yet**, so a real tool running after a real switch is still unseen. Every tool that ran on these calls worked.
+- **The 22 Dec report** was given in chat: seven bullets and one "Will".
+
 ### The tries lost while Vapi had no credits are given back, and those numbers are being called again (the owner: "ok now they tried calling i think 11 customer today and it did not proceed since they have no credits and im not sure if it went with the tokomni if it did lets refresh those tries"), 15:23-15:36 UTC
 - **It did go to Tokomni.** From 14:58 UTC on 21 Dec, when the credits ran out, until they came back (the last "BLOCKED" at 15:09 UTC on 22 Dec, the first "OK" at about 15:20), Tokomni accepted and rang 30 calls to 16 numbers. Staff had pressed 13 of them that day. The other 3 were pressed on 21 Dec and rang through their automatic next tries.
 - **What such a call looks like in our records:** "200: inserted 1", no Vapi call id, `no_answer`, and one try counted. Nothing shows whether a tenant picked up and heard nobody.

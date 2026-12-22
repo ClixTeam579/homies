@@ -17,7 +17,7 @@ appended to.
 > - **Still to try:** a real sign-in inside each tab. Two logins stay, one per tab, and the dialer's is typed once more on the new address.
 
 > **22 Dec, DONE 15:29 UTC: the tries lost while Vapi had no credits are given back** (the owner: "if it did lets refresh those tries"; WORKLOG 22 Dec). Vapi was out of credits from 14:58 UTC on 21 Dec to about 15:20 UTC on 22 Dec, and it is in credit now. In that time Tokomni rang 30 calls to 16 numbers with nobody from our side on the line, and each counted as a try.
-> - **Now:** those 30 calls read "Cancelled" on the Dialer page, with "לא היה קרדיט ב-Vapi, הניסיון לא נספר", and their tries are back on the debts. Three numbers that had used all four tries are in the queue again. The next tries run by themselves in calling hours.
+> - **Now:** those 30 calls read "Cancelled" on the Dialer page, with "לא היה קרדיט ב-Vapi, הניסיון לא נספר", and their tries are back on the debts. At 16:50 UTC on 22 Dec, 11 of the 16 had been answered with Michael on the line, 3 ring again at 09:00 Israel time on 23 Dec, and 2 owe nothing.
 > - **Undo:** `local/dialer-refresh/2026-12-22-before.json` (ids and counters only), beside the SQL that ran.
 > - **The cause is still there:** the Dialer does not look at Vapi's credits before it rings, so an empty wallet would do this again. Yariv's auto-reload is the only guard. The fix is suggested as a session of its own; nothing is built. To check by hand: `python scripts/vapi_transfer.py --balance`.
 
@@ -27,6 +27,7 @@ appended to.
 > - **The switch:** two silent handoff tools from the debt agent to itself, `talking_to_a_woman` and `talking_to_a_man` (`scripts/vapi_sync.py`, `handoff_tools`). Each carries the live voice with that sex's dictionary and that sex's `{{gender_forms}}`. Before it, his words switched and the voice kept the dictionary picked before the dial. It adds about two seconds, once, at the switch.
 > - **The bot answer:** one sentence in the prompt's first paragraph. Someone who does not ask never hears it. He never says he is a person, or who built him. "Who are you?" still gets "מיכאל מהצוות של הומי'ז".
 > - **Tested:** three simulated calls passed (a woman who corrects him, her son answering, "am I talking to a bot?"), beside the free Claude checks. The change of sound was measured on the woman's call.
+> - **On real calls (22 Dec, to 16:50 UTC):** the bot answer held the first time a tenant asked (16:36 UTC), and he never said it unasked. No call has needed the switch yet.
 > - **Not seen yet:** a real tool running after a real switch, because the tests' tools were mocked. Vapi's API definition and the stored test call both say the tenant's details stay on the call. If a tool ever answers "no charge on this call" after a switch, add `message.artifact.variableValues` as the fallback in debt-tools' `context()`.
 > - **Undo:** the prompt and tools in `local/vapi-debt-live-22dec-before-gender-and-bot.json`. `scripts/vapi_sync.py`, `vapi_set_voice.py` and `vapi_sim_debt_gender.py` carry the change and are not committed yet.
 > - **Owed:** the incoming phone line, the twin, has the same masculine voice. The very first words to a unisex name are still a guess.
