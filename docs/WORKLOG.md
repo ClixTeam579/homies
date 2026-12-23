@@ -19,7 +19,7 @@ conversation that produced it.
 - **Two watchers run:** one for ClixTeam579's yes, one for the new key.
 
 ### The test page moved to the Clix Vercel and kept its address (the owner: "ok done i pressed transfer, check it now"), 10:38-10:42 UTC
-- **The move:** gone from our account at 10:38:16 UTC. `move-test-2312.vercel.app` answered 200 on every check before, during and after it so far, one check a second, with the same deployment and both settings, the Sensitive one too. The watcher runs to 10:48 UTC; its last line has the totals.
+- **The move:** gone from our account at 10:38:16 UTC. `move-test-2312.vercel.app` answered 200 on every check before, during and after it so far, one check a second, with the same deployment and both settings, the Sensitive one too. Ended 10:48:20 UTC: 1,130 checks, 1,130 good, none bad, none lost to our own internet. The longest wait between two good answers was 9 seconds, once. The watcher did not keep the time of it, so it is not known whether the move or our own line caused it; it logs slow answers now.
 - **No Vercel login on the page.** The second address, the one with the account's name in it, asks for a Vercel login, as the dashboard's does today. Nothing of ours uses that kind of address (searched on `main` and here).
 - **So the dashboard can go the same way.** Still not shown: a new build on the Clix account getting the Sensitive settings. That can be tried on the test page once there is a Vercel key from that account.
 - **Committed on `feature/chatbot`:** the scripts behind what went live on the debt calls on 22 Dec and for money requests on 23 Dec. The live agents already ran them, so nothing changes for anyone. They are not on `main`.
