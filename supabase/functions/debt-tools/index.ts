@@ -93,7 +93,10 @@ import { docLink, isDocLinkPath } from "./doclink.ts";
 import { chatOpen } from "./chatopen.ts";
 // 14 Dec: what a phone call tells the team, and whether the agent promised it: the debt agent's hand-overs and
 // its promise with no tool behind it page Collections. Tested by scripts/check_team_note.test.ts.
-import { debtNoteReason, debtNoteText, debtPromise, debtPromiseText, saidTeamKnows } from "./teamnote.ts";
+import {
+  debtNoteReason, debtNoteText, debtPromise, debtPromiseText, isMoneyTicket, moneyNoteReason, moneyNoteText,
+  moneyTold, saidTeamKnows,
+} from "./teamnote.ts";
 
 const db = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -974,12 +977,14 @@ async function matchBuilding(saidRaw: unknown): Promise<Match> {
  */
 function oxsMirrorAllowed(reporter: string | null, type: string | null = null,
                           via: string | null = null): boolean {
-  // 21 Dec (Homies: Yonatan on Chatwoot conversation 258, "the bot started opening a service call, which was not
-  // needed at all"; the owner: "ok lets fix that"): a payment request from the chat is ours and Collections', paged
-  // in the chat, and never a call in OXS, for any reporter, the phone list's included. 255-1501-26 went in as a call
-  // with no category because OXS_MIRROR_TYPES has held every type since 24 Nov. The debt call's payment ticket (a
-  // link the call could not send) still goes in on the type gate below: Homies looked for it in OXS on 3 Dec.
-  if (String(type ?? "") === "payment" && String(via ?? "") === "whatsapp") return false;
+  // A TICKET ABOUT MONEY IS COLLECTIONS', IN THE CHAT, AND NEVER A CALL IN OXS, for any reporter, the phone list's
+  // included. 21 Dec (Homies: Yonatan on Chatwoot conversation 258, "the bot started opening a service call, which
+  // was not needed at all"; the owner: "ok lets fix that") that was so for the chat only. 23 Dec, a money question
+  // from a debt call went in as a call: "כדאי שקריאות שירות בנושא שירות כספים ייפתחו בצ'אט שיהיה מרוכז במקום אחד,
+  // ולא באוקס"; the owner: "ok lets fix that and make sure this wont happen again". So it is every channel now, the
+  // debt call's unsent payment link too, which went in from 3 Dec until today. open_request files a ticket about
+  // money as `payment` whatever the agent called it (isMoneyTicket, teamnote.ts), and tellCollections pages them.
+  if (String(type ?? "") === "payment") return false;
   const list = (Deno.env.get("OXS_MIRROR_PHONES") ?? "")
     .split(",").map((s) => s.trim()).filter(Boolean);
   if (reporter && list.includes(String(reporter).trim())) return true;
@@ -1006,7 +1011,7 @@ function oxsMirrorAllowed(reporter: string | null, type: string | null = null,
  * way, ids read off the imported calls on 5 Nov (`requests.oxs_category_id`).
  * Until then every mirrored call landed in OXS with no category at all: the 16
  * still open there read `facilityCategory: null`, the two elevator ones too.
- * "payment" and anything else not listed goes in without one, as before.
+ * Anything not listed goes in without one, as before; "payment" never goes in (oxsMirrorAllowed).
  */
 const OXS_CATEGORY: Record<string, string> = {
   plumbing: "5ef476151729c50d586095da",     // אינסטלציה
@@ -1494,6 +1499,8 @@ type VoiceNote = {
   reason: string; department: string; description: string; source: "tool" | "backstop";
   /** Who called, when known: the name a WhatsApp contact opened for them gets. Not sent to n8n. */
   name?: string;
+  /** Set when the matter came up in the chat itself (tellCollections): the note says so, not "on the phone". */
+  channel?: "whatsapp";
 };
 
 /**
@@ -1546,6 +1553,11 @@ async function voiceNote(payload: VoiceNote): Promise<boolean> {
   }
   const { name, ...note } = payload;
   const wa = await whatsappChatFor(payload.phone, String(name ?? "").trim() || payload.label);
+  if (!wa && payload.channel === "whatsapp") {
+    // The Voice inbox tells the team to phone the tenant about a call, and there was none.
+    console.error("chat note: no chat to write it in", payload.phone.slice(-4));
+    return false;
+  }
   const body = JSON.stringify(wa ? { ...note, wa_conv_id: wa } : note);
   for (let attempt = 1; attempt <= 2; attempt++) {
     const ac = new AbortController();
@@ -1567,6 +1579,80 @@ async function voiceNote(payload: VoiceNote): Promise<boolean> {
     }
   }
   return false;
+}
+
+// ---------------------------------------------------------------------------
+// A ticket about money, told to Collections in the chat (23 Dec)
+// ---------------------------------------------------------------------------
+// It is not in OXS (oxsMirrorAllowed), so this note is how anyone hears of it. Until today that hung on the AI
+// calling its hand-over as well as opening the ticket: on 6 Dec the chat's 255-1477-26 paged nobody, and on 23 Dec
+// a debt call's 255-1509-26 did not either. The note goes where every hand-over goes: the tenant's WhatsApp chat,
+// or, for a call from a number with none, the Voice inbox.
+//
+// The WhatsApp bot and the incoming agent are told to page Collections themselves, so they get 25 seconds first
+// (the bot's own note came 6, 7 and 9 seconds after its December payment tickets) and this stays silent if they
+// did. The debt agent's tool pages for other things (a bank transfer, a flat that is not theirs), so its ticket is
+// told at once, always; the same words twice are one note in "Hand to a person".
+const MONEY_NOTE_WAIT_MS = 25_000;
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+type MoneyTicket = {
+  reference: string; description: string; building: string; unit: string | null;
+  name: string | null; phone: string | null; owed: number; reason?: "payment" | "billing";
+};
+
+/** Whether Collections was told of a money matter by the agent itself: on this call, or in this chat. */
+async function collectionsTold(ctx: CallContext, phone: string, openedAt: number): Promise<boolean> {
+  try {
+    if (channel(ctx) !== "whatsapp") {
+      const { data } = await db.from("call_outcomes").select("id")
+        .eq("interaction_id", await interactionId(ctx))
+        .in("transfer_reason", ["payment", "billing", "bank_transfer"]).limit(1);
+      return !!data?.length;
+    }
+    const admin = Deno.env.get("CHATWOOT_API_TOKEN") ?? "";
+    const conv = admin ? await chatwootConversationFor(admin, phone, "", false) : null;
+    if (!conv?.ok) return false;
+    const c = await cw(admin, "GET", `/conversations/${conv.convId}`);
+    return c.status < 300 && moneyTold(c.j, openedAt, Date.now());
+  } catch (e) {
+    console.error("money ticket: could not read whether Collections knows", String(e).slice(0, 120));
+    return false;
+  }
+}
+
+/** Run it with background(): it can wait, and nothing here may hold or fail the tool's answer. Never throws. */
+async function tellCollections(ctx: CallContext, t: MoneyTicket): Promise<void> {
+  try {
+    const phone = String(t.phone ?? "").trim();
+    if (isProbeCall(ctx.callId) || TEST_PREFIXES.some((p) => phone.startsWith(p))) return;
+    const chat = channel(ctx) === "whatsapp", debt = isDebtAgent(ctx);
+    // A call that names no agent of ours is a probe (isIntake says why), and a probe pages nobody.
+    if (!chat && !debt && !isIntake(ctx)) return;
+    const openedAt = Date.now();
+    if (!debt) {
+      await pause(MONEY_NOTE_WAIT_MS);
+      if (await collectionsTold(ctx, phone, openedAt)) return;
+    }
+    const note: VoiceNote = {
+      call_id: ctx.callId, phone, building: t.building, unit: t.unit ?? "",
+      identifier: voiceIdentity(ctx.callId), label: await voiceLabel(t.building, t.unit),
+      reason: t.reason ?? moneyNoteReason(t.description), department: "collections",
+      description: moneyNoteText({ who: t.name, description: t.description, reference: t.reference,
+                                   owed: t.owed, debtCall: debt }),
+      source: "tool", name: t.name ?? "",
+      ...(chat ? { channel: "whatsapp" as const } : {}),
+    };
+    let told = await voiceNote(note);
+    if (!told) {
+      await pause(MONEY_NOTE_WAIT_MS);
+      told = await voiceNote(note);
+    }
+    if (told) console.log("money ticket", t.reference, "told to Collections");
+    else console.error("money ticket", t.reference, "NOT told to Collections");
+  } catch (e) {
+    console.error("money ticket", t.reference, "NOT told to Collections", String(e).slice(0, 160));
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -2816,44 +2902,14 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
       }
       console.log("payment link ticket", sent ? "resolved" : "open", t.reference, last4);
 
-      // Into OXS as well, on the same two gates as open_request -- 27 Sep, the
-      // owner: *"when i open a ticket it should be put inside in oxs"*. Five of
-      // the seven tickets raised from the allow-listed tester came through HERE
-      // and not one of them reached OXS: only open_request knew how to mirror,
-      // so the mirror read as broken when it was merely absent from this path.
-      //
-      // ONLY THE OPEN ONE, and this is a decision rather than an oversight.
-      // `sent` files a RESOLVED row -- the link is already on the resident's
-      // phone and there is nothing for a dispatcher to do. OXS has no status on
-      // create, so mirroring that row would put a finished job into their queue,
-      // which is the noise that got the mirror switched off on 26 Aug. The open
-      // row is the opposite: it exists precisely because a person has to send
-      // the link by hand.
-      //
-      // The address comes back from matchBuilding rather than from `r.building`
-      // so the id and the string are one lookup and cannot disagree --
-      // oxsReportedBy() matches the reporter on that exact string, and a
-      // near-miss there costs the name on the call.
-      // Never for a probe (10 Nov): a test of this tool must not write into OXS.
-      //
-      // 3 Dec (Homies' report on a test debt call, then the owner: "go ahead and
-      // fix all of them"): this call passed no type, and since 24 Nov the mirror
-      // admits any reporter by type alone (OXS_MIRROR_TYPES, every type), so a
-      // call with none was left out unless the number was on the old phone list.
-      // It now passes what the row is (payment), the channel, the tenant's name
-      // and the number to call back, as open_request does.
-      if (!sent && !isProbeCall(ctx.callId)) {
-        const m = await matchBuilding(r.building);
-        if (m.status === "found") {
-          await oxsMirror(String(m.building.id), description, unit || null,
-                          String(t.reference), String(t.id), String(r.phone),
-                          unit || null, String(m.building.address),
-                          String(r.full_name ?? "").trim() || null, String(r.phone),
-                          "payment", channel(ctx));
-        } else {
-          console.log("payment link ticket not mirrored: building", m.status, t.reference);
-        }
-      }
+      // A link that did not go is a job for a person, and since 23 Dec that is Collections in the tenant's own
+      // chat (tellCollections), where they can send it, and not a call in OXS: from 27 Sep it went there, and from
+      // 3 Dec (chat #142) with its type and the tenant's name, until Homies asked for every money matter in the
+      // chat. A link that did go leaves nothing to do, so nobody is paged. Never for a probe or a test number.
+      if (!sent) background(tellCollections(ctx, {
+        reference: String(t.reference), description, building: String(r.building ?? ""), unit: unit || null,
+        name: String(r.full_name ?? "").trim() || null, phone: String(r.phone), owed: 0, reason: "payment",
+      }));
       return { reference: String(t.reference) };
     };
 
@@ -4087,7 +4143,10 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     // `dialled`. The comment above was right about the intent and the code did
     // not enforce it: nothing checked that the context belonged to this caller.
     const said = (dialled(ctx) ? ctx.building : "") || args?.building || "";
-    const type = args?.type ?? "other";
+    // A TICKET ABOUT MONEY IS FILED AS ONE, whatever the agent called it (23 Dec). A debt call's question about a
+    // special payment came in as `complaint` and went into OXS with the faults; the type is what keeps a ticket out
+    // of OXS (oxsMirrorAllowed) and pages Collections (tellCollections). The rule is isMoneyTicket, teamnote.ts.
+    const type = isMoneyTicket(args?.type, args?.description) ? "payment" : args?.type ?? "other";
 
     // The address as WE write it, when what was said resolves to a building we
     // manage. Added 13 Aug alongside `verify_address`.
@@ -4276,6 +4335,13 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
       }
     }
 
+    // Collections hears of a ticket about money by itself (23 Dec), after the tool has answered.
+    const tell = (reference: string) => background(tellCollections(ctx, {
+      reference: String(reference), description: String(args.description), building, unit: unit ?? reporterFlat,
+      name: reporterName, phone: reporterPhone(ctx) ?? givenPhone,
+      owed: dialled(ctx) ? Number(ctx.amount) || ctx.charges.reduce((s, c) => s + (Number(c.amount) || 0), 0) : 0,
+    }));
+
     // --- The duplicate guard ------------------------------------------------
     //
     // Same place, same kind of fault, still open, opened in the last 30 minutes
@@ -4336,6 +4402,8 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
           .eq("id", dupeRow.id);
         // The new facts reach its OXS call too, when it has one (28 Nov).
         oxsNotesLater(dupeRow.id, ctx);
+        // And Collections, for a money matter raised again on the phone. In the chat they read it themselves.
+        if (type === "payment" && channel(ctx) !== "whatsapp") tell(dupeRow.reference);
       }
       // 5 Nov, live (execution 155838): with a fresh memory, the bot got
       // `duplicate: true` back and still wrote "פתחתי קריאה … 255-1391-26",
@@ -4406,9 +4474,12 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     // Scoped by the marker the backstop writes and nothing else does. Matching
     // on the row's shape — no type, needs_review, emergency — would also catch
     // a genuinely separate emergency ticket somebody had filed by hand.
+    //
+    // Never by a ticket about money (23 Dec): that is another matter, and it does not go into OXS, so it would
+    // take the emergency out of there with it.
     const iid = await interactionId(ctx);
     let stub: any = null;
-    if (iid) {
+    if (iid && type !== "payment") {
       const { data: found } = await db.from("requests")
         .select("id,reference,description")
         .eq("interaction_id", iid)
@@ -4496,6 +4567,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
                       reporterFlat, building,
                       reporterName, reporterPhone(ctx) ?? givenPhone, type, channel(ctx));
     }
+    if (type === "payment") tell(data.reference);
 
     // The photos this phone sent in the last hour belong to this ticket. The
     // count goes back as a fact the model may use, not a line it must say.
