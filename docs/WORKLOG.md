@@ -11,6 +11,15 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### The test page for the move is up, and its hand-over link is with the owner (the owner: "ok go put up the test page first"), 10:24-10:32 UTC
+- **Made:** a small Vercel project, `move-test-2312`, on TheSuperShyy's free plan, with no client name and no data on it. It has the dashboard's protection setting and Node version, one normal setting and one Sensitive one. Its page `/api/status` gives the deployment's id and says whether each setting is there. At 10:29 UTC it answered 200, both set.
+- **The hand-over link:** made at 10:29 UTC, good for 24 hours. Whoever opens it can take the project, so it went to the owner in the chat and is not written here. Making it changed nothing: the project is still in our account and the page answers.
+- **The watcher:** `watch.py` in the session's scratchpad (`movetest/`) reads the page every second and asks every 3 seconds whether the project is still in our account. It ends ten minutes after the project has left. Proved first: quiet on the good page, it saw a pretended move, and a dead address counted as bad. A drop of our own internet is counted apart.
+- **What the test decides:** the address stays the same, no second goes unanswered, no Vercel login appears on the page, and the Sensitive setting still reads as set. If one fails, the dashboard is not moved this way.
+- **Not shown by it:** whether a new build on the other account still gets the Sensitive setting, because the page keeps running the build it has.
+- **Needed for the real move, not on the earlier list:** a Vercel key made on the Clix account, for `.env`. Ours reaches only TheSuperShyy's projects, so without it the dashboard's settings and builds cannot be read or changed from here after the move.
+- The live dashboard, the repo and the import were not touched.
+
 ### Can the project move to ClixTeam579's GitHub, and the dashboard to the Vercel Pro there, with no downtime? Yes, if one small test passes first; checked only, nothing changed (the owner: "can we transfer this project to clixteam579 github i dont want a downtime tho is that possible since on the clixteam579 vercel is on pro"), 10:00-10:30 UTC
 - **What does not depend on either:** the WhatsApp bot (n8n and Chatwoot on the VPS), the calls (Vapi) and the Dialer's sending (Supabase). GitHub runs the OXS imports, the checks and the deploys. Vercel runs only the dashboard.
 - **GitHub:** TheSuperShyy starts the transfer and ClixTeam579 accepts it from an email within one day. Issues, PRs, history and the saved keys go with the repo. The old address redirects for as long as nobody makes a new repo called homies on the old account. The name is free on ClixTeam579 (read 10:18 UTC). GitHub's page does not mention the rule on `main`, the schedules or the installed apps, so these are read again after the move.
