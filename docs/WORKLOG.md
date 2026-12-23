@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### The test page moved to the Clix Vercel and kept its address (the owner: "ok done i pressed transfer, check it now"), 10:38-10:42 UTC
+- **The move:** gone from our account at 10:38:16 UTC. `move-test-2312.vercel.app` answered 200 on every check before, during and after it so far, one check a second, with the same deployment and both settings, the Sensitive one too. The watcher runs to 10:48 UTC; its last line has the totals.
+- **No Vercel login on the page.** The second address, the one with the account's name in it, asks for a Vercel login, as the dashboard's does today. Nothing of ours uses that kind of address (searched on `main` and here).
+- **So the dashboard can go the same way.** Still not shown: a new build on the Clix account getting the Sensitive settings. That can be tried on the test page once there is a Vercel key from that account.
+- **Next, each on the owner's go:** the repo, then the import's key and address between two hourly runs, then the dashboard. The live dashboard, the repo and the import are unchanged (dashboard 200, import of 10:17 UTC a success).
+
 ### The test page for the move is up, and its hand-over link is with the owner (the owner: "ok go put up the test page first"), 10:24-10:32 UTC
 - **Made:** a small Vercel project, `move-test-2312`, on TheSuperShyy's free plan, with no client name and no data on it. It has the dashboard's protection setting and Node version, one normal setting and one Sensitive one. Its page `/api/status` gives the deployment's id and says whether each setting is there. At 10:29 UTC it answered 200, both set.
 - **The hand-over link:** made at 10:29 UTC, good for 24 hours. Whoever opens it can take the project, so it went to the owner in the chat and is not written here. Making it changed nothing: the project is still in our account and the page answers.
