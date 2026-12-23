@@ -1626,6 +1626,10 @@ daily backstop (`47 2 * * *`, PR #50).
   - Changing the token means updating `.env` and the vault's
     `github_dispatch_token`. The /sync page's Run now would need one on Vercel
     too, as `GITHUB_DISPATCH_TOKEN`; there is none (23 Dec), so it is not shown.
+  - A run can end as a failure with no failed step (23 Dec, 05:17 UTC): GitHub's
+    own "internal error", which only the job's annotations say
+    (`gh api repos/ClixTeam579/homies/check-runs/<job id>/annotations`). The next
+    hour's run makes up for it.
   - The key belongs to the repo's owner. If the repo moves to another account,
     the import stops until a key made there is in place and the job's address in
     pg_cron is changed (done for ClixTeam579 on 23 Dec, between two runs).

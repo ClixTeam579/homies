@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### The first real money question since the fix reached Collections in the chat, and the 23 Dec report (the owner: /reporter today), 13:44-13:55 UTC
+- **A debt call, 12:24 UTC:** the tenant asked for a proper document about a special payment for the building's cameras. The request (255-1512-26, type `payment`) stayed out of OXS. The function logged "told to Collections" at 12:24:07, and the note with Collections' mention was in the tenant's own chat a second later, the chat open again and given to Collections.
+- **Homies took it from there:** at 13:25 UTC they wrote to the tenant in the chat, noted that they had sent it by email and SMS, and closed the chat. Not seen yet: a money question from WhatsApp or the incoming line.
+- **The imports since the move:** 11:17, 12:17 and 13:17 UTC, all a success. The 05:17 run, hours before the move, ended as a failure with no failed step: "GitHub Actions has encountered an internal error when running your job". The 06:17 run was fine. One other run failed in the last seven days (21 Dec, 13:17 UTC), not looked into.
+- **The 23 Dec report** was given in chat: eight bullets and one "Will".
+
 ### The old, unused project "homies" is deleted from TheSuperShyy's Vercel (the owner: "why can i still see it in my vercel thesupershyy", then "ok go delete the old homies project"), 13:02-13:06 UTC
 - **What it was:** a project made on 9 Aug and linked to the repo's root, with no app folder set. Every push built it, and nothing used it. The dashboard is another project, `homies-dashboard`, on the Clix Vercel since 11:11 UTC.
 - **Looked at once more first:** no settings, no storage, no scheduled job, no code running, no address but `homies-fawn.vercel.app`, and nothing in our files names it. GitHub's rule on `main` asks only for our own `checks`, never for this project's build.
