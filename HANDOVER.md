@@ -17,6 +17,7 @@ appended to.
 > - **PR #82 is live since 11:43:20 UTC** (main 655fe69; "ok go merge it"): the new address in the Sync page, `scripts/vercel_deploy.py` and migration 046, the dashboard's first live build on the Clix account. No read failed through the switch. The way back is `dpl_GzCNzokJBVp3GgbWF3GZXaprHz61`.
 > - **Checked end to end 11:32-11:37 UTC, no fault found** (the dashboard in a real browser, the plan, GitHub's keys, the scheduled jobs, the function, n8n, the Dialer, Vapi's credit; WORKLOG 23 Dec).
 > - **The Dialer page was seen working behind the login** on the moved dashboard (real visits at 11:39 UTC, and at 11:47 UTC on the version of PR #82). After the merge the Dialer called at 12:12 UTC and the 12:17 import ended well. **Not seen yet:** an "OXS requests" run started by GitHub's own schedule at the new address (one comes every 5 to 7 hours; the last was at 10:03 UTC).
+> - **Still on TheSuperShyy, both GitHub and Vercel:** only the voice demo page, `homies-voice-demo` (a private repo of its own, last pushed 6 Sep). Nothing on this PC is missing from the repo on ClixTeam579 (checked 13:10 UTC).
 > - **Left over, harmless:** the test page `move-test-2312` in the Clix team, and the old import key on TheSuperShyy's GitHub.
 > - **Undo for the dashboard:** the same hand-over the other way (CONTEXT, "A Vercel project can change accounts").
 

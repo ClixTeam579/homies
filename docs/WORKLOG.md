@@ -17,6 +17,7 @@ conversation that produced it.
 - **Deleted at 13:03:26 UTC, by its id.** It is the only one of the account's 28 projects that went. `homies-voice-demo` and the rest stay.
 - **After it:** three rounds over the dashboard's nine pages, all 200. Its project on the Clix account has the same live build and its ten settings. The old address answers 404 now, for files such as `/CONTEXT.md` too, which it gave out before (public on GitHub anyway).
 - **The two things still being watched after the merge went well:** the Dialer's call at 12:12:27 UTC (no answer), and the hourly import of 12:17:01 UTC, a success. Only the first "OXS requests" run by GitHub's own schedule is still to come.
+- **"so everything is on the clixteam579 github right now correct", checked on both accounts:** yes for the project itself, with all 59 branches, and no commit on this PC is missing there. The one Homies repo left on TheSuperShyy's GitHub is `homies-voice-demo`, the voice demo page (private, last pushed 6 Sep).
 
 ### LIVE 11:43:20 UTC: PR #82, the dashboard's first live update built on the Clix account (the owner: "WHAT WILL HAPPEN IF WE MERGE THAT", "ok go merge it"), 11:39-11:46 UTC
 - **Merged 11:42:38 UTC** (main 655fe69, squash). The checks on `main` passed, and the function was not deployed again because nothing in it changed.
