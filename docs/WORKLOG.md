@@ -16,7 +16,7 @@ conversation that produced it.
 - **Vercel built it in team `clix7` from 11:42:43 to 11:43:20 UTC and switched the link by itself:** `dpl_ENw4zaZVsYHAkH7yxBt5KqrjRgG2`, all ten settings in it. The version before, `dpl_GzCNzokJBVp3GgbWF3GZXaprHz61`, is kept for a way back.
 - **No downtime:** read every second through the switch, 111 times from this PC and 114 from Supabase's servers, all good. None of the 237 requests in Vercel's log since the merge failed.
 - **In a real browser after it:** the login page, a made-up sign-in refused, both reviewers' pages, no error.
-- **A page behind the login has been seen on the moved dashboard:** someone in the Philippines opened the Dialer from 11:39 UTC, and it loaded with its data, no error. That was the version before the merge. A watcher waits for the first login on the new one.
+- **A page behind the login has been seen on the moved dashboard:** someone in the Philippines opened the Dialer from 11:39 UTC, and it loaded with its data, no error. That was the version before the merge. On the new one, the first real login came at 11:47:55 UTC, and the Dialer opened with no error.
 - The worktree `D:/work/Homie-move` is removed; the branch stays, like the others.
 
 ### Everything checked end to end after the two moves, no fault found (the owner: "JUST MAKE SURE EVERYTHING WORKS PROPERLY"), 11:32-11:37 UTC
