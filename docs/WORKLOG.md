@@ -11,6 +11,16 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### TESTED, NOT LIVE: Michael no longer asks twice, tried on the very moment it happened (the owner: "test it first"), until 15:25 UTC
+- **How:** not another call. Both test calls heard the tenant right, so they could not show it. Vapi's evals hand the AI a set conversation and take its next turn, so it got Yonatan's call up to the misheard word, with the test flat's details in it, on two throwaway copies: the live wording and the new one. Their servers point nowhere, the tools' answers are faked, and both are deleted.
+- **The live wording asked again in 4 answers of 5,** almost in the words the tenant heard on 22 Dec ("רק כדי שאדע בדיוק, התכוונת שתשלם בימים הקרובים?"). So the replay shows the fault itself.
+- **The new wording:** 3 of 3 saved "בימים הקרובים" at once, so he understood the misheard word, and after the save 3 of 3 went on without asking.
+- **The other side of it holds:** a tenant who only says "I'll pay", and not when, is not taken for a promise, 6 of 6. He asks when, or offers the link.
+- **Cost:** $0.57 for the 17 answers, on Yariv's Vapi credit. The first answer on a new copy is 6 cents and the next ones 1.3. I had expected a cent each, saw 19 for the first three, and ran the rest one after another with a hard stop.
+- **Kept as `scripts/vapi_replay_debt.py`:** free without `--run`, stops itself at $0.40.
+- **Left for the first real calls:** the seconds of silence, and the short "יום טוב, ולהתראות." from the hang-up tool (the longer line came out whole on test call 1).
+- **Waits for the owner's go to put it live.**
+
 ### TESTED, NOT LIVE: two test calls of the new ending of the debt calls (the owner: "ok go run the test call"), 14:33-14:50 UTC
 - **The calls:** simulated, on a throwaway copy of the debt agent, for the test flat. 14:33 and 14:39 UTC, $0.59 for both, on Yariv's Vapi credit. The copies are deleted. These were the two the owner agreed to.
 - **Call 1, ended by the hang-up tool:** one whole goodbye, once, and nobody cut off. Two faults showed. He offered the link first and saved the promise only at the goodbye, so "תודה, אני רושם את זה" came after "no, that's all". And after "בסדר גמור." he was silent for 2.6 seconds.
