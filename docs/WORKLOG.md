@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### LIVE 11:43:20 UTC: PR #82, the dashboard's first live update built on the Clix account (the owner: "WHAT WILL HAPPEN IF WE MERGE THAT", "ok go merge it"), 11:39-11:46 UTC
+- **Merged 11:42:38 UTC** (main 655fe69, squash). The checks on `main` passed, and the function was not deployed again because nothing in it changed.
+- **Vercel built it in team `clix7` from 11:42:43 to 11:43:20 UTC and switched the link by itself:** `dpl_ENw4zaZVsYHAkH7yxBt5KqrjRgG2`, all ten settings in it. The version before, `dpl_GzCNzokJBVp3GgbWF3GZXaprHz61`, is kept for a way back.
+- **No downtime:** read every second through the switch, 111 times from this PC and 114 from Supabase's servers, all good. None of the 237 requests in Vercel's log since the merge failed.
+- **In a real browser after it:** the login page, a made-up sign-in refused, both reviewers' pages, no error.
+- **A page behind the login has been seen on the moved dashboard:** someone in the Philippines opened the Dialer from 11:39 UTC, and it loaded with its data, no error. That was the version before the merge. A watcher waits for the first login on the new one.
+- The worktree `D:/work/Homie-move` is removed; the branch stays, like the others.
+
 ### Everything checked end to end after the two moves, no fault found (the owner: "JUST MAKE SURE EVERYTHING WORKS PROPERLY"), 11:32-11:37 UTC
 - **The dashboard in a real browser with an empty profile:** the login page and both reviewers' pages load whole, no file failed and no page error. A made-up sign-in was refused by the sign-in server with its message on the page. The live version still holds all ten settings.
 - **The Clix plan:** Pro, active, not a trial, paid until 20 Jan 2027, nothing blocked, and no spending limit seen that would pause a site.
