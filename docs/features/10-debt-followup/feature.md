@@ -32,7 +32,7 @@ it is in [context.md](context.md). This file is the contract around it.
 | `log_promise_to_pay` | they give a date | invent or round the date |
 | `request_standing_order` | they say yes, once per call | fire after a decline |
 | `log_disputed_payment` | they claim to have paid | be accompanied by a payment link |
-| `open_request` | they raise a maintenance issue | be claimed in speech before the call actually runs |
+| `open_request` | they raise a maintenance issue, or accept a request about a money question (type `payment` since 23 Dec: Collections is told in their chat, and it never goes into OXS) | be claimed in speech before the call actually runs |
 | `flag_not_handed_over` | keys not received / protocol unsigned | be reversible by the agent |
 | `transfer_to_human` | reasons: `hardship`, `dispute`, `distress`, `language`, `not_understood`, `caller_request` | — |
 | `log_call_outcome` | every call, always | omit the highest posture reached |

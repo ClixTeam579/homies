@@ -199,6 +199,11 @@ carries every spoken line and every tool call; when the bot's lines say the
 team knows or promise a call-back and no `notify_team` ran, the Edge Function
 posts the same note with `source: backstop` from the caller's own turns.
 
+**A ticket about money (23 Dec).** Code tells Collections about it, on every channel
+(`tellCollections`, debt-tools): through this same workflow, in the tenant's WhatsApp chat.
+`channel: whatsapp` in the body means the matter came up in the chat itself, so the note says to
+answer there and does not say the tenant phoned; with no `wa_conv_id` it does nothing.
+
 ## Data
 
 Chatwoot, account 2: labels `handover`, `handover-collections`,

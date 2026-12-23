@@ -11,13 +11,33 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### LIVE 08:55-09:02 UTC: a request about money goes to Collections in the chat, from every channel, and never into OXS (the owner: "ok lets fix that and make sure this wont happen again i think this happened more than once"), 08:30-09:15 UTC
+- **It had happened more than once.** Of our 184 tickets, 6 about money are in OXS: one test (255-1385-26), four from WhatsApp before PR #80 (255-1463, 1477, 1494 and 1501-26, of 2, 6, 16 and 20 Dec), and this morning's. On 6 Dec the bot opened 255-1477-26 and never called its hand-over, so nobody was told.
+- **Why the fix of 21 Dec missed this one:** it looked at one label on one channel. The debt agent had no label for money, so it said `complaint`. And Collections only ever heard when the AI called its hand-over as well as opening the ticket.
+- **The function (PR #81, main 489d15a, debt-tools v201, deployed 08:55:34 UTC):**
+  - `isMoneyTicket` (`teamnote.ts`): a complaint, `other` or a ticket with no type is read by its words, and one about money is filed as `payment`. The ten fault types stay faults, whatever else they mention.
+  - `oxsMirrorAllowed`: `payment` never goes in, from any channel or reporter.
+  - `tellCollections`: code writes the note, into the tenant's own chat, the way every hand-over goes. A debt call's goes at once. The chat and the incoming line get 25 seconds first, because those agents are told to page the team themselves (the bot's own note came 6, 7 and 9 seconds after its December payment tickets), and nothing is written if they did.
+  - A payment link a debt call could not send is told to Collections the same way, and no longer goes into OXS. This turns around 3 Dec (#142).
+- **n8n, "Homies — Voice team note" (08:49:56 UTC):** takes `channel: whatsapp`, so the note on a chat's own ticket does not say the tenant phoned. With no chat to write in, it does nothing.
+- **The debt agent (09:02:29 UTC, `vapi_sync.py debt --keep-voice --apply`, nobody on the Dialer's line):** `open_request` has a `payment` type that says what counts as one. The compare said 2 differences before, both that type, and 0 after. The prompt is the same, and so is when he opens a request.
+- **Checked:**
+  - The rule, read only, on all 4,221 tickets on file: of our own it takes this morning's and no other complaint. Of Homies' own 1,108 with a loose label it picks 25, nearly all of them about money.
+  - 22 new tests, `scripts/check_money_ticket.test.ts`.
+  - The sandbox function, five calls with every write faked: the money complaint, the chat's payment ticket and the unsent link never tried OXS, and each tried its note. The cleaning and the light still went to OXS, with no note.
+  - One real run of the n8n change into the sandbox chat (205 and 206): both notes arrived, tagged שירות וגבייה.
+  - One simulated debt call replaying this morning's (run `6825e392`, $0.23 on Michael's side, the copy deleted). Asked what the special payment was for, he offered a request, opened it on the yes, type `payment`, and gave its number.
+- **On live since:** 255-1510-26 (09:00 UTC), the record of a link a debt call did send, stayed out of OXS and paged nobody, as it should. No money question has come up on a real call or chat yet. The function's log line for one is "money ticket … told to Collections", and "NOT told" if it fails.
+- **Left alone:** this morning's 255-1509-26 is still only in OXS (255-32014-26), where the team saw it; nothing was written into Chatwoot for it. Standing-order requests keep their email path. The incoming line's own `payment` text is narrower than the debt agent's; the rule that reads the words covers it.
+- **Undo:** revert PR #81; `local/voice-note-live-23dec-before-money.json` and `local/vapi-debt-live-23dec-before-money.json`.
+
 ### A payment question from a debt call landed in OXS and not in the chat (the group, 08:02 UTC: "אני חושב שכדאי שקריאות שירות בנושא שירות כספים ייפתחו בצ'אט שיהיה מרוכז במקום אחד, ולא באוקס"; the owner: "what happened here"), read only, 08:15-08:25 UTC
-- **The call** (Dialer, 07:50-07:52 UTC, 148 s, לוינסקי 61): Michael named a special payment of 1,000 NIS for the lobby renovation. The tenant did not know it, never got the meeting's minutes, and asked for photos and a breakdown, because this is the third or fourth special payment. Michael said the tenant should get that before paying, offered to open a request so someone gets back to them, and the tenant said yes.
+- **The call** (Dialer, 07:50-07:52 UTC, 148 s): Michael named a special payment of 1,000 NIS for the lobby renovation. The tenant did not know it, never got the meeting's minutes, and asked for photos and a breakdown, because this is the third or fourth special payment. Michael said the tenant should get that before paying, offered to open a request so someone gets back to them, and the tenant said yes.
 - **Why a service call:** `open_request` is the debt agent's only way to open a request. Its types have no payment, so it was filed as `complaint` (255-1509-26, voice, open). `transfer_to_human` has no reason for a question about a charge, and the prompt says a dispute is not handed to the team.
 - **Why OXS:** `OXS_MIRROR_TYPES` holds every type since 24 Nov, complaint included, so it became 255-32014-26 there. PR #80 (21 Dec) stops only type payment on WhatsApp; this was a phone call and a complaint.
 - **Why not the chat:** `teamnote.ts` counts `open_request` as handled (`ALREADY_HANDLED`), so Collections was not paged for "someone will get back to you". Chatwoot has no contact with this number, and no chat had any activity after 07:45 UTC (the same search finds a known number).
 - **How many:** of the 15 requests phone calls opened since 24 Nov, this is the only one about money that went into OXS.
-- **Proposed, not built:** on a debt call, a question or complaint about a charge goes to Collections in the chat with what the tenant asked for, never into OXS; faults still go to OXS. It also turns around 3 Dec (#142), when a payment link the call could not send was made to reach OXS: that ticket would go to the chat too.
+- **Proposed:** money goes to Collections in the chat and faults still go to OXS. Built and live the same morning, the entry above.
 
 ## 2026-12-22
 
