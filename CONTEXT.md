@@ -1623,25 +1623,29 @@ daily backstop (`47 2 * * *`, PR #50).
     old one, `GITHUB_DISPATCH_TOKEN` (TheSuperShyy), is refused since the move.
   - To test a token without starting an import, dispatch a branch that does not
     exist: 422 "No ref found" means it may start jobs, 403 means it may not.
-  - Changing the token means updating `.env`, the vault's
-    `github_dispatch_token` and, for the /sync page's Run now, Vercel.
+  - Changing the token means updating `.env` and the vault's
+    `github_dispatch_token`. The /sync page's Run now would need one on Vercel
+    too, as `GITHUB_DISPATCH_TOKEN`; there is none (23 Dec), so it is not shown.
   - The key belongs to the repo's owner. If the repo moves to another account,
     the import stops until a key made there is in place and the job's address in
     pg_cron is changed (done for ClixTeam579 on 23 Dec, between two runs).
-- **A Vercel project can change accounts and keep its `vercel.app` address (tried
-  23 Dec).** Vercel's docs don't say so, so a throwaway page with the dashboard's
-  settings went from TheSuperShyy's free plan to the Clix account by a hand-over
-  link (`POST /projects/{id}/transfer-request`, opened at
-  `vercel.com/claim-deployment`). The address, the running page and both its
-  settings, a Sensitive one included, held at one check a second.
-  - Whoever opens such a link can take the project: it goes to the owner in the
-    chat, never into a file here.
-  - `VERCEL_ADMIN_KEY` reaches only TheSuperShyy's projects, so a project that has
-    moved needs a key made on its new account.
+- **A Vercel project can change accounts and keep its `vercel.app` address (23 Dec:
+  a test page first, then the dashboard).** Vercel's docs don't say so. The old
+  account makes a code (`POST /projects/{id}/transfer-request`) and the new one
+  accepts it (`PUT /projects/transfer-request/{code}`, or the link
+  `vercel.com/claim-deployment`). It takes seconds. The id, the address, the
+  running build, older builds, the Git link and every setting go along, Sensitive
+  ones included. The request log does not, and the build machine becomes the new
+  plan's default.
+  - Whoever holds the code can take the project: it goes to the owner in the
+    chat, never into a file or a log here.
+  - The dashboard is in the Clix team `clix7` (Pro) since 23 Dec, 11:11 UTC, read
+    and changed with `VERCEL_CLIX_TOKEN`. `VERCEL_ADMIN_KEY` reaches only
+    TheSuperShyy's projects.
+  - A Sensitive setting cannot be read back. To compare one, a throwaway preview
+    build hashes its settings and prints only same, different or missing.
   - The address with the account's name in it asks for a Vercel login, before and
     after. Nothing of ours uses it.
-  - The repo moved to ClixTeam579 on 23 Dec. The dashboard is still on
-    TheSuperShyy's Vercel; its move is the owner's next go.
 - **OXS fields are not always strings.** From 2 Dec one building's `number`
   came as a number. `.strip()` on it stopped the tenant import in three runs in
   a row, and nothing was written. Read OXS fields through `str()`. A buildings failure does not stop those two, and
@@ -3273,7 +3277,8 @@ The owner's figure is the price; anything else is measured or a list price, and 
 - **VPS (Hostinger KVM 2, n8n + Chatwoot): $24.49 a month.** The owner gave this figure ("BUT VPS COST LIKE"). Hostinger's 2-year list price ($8.99, renewing at $14.99) is not what we pay.
 - **OpenRouter and Vapi are usage.** Read them, don't remember them. OpenRouter: `/api/v1/key` usage_monthly ($32.49 for 1-21 Dec, about $34 a month in mid-November). Vapi: the `/call` list's cost on Yariv's account ($6.34 in 8-21 Dec, of which $1.00 was simulations). Vapi keeps only 14 days.
 - **Cartesia is the client's own account,** so it costs $0 per call to us (Vapi shows voice $0). $5 a month is Pro, the least a voice-cloning plan costs; their real plan is not on file.
-- **$0:** Supabase (free plan), Vercel (Hobby, team `thesupershyys-projects`, read with `VERCEL_ADMIN_KEY`), n8n and Chatwoot (self-hosted on the VPS). No domain is paid for.
+- **$0:** Supabase (free plan), n8n and Chatwoot (self-hosted on the VPS). No domain is paid for.
+- **Vercel: nothing extra so far.** The dashboard left the free plan on 23 Dec for the Clix account's Pro team (`clix7`), a plan Clix already has. A build there is about a cent (35 seconds on 4 cores at $0.0035 a CPU minute, vercel.com/pricing, 23 Dec), out of the plan's $20 monthly credit. Every push builds one, 8 to 14 a day this week.
 - **Confirmed from Hostinger's billing API** (`/api/billing/v1/subscriptions`, `HOSTINGER_API_KEY`, 21 Dec): one subscription, KVM 2, $24.49 a month, monthly, auto-renewed, server `srv1879140.hstgr.cloud`. Nothing else is on that account, so no domain.
 - **Also on our side, not in the sheet:** Brevo, Chatwoot's email relay (only an SMTP key in `.env`, so the plan cannot be read; the free plan covers it), and GitHub (repo owned by ClixTeam579 since 23 Dec, TheSuperShyy before; Actions free while it is public). Unknown: whether Zadarma (18 Oct, "we have zadarma now") still bills a number, and the owner's Grok plan used for the test chats. Not ours: Make (the client's), Omnitelecom, Meta's template charges (Homies' card), OXS.
 - **The backup in Yariv's Supabase (21 Dec):** `scripts/supabase_backup_to_yariv.py` copies live into `tfldjbwtghfgdwoyauio` on demand. It never copies the cron jobs, pg_cron or pg_net: those jobs call live's own functions every 15 s (the Dialer among them), so a backup that ran them would double-dial tenants. A count one or two rows short in `call_outcomes` or `dialer_calls` at the end is live moving on during the copy.
@@ -4572,7 +4577,7 @@ the reason for Claude-played runs is the owner's rule on OpenRouter credit, not 
       - **Supabase's function logs since 23 Sep 2026:** `GET /v1/projects/<ref>/analytics/endpoints/logs` with `SUPABASE_ACCESS_TOKEN`. `logs.all` answers 410.
         - One table in ClickHouse SQL: `SELECT timestamp, event_message FROM logs WHERE source = 'function_logs'` (console) or `'function_edge_logs'` (requests). `source_name` is unknown, whatever the changelog says.
         - `iso_timestamp_start`/`_end` span at most 24 h.
-      - Vercel's `TOKOMNI_TOKEN` is sensitive, so it is changed by PATCHing its entry's value (`VERCEL_ADMIN_KEY`). It cannot be read back, only its `updatedAt`. Then production must build again (a merge to `main` does it).
+      - Vercel's `TOKOMNI_TOKEN` is sensitive, so it is changed by PATCHing its entry's value (`VERCEL_CLIX_TOKEN` since 23 Dec, team `clix7`). It cannot be read back, only its `updatedAt`. Then production must build again (a merge to `main` does it).
   - **List 2 stays on all the time,** so a new lead is rung at once, at any hour. Omni has no calling hours, so our side sends only in calling hours.
   - **Omni's three rules for List 2:**
     - It needs Play pressed once.
@@ -4619,7 +4624,7 @@ the reason for Claude-played runs is the owner's rule on OpenRouter credit, not 
     - **Writing the secrets and redeploying production are two separate goes (28 Oct).** The session's permission check let "set them" write the pair, then refused the redeploy as a production deploy of its own. The owner's next word, "try again", cleared the redeploy. A refused redeploy waits for its own go, or for Redeploy pressed in Vercel. It is never forced through with an empty push to `main`.
     - **Settled 8 Nov by Omni: the 404s were their wrong address and a dashboard token** (above). What follows is the hunt as it was. **Tokomni's 404 says nothing about the cause.** `{"error_msg":"404 Route Not Found"}` comes back for a made-up token, no token, a GET, and a real token with a campaign that does not exist (probed 29 Oct with requests that could insert nothing). Omni's document calls 404 "missing fields, invalid token". Only Omni's log or a request that succeeds tells the parts apart. The email asking Omni for that log is `local/omnitelecom/2026-10-29-api-404-email.txt` (29 Oct). The token and List 2 id in `.env` and `dashboard/.env.local` are exactly those of Omni's 27 Oct email (checked 29 Oct), so a 404 is never a copy mistake on our side. Any other path, the insert path without its trailing slash included, gets Cloudflare's 403 page, whatever the user agent. **On 2 Nov the Homies_Bot dialer's id got the same 404 (two presses), so neither id alone is the cause.**
     - **A press leaves one line in Vercel's request log, kept a few days (found 2 Nov).** It reads `dialer <masked number> <Tokomni's status> <agent> <external_id>`.
-      - Read it through `https://vercel.com/api/logs/request-logs?projectId=…&ownerId=<team>&deploymentId=…&startDate=…&endDate=…` with `VERCEL_ADMIN_KEY`.
+      - Read it through `https://vercel.com/api/logs/request-logs?projectId=…&ownerId=<team>&deploymentId=…&startDate=…&endDate=…` with `VERCEL_CLIX_TOKEN` (team `clix7` since 23 Dec; the log from before the move did not come along). One answer holds the newest 50 rows and `page` is ignored, so read in slices of 30 seconds and halve a full one. Status 0 is a request still being logged.
       - Vercel refuses `VERCEL_TOKEN` and `VERCEL_API` since at least 2 Nov. The runtime-logs API only streams new lines.
     - **Tokomni has no status API, and the page does not store presses.** Whether an accepted press rang and was answered shows only as a call on Yariv's Vapi (`scripts/tokomni_lead.py --check`, the last two hours). No call means nobody pressed, List 2 is stopped, or nobody answered.
     - **An answered dialer call lands in the dashboard's call log as outgoing (since v132, 29 Oct).** Vapi calls every call on 208 `inboundPhoneCall`, so `callDirection` in `route.ts` takes a dialer call by its `dialer-` name first, then Vapi's type, then the assistant for a web call. The tenant (`resident_id` from the router), the transcript and the summary come with it. Since 14 Dec (PR #68) the Calls page shows that tenant's name, building and flat, and a summary's Hebrew sentence only: Vapi's summary model (our `summaryPlan` prompt, Vapi's default model) twice wrote its English check of the prompt's rules first, and `dashboard/lib/summary.ts` takes it off on display; the stored summary is untouched. A ring nobody answers never reaches Vapi and leaves no row.

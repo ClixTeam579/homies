@@ -11,11 +11,25 @@ conversation that produced it.
 
 ## 2026-12-23
 
-### The repo's transfer to ClixTeam579 is started and waits for their yes (the owner: "ok go start the github transfer"), 10:42-10:47 UTC
+### The dashboard is on the Clix Vercel, at the same address (the owner: "ok go move the dashboard to clix vercel", "move but make sure the link stay the same so that we dont break anything just make sure its working 100%", "i put the vercel key in the env"), 11:04-11:31 UTC
+- **Moved 11:11:28-11:11:42 UTC,** by the same kind of hand-over as the test page: the code made with our key and accepted with the owner's new one (`VERCEL_CLIX_TOKEN` in `.env`, team `clix7`, Pro). The code was not printed or saved here.
+- **Read before it:** the ten settings, each the same as our own copy; no integration, cron, webhook, store or deploy hook; no project of that name on the Clix side. A new build of the test page on that account had kept its Sensitive setting's exact value, the question left open this morning.
+- **The same after it:** the project id, the address, the live build (`dpl_GzCNzokJBVp3GgbWF3GZXaprHz61`), the older builds for a rollback, the Git link and the ten settings. The values were compared by hash inside a preview build on the new account, 10 of 10 the same, and that build was deleted. Only the build machine changed, to Pro's default ("elastic").
+- **The address, read every second until 11:23:44 UTC:** 710 checks, one with no answer (the login wall, 11:14:13, ten seconds). It never reached Vercel, whose log has nothing between 11:14:13 and 11:14:24. 60 of 60 reads from Supabase's servers were answered, and none of the 630 requests in Vercel's log up to 11:21 failed.
+- **The live build reads our database from there:** `/review` shows its replies with its own key and nothing with a wrong one. The Sync page's list of imports still loads, through GitHub's redirect. Its "Run now" has no key on Vercel, so it was never shown and nothing broke there.
+- **Not seen: a page behind the login.** Nobody from Homies opened the dashboard in that time (last session 09:45 UTC), and no login was made to try it. The build and the settings are the ones that worked this morning.
+- **My log reader was wrong first.** Vercel gives the newest 50 rows and ignores `page`, so "no visits" and "it never reached Vercel" rested on less than a minute of log. Read again in short slices, both held.
+- **Updates arrive:** the previews of PR #82 were built from GitHub on the new account.
+- **The first hourly import from the new address:** started 11:17:01 UTC by the pg_cron job (GitHub answered 204), ended 11:29:44 UTC, a success in all its steps, with fresh rows in the database.
+- **PR #82** puts the new address in the Sync page, `scripts/vercel_deploy.py`, migration 046 and a comment of the import's workflow. CI is green. Not merged: the merge builds the live dashboard again, so it waits for the owner's go.
+- **Undo:** the same hand-over the other way, the code made with `VERCEL_CLIX_TOKEN` and accepted with `VERCEL_ADMIN_KEY`.
+- Files: HANDOVER (the top block, the pushes line, the Vercel line), CONTEXT (projects changing accounts, the import's key, costs, the two Dialer lines on Vercel).
+
+### The repo is on ClixTeam579's GitHub, and the import starts with a key made there (the owner: "ok go start the github transfer"), 10:42-11:04 UTC
 - **Started 10:43:26 UTC** from TheSuperShyy (GitHub answered 202). Nothing has moved until ClixTeam579 accepts from the email, within one day.
 - **Read before it:** public, 10 saved keys, the rule on `main` (check "checks", admins included, no reviews), 3 workflows active, 58 branches, open PRs #67 and #77, no webhooks, deploy keys or rulesets. A full backup copy and these answers are in the session's scratchpad (`ghmove/`).
 - **What uses the old address:** the pg_cron job `oxs-sync-dispatch`, the dashboard's sync page and its "run now", and `scripts/vercel_deploy.py`. No n8n workflow (18 read), no Edge Function and no other scheduled job does, and no workflow file has a condition on the owner.
-- **The new import key:** GitHub can pre-fill its form from a link, so the owner only picks the repo and presses Generate. The old one never expires, so the new one is asked for the same way. It goes into `.env` as `GITHUB_DISPATCH_TOKEN`, over the old value.
+- **The new import key:** GitHub can pre-fill its form from a link, so the owner only picks the repo and presses Generate. The old one never expires, so the new one is asked for the same way. It was to go into `.env` over the old value; the owner saved it as `GITHUB_TOKEN_CLIX`.
 - **Accepted 10:54:41 UTC.** Read again on the new account and compared: the saved keys, the rule on `main`, the workflows, the PRs, the Actions settings and the environments are the same. Of 58 branches only `feature/chatbot` differs, by its own newer commits. ClixTeam579 is admin, TheSuperShyy writes.
 - **The old address redirects** (web and API 301, 200 when followed), so the dashboard's sync page still reads the runs. This PC's `origin` is the new address, and a push was tried without sending.
 - **The key swap is prepared:** the vault's key and the job's address change in one transaction. It refuses while `.env` still holds the old key (tried).
