@@ -44,7 +44,7 @@ API = "https://api.vercel.com"
 
 PROJECT = "homies-dashboard"
 ROOT_DIR = "dashboard"
-REPO = "TheSuperShyy/homies"
+REPO = "ClixTeam579/homies"
 REPO_ID = 1323863006
 BRANCH = "main"
 
@@ -163,7 +163,7 @@ def main():
             if "github" in err(out).lower() or code == 403:
                 print("\nThe Vercel GitHub App probably cannot see a private repo.")
                 print("vercel.com/account/integrations -> GitHub -> Configure,")
-                print("grant access to TheSuperShyy/homies, then re-run.")
+                print("grant access to ClixTeam579/homies, then re-run.")
             sys.exit(1)
         existing = out
         print("created        %s" % out.get("id"))

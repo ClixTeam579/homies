@@ -7,7 +7,7 @@ import { IconAlert, IconInbox, IconOpenLink } from '@/components/icons';
 // already carries the Israel daylight-saving logic, and already knows the order
 // the three imports have to run in. This page is the window onto it, not a
 // second copy of it.
-const REPO = 'TheSuperShyy/homies';
+const REPO = 'ClixTeam579/homies';
 const WORKFLOW = 'oxs-sync.yml';
 
 type Run = {
