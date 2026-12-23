@@ -544,10 +544,11 @@ or on what model. "Who are you?" is not that question: it still gets "מיכאל
 A request for a person still goes to the team as the tools line says. Unlike WhatsApp and the phone line, there is no
 emergency case where he says it unasked, because the owner said only when asked.
 
-## 23 Dec — the ending: never a silent one, always a whole goodbye (built, NOT live yet)
+## 23 Dec — the ending: never a silent one, always a whole goodbye (built and tested, NOT live yet)
 
 Yonatan in the group, on the Dialer's call of 22 Dec, 16:36 UTC: *"תקשיב לשיחה שווה לדייק את מיכאל"*. The owner, on the
-three things wrong at its end: *"i think the ending should be the one we need to prioritize"*. The other two wait below.
+three things wrong at its end: *"i think the ending should be the one we need to prioritize"*, then *"ok go run the test
+call"*.
 
 **What a tenant heard.** On that call: his last words, 4.6 seconds of nothing, one bare "להתראות", the line dead. On the
 21 calls Michael ended 14-23 Dec the pause was 2.7 seconds in the middle, however good the goodbye after it, and on 10
@@ -560,15 +561,15 @@ of them the goodbye was only that bare word.
   are thrown away (20 Dec, 11:40 UTC: he wrote a whole goodbye, and the tenant heard "להתראות"), so the prompt's "in the
   same turn you hang up" never worked as written.
 
-**What changed, all of it in the tools (`scripts/vapi_tools.py`, `extra_tools` in `scripts/vapi_sync.py`). The prompt
-is the same.** Vapi speaks these lines by itself, a quarter of a second after the tool starts, as it does "רגע, אני רושם
-את זה" for a request since August. The tenant can talk over the first two.
+**What changed: a line on each of three tools** (`scripts/vapi_tools.py`, `extra_tools` in `scripts/vapi_sync.py`). Vapi
+speaks it by itself, a quarter of a second after the tool starts, as it does "רגע, אני רושם את זה" for a request since
+August. The tenant can talk over the first two.
 
 | Michael | is heard saying |
 |---|---|
 | saves a promise to pay (`log_promise_to_pay`) | "תודה, אני רושם את זה." |
-| saves how the call ended (`log_call_outcome`) | "בסדר גמור." |
-| hangs up (`endCall`) | "תודה רבה, יום טוב, ולהתראות." |
+| saves how the call ended (`log_call_outcome`) | "בסדר גמור, תודה רבה." |
+| hangs up (`endCall`) | "יום טוב, ולהתראות." |
 
 - The first two tools now wait for our answer (they were `async`), because Vapi says no such line for an async tool. Our
   answer takes 0.7 seconds, less than the line; 21 of 22 came inside 1.2, one took 5.5.
@@ -576,20 +577,37 @@ is the same.** Vapi speaks these lines by itself, a quarter of a second after th
   words ("תודה שהקדשת דקה, יום טוב, ולהתראות", 11 of the 21) stays as it was.
 - Not done on purpose: Vapi can hang up by itself once the outcome is saved, which is faster still. On 3 of 32 calls the
   tenant had more to say after that point and would have been cut off.
-- "רשמתי" is not in the line because Michael has never said it on a call; "אני רושם את זה" was heard right both times.
 
-### Waiting behind the ending: not asked twice, and five verbs that sound right to a man
+**And one sentence of the prompt, after the first test call.** "מי שנוקב בתאריך, התאריך נרשם, בלי שכנוע." became
+*"מי שאומר מתי ישלם, בתאריך או רק "בימים הקרובים", זה נרשם מיד, במילים שלו ולפני כל דבר אחר: בלי שכנוע, ובלי לשאול אותו
+על זה שוב, גם כשמילה הגיעה אליך משובשת ומובן למה הוא התכוון."* The tool's own description asks for the same moment. This
+is also the answer to the second fault of Yonatan's call: Michael had thanked the tenant, but "בימים" had reached him as
+"בתים", and he asked "just to be exact, did you mean you'll pay in the next few days?".
 
-- **He was asked again.** Michael thanked him, but "בימים" had reached him as "בתים", so he went on to ask "just to be
-  exact, did you mean you'll pay in the next few days?". Ready, to replace "מי שנוקב בתאריך, התאריך נרשם, בלי שכנוע." in
-  the prompt: *"מי שאומר מתי ישלם, בתאריך או רק "בימים הקרובים", שומע ממך מיד תודה קצרה, ובאותו תור זה נרשם במילים שלו: בלי שכנוע, ובלי לשאול אותו על זה שוב, גם כשמילה הגיעה אליך משובשת ומובן למה הוא התכוון."*
-- **He was spoken to as a woman.** The "התכוונת" of that question came out "hitkavant" (no "-ta" in the sound), and he
-  said it back in the feminine. The word was not in the voice's dictionaries. The five verbs that were missing are in
-  `scripts/cartesia_dicts.py`, and so is Michael's own "אני רואה", always a man's. Homies' voice account does not have
-  them yet.
+**Two test calls, 23 Dec, 14:33 and 14:39 UTC** ("ending" in `scripts/vapi_sim_debt_gender.py`, $0.59 together):
+1. With "בסדר גמור." and "תודה רבה, יום טוב, ולהתראות.", ended by the hang-up tool: one whole goodbye, nobody cut off. But
+   he saved the promise only at the goodbye, so "תודה, אני רושם את זה" came after "no, that's all", and "בסדר גמור." was
+   followed by 2.6 seconds of nothing. So the sentence above came in, and "תודה רבה" moved up: the thinking comes after
+   it now, and after a thank-you a pause is the tenant's turn.
+2. With the lines in the table: the promise saved the moment he said it, nothing asked again, and one goodbye, in his own
+   words ("תודה שהקדשת מזמנך. יום טוב. ולהתראות.").
+
+**The silence, honestly.** His first closing words came after 2.6 and 3.0 seconds. The old way would have been about 5.1
+and 3.9 on the same two calls. That is what any answer of his takes on a simulated call (2.2 seconds in the middle, by
+Vapi's log). On real calls it is 1.8, so that is what to expect there, against 2.7 until now. **Not seen yet:** any of this
+on a real call, and the short "יום טוב, ולהתראות." from the hang-up tool (call 1 had the longer line, and call 2 ended on
+his own words).
+
+### Waiting behind the ending: five verbs that sound right to a man
+
+**He was spoken to as a woman.** The "התכוונת" of that question came out "hitkavant" (no "-ta" in the sound), and the
+tenant said it back in the feminine. The word was not in the voice's dictionaries. The five verbs that were missing are in
+`scripts/cartesia_dicts.py`, and so is Michael's own "אני רואה", always a man's. Homies' voice account does not have them
+yet.
 
 Left as it is: at 0:20 the tenant was calling someone beside him by name, and Michael took it for a question to him. He
 could not know, and the tenant did ask right after who it was.
+
 
 ## System prompt
 

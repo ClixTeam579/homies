@@ -11,6 +11,16 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### TESTED, NOT LIVE: two test calls of the new ending of the debt calls (the owner: "ok go run the test call"), 14:33-14:50 UTC
+- **The calls:** simulated, on a throwaway copy of the debt agent, for the test flat. 14:33 and 14:39 UTC, $0.59 for both, on Yariv's Vapi credit. The copies are deleted. These were the two the owner agreed to.
+- **Call 1, ended by the hang-up tool:** one whole goodbye, once, and nobody cut off. Two faults showed. He offered the link first and saved the promise only at the goodbye, so "תודה, אני רושם את זה" came after "no, that's all". And after "בסדר גמור." he was silent for 2.6 seconds.
+- **Changed after it:** the prompt sentence that waited behind the ending now goes with it (a promise, dated or not, is saved at once and not asked about again), and the promise tool's description says the same moment. "תודה רבה" moved up to the first line. The three lines are now "תודה, אני רושם את זה.", "בסדר גמור, תודה רבה." and "יום טוב, ולהתראות.".
+- **Call 2, with that:** the promise saved the moment he said it, nothing asked again, both saves once, one goodbye, in his own words. Vapi's two judges passed both.
+- **The silence is shorter, not gone:** his first closing words came after 2.6 and 3.0 seconds, where the old way would have taken about 5.1 and 3.9 on the same calls. That is as long as any answer of his takes on a simulated call (2.2 seconds in the middle). On real calls an answer takes 1.8, against 2.7 before the usual goodbye until now and 4.6 on Yonatan's call.
+- **My test asked for the wrong thing:** "never 2.5 seconds of nothing" fails on how slow a simulated call is, not on the ending. It now checks that each save's own line is heard right after it, and only prints the seconds. Call 2 passes, and none of the 21 real calls Michael ended 14-23 Dec does.
+- **Read again before asking:** live against the repo, both ways, shows seven differences, all of these changes, and the live agent is untouched.
+- **Waits for the owner's go to put it live.** The dictionary words (a man hearing "hitkavant") still wait behind it.
+
 ### BUILT, NOT LIVE: the ending of the debt calls, first in line (the owner, on the three faults below: "i think the ending should be the one we need to prioritize"), 14:20-14:28 UTC
 - **The whole goodbye was only half of it.** The silence before it would have stayed: 4.6 seconds on Yonatan's call and 2.7 on the usual one of the 21 calls Michael ended 14-23 Dec, also where his own goodbye was good.
 - **Where the silence comes from:** after the tenant's last word he saves how the call ended, a turn with no words, then thinks again and only then says goodbye. When a promise is saved too, that is one more silent turn. One turn is about 0.8 seconds.
