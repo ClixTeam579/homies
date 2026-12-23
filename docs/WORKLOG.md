@@ -19,6 +19,7 @@ conversation that produced it.
 - **The silence is shorter, not gone:** his first closing words came after 2.6 and 3.0 seconds, where the old way would have taken about 5.1 and 3.9 on the same calls. That is as long as any answer of his takes on a simulated call (2.2 seconds in the middle). On real calls an answer takes 1.8, against 2.7 before the usual goodbye until now and 4.6 on Yonatan's call.
 - **My test asked for the wrong thing:** "never 2.5 seconds of nothing" fails on how slow a simulated call is, not on the ending. It now checks that each save's own line is heard right after it, and only prints the seconds. Call 2 passes, and none of the 21 real calls Michael ended 14-23 Dec does.
 - **Read again before asking:** live against the repo, both ways, shows seven differences, all of these changes, and the live agent is untouched.
+- **Not proven by the two calls:** the second question itself. Both heard "בימים" right, and he did not ask again on the first either, before the new sentence. What they prove is that the promise is saved at once. (The owner: "have you tested it also what was the cause on why its happening".)
 - **Waits for the owner's go to put it live.** The dictionary words (a man hearing "hitkavant") still wait behind it.
 
 ### BUILT, NOT LIVE: the ending of the debt calls, first in line (the owner, on the three faults below: "i think the ending should be the one we need to prioritize"), 14:20-14:28 UTC
