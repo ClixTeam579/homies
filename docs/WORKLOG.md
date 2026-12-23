@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### The last check after the two moves passed, and the first two real calls since the new ending: both tenants hung up first, 17:19-17:35 UTC
+- **GitHub's own schedule works from the new address:** it started "OXS requests" at 17:19:06 UTC (run 51392634395), a success. That was the last of the things only time could show, so nothing about the two moves is left to be seen. The hourly imports since the move, 11:17 to 16:17 UTC, are all a success.
+- **Debt call, 16:20 UTC:** the tenant said "we'll pay it" and not when. Nothing was saved as a promise, which is right, and he never asked when. He offered the link, sent it on their yes, and the tenant said thank you and goodbye and hung up.
+- **Debt call, 16:36 UTC:** the tenant hung up after three short answers, before the matter came up.
+- **So none of the three new lines has been heard on a real call yet.** The Dialer has one call left, due 18:26 UTC, after the calling hours, so it goes out on 24 Dec from 07:00 UTC, and the watch goes on then.
+- **Asked whether he is a bot:** ten of the 25 tenants who spoke since 22 Dec 15:35 UTC asked, and he said the digital assistant every time. No call has used the switch between the two voices yet.
+- **Not a fault, so nobody looks again:** Vapi's written copy shows its own waiting line as "חכה 2º", on six calls back to 8 Dec. The recordings of three of them say "חכה שנייה" and "זה ייקח רק שנייה".
+
 ### LIVE 15:29:58 UTC: the new ending of the debt calls, and no second question about when he will pay (the owner: "ok push it live"), 15:29-15:40 UTC
 - **Before it:** nobody on the line and the Dialer idle, the live agent equal to the saved way back, and the seven tested differences the only ones.
 - **Put live** with `N8N_BASE_URL= python scripts/vapi_sync.py debt --keep-voice --apply`. Read back: no difference from what was tested. Against the saved copy, only the one prompt sentence and the three tools changed. The voice, the two voice switches and the incoming phone line are as they were.

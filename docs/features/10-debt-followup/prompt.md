@@ -594,8 +594,8 @@ is also the answer to the second fault of Yonatan's call: Michael had thanked th
 
 **The silence, honestly.** His first closing words came after 2.6 and 3.0 seconds. The old way would have been about 5.1
 and 3.9 on the same two calls. That is what any answer of his takes on a simulated call (2.2 seconds in the middle, by
-Vapi's log). On real calls it is 1.8, so that is what to expect there, against 2.7 until now. **Not seen yet:** any of this
-on a real call, and the short "יום טוב, ולהתראות." from the hang-up tool (call 1 had the longer line, and call 2 ended on
+Vapi's log). On real calls it is 1.8, so that is what to expect there, against 2.7 until now. **Not seen yet**
+(two tenants answered on 23 Dec after it went live, and both hung up before any goodbye of his): any of this on a real call, and the short "יום טוב, ולהתראות." from the hang-up tool (call 1 had the longer line, and call 2 ended on
 his own words).
 
 **Asked twice, tried on the moment itself** (`scripts/vapi_replay_debt.py`, 23 Dec, $0.57). Both test calls heard "בימים"
