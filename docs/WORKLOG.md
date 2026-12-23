@@ -17,6 +17,7 @@ conversation that produced it.
 - **The last calls on the old wording, today:** three that Michael ended (12:22, 12:30 and 15:21 UTC), with the bare "להתראות" on two and nothing at all heard on the third, after 2.4 to 3.4 seconds of silence.
 - **Being watched:** the first real calls that Michael ends. Whether the three lines are heard, whether our system answers the two saves now that he waits for it, and how long the silence is. The Dialer's next three calls are due from 16:20 UTC.
 - **Undo:** `local/vapi-debt-live-23dec-before-goodbye.json`.
+- **The 23 Dec report again, with the evening's work in it** (the owner: /reporter, 15:35 UTC), in chat: seven bullets and one "Will".
 
 ### TESTED, NOT LIVE: Michael no longer asks twice, tried on the very moment it happened (the owner: "test it first"), until 15:25 UTC
 - **How:** not another call. Both test calls heard the tenant right, so they could not show it. Vapi's evals hand the AI a set conversation and take its next turn, so it got Yonatan's call up to the misheard word, with the test flat's details in it, on two throwaway copies: the live wording and the new one. Their servers point nowhere, the tools' answers are faked, and both are deleted.
