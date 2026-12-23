@@ -17,7 +17,8 @@ conversation that produced it.
 - **Debt call, 16:36 UTC:** the tenant hung up after three short answers, before the matter came up.
 - **So none of the three new lines has been heard on a real call yet.** The Dialer has one call left, due 18:26 UTC, after the calling hours, so it goes out on 24 Dec from 07:00 UTC, and the watch goes on then.
 - **Asked whether he is a bot:** ten of the 25 tenants who spoke since 22 Dec 15:35 UTC asked, and he said the digital assistant every time. No call has used the switch between the two voices yet.
-- **Not a fault, so nobody looks again:** Vapi's written copy shows its own waiting line as "חכה 2º", on six calls back to 8 Dec. The recordings of three of them say "חכה שנייה" and "זה ייקח רק שנייה".
+- **"חכה 2º" in the written copy is still "חכה שנייה"** (CONTEXT, 3 Dec), now heard in the recordings of three calls. Not a fault.
+- **CONTEXT.md corrected:** it still called the "digital assistant" answer on the debt calls "built, NOT live". It has been live since 22 Dec, 15:35 UTC, as HANDOVER says.
 
 ### LIVE 15:29:58 UTC: the new ending of the debt calls, and no second question about when he will pay (the owner: "ok push it live"), 15:29-15:40 UTC
 - **Before it:** nobody on the line and the Dialer idle, the live agent equal to the saved way back, and the seven tested differences the only ones.

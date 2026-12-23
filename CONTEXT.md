@@ -1633,6 +1633,9 @@ daily backstop (`47 2 * * *`, PR #50).
   - The key belongs to the repo's owner. If the repo moves to another account,
     the import stops until a key made there is in place and the job's address in
     pg_cron is changed (done for ClixTeam579 on 23 Dec, between two runs).
+    GitHub's own schedules, the ones in the workflow files, went on after the
+    move with nothing done to them: the first came 6.4 hours later (17:19 UTC),
+    with one merge to main in between.
 - **A Vercel project can change accounts and keep its `vercel.app` address (23 Dec:
   a test page first, then the dashboard).** Vercel's docs don't say so. The old
   account makes a code (`POST /projects/{id}/transfer-request`) and the new one
@@ -2507,14 +2510,15 @@ each carrying the live voice with the other dictionary
 
 **The debt agent says it is the digital assistant only when asked straight out
 (22 Dec, the owner: *"build the bot transparency on the debt calls but only when
-he is asked"*; built, NOT live).** Homies (Yonatan) reported tenants growing
+he is asked"*; LIVE since 22 Dec, 15:35 UTC).** Homies (Yonatan) reported tenants growing
 suspicious of "מהצוות של הומי'ז" as an answer to "are you a bot?". That dodge
 came from silence: the debt prompt said nothing either way. WhatsApp and the
 phone line got the honest answer in October and November. The debt calls now
 carry the same meaning: honest, brief, then carry on. The debt calls differ in
 one way: there is no case where Michael says it unasked, while WhatsApp and the
 phone line say it unasked in an emergency. "Who are you?" is not the question,
-and it still gets the name and the team.
+and it still gets the name and the team. It is asked often: ten of the 25
+tenants who spoke by 23 Dec, 17:25 UTC, and every one got the honest answer.
 
 **Every instruction the model reads is in brackets, so a bracket in its output
 is its own thinking.** A probe on 26 Aug returned an English deliberation
@@ -5073,7 +5077,7 @@ example, gender and all.
 
 **Found on a staff member's test debt call (#142), 3 Dec, and fixed the same day (WORKLOG 3 Dec):**
 - **A call's transcript is not the AI's text.** Vapi's `messages` and transcript are Deepgram's hearing of the bot's voice, Vapi's own fillers included. The AI's real text is `completionText` on the "LLM response completed" events of the call log (`artifact.presignedLogUrl`). Read that before blaming the model's Hebrew: on #142 the AI wrote "מצוות הגבייה", and Deepgram heard "הגבי" / "הגביש שלה".
-- **"2º" in a debt call's transcript is "שנייה".** It is Deepgram's spelling of Vapi's own "חכה שנייה" / "רק שנייה" while `send_payment_link` runs (the AI's text that turn is empty, and the tool has no waiting line of ours). In no AI text on the 6 debt calls Vapi kept (16 Nov-3 Dec). "חכה" is masculine.
+- **"2º" in a debt call's transcript is "שנייה".** It is Deepgram's spelling of Vapi's own "חכה שנייה" / "רק שנייה" while `send_payment_link` runs (the AI's text that turn is empty, and the tool has no waiting line of ours). In no AI text on the 6 debt calls Vapi kept (16 Nov-3 Dec). "חכה" is masculine. Heard in three recordings (calls of 22 and 23 Dec): the tenant does hear "שנייה".
 - **The voice misreads a bare "גבייה".** Since 3 Dec both phone agents carry "הגבייה" → "הַגְּבִיָּה" and "גבייה" → "גְּבִיָּה" (`voice_guard.PRONUNCIATION`). Ear test on the live voice, 4 takes each, heard back by Whisper: bare 0 of 4, root pointed 2 of 4, fully pointed 3 of 4 and 1 close. Not the single-yod spelling, because of "לגביה".
 - **The voice misreads a bare "מצוות" as "mitzvat" (a commandment).** Since 17 Dec both phone agents carry "מצוות" → "מִצֶּוֶת" ("from the team", `voice_guard.PRONUNCIATION`), after Homies heard Michael say "mitzvat gviya" to a tenant. Whisper writes both readings the same, so the check measures the word itself: cut out by Whisper's timestamps, DTW against "מִצְוַת" pointed on purpose (the bare word matched it, the pointed one did not) and the last vowel's F2 ("-vet", not "-vat").
 - **A tool's description can end the call.** `transfer_to_human` said "Close the call after calling it", so the goodbye rode on the answer to the tenant's next question and the end-call phrase hung up on her. Since 3 Dec it asks whether there is anything else, and the call ends only when there is not.
