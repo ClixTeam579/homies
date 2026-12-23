@@ -1531,7 +1531,8 @@ Aug data layer and is dormant. The old Apps Script deployment still exists as
 a fallback in `vapi_sync.py`'s tool-server precedence and should eventually be
 retired deliberately.
 
-**This repository is PUBLIC.** github.com/TheSuperShyy/homies. Real resident
+**This repository is PUBLIC.** github.com/ClixTeam579/homies (TheSuperShyy's
+until 23 Dec; the old address redirects). Real resident
 data must never be committed: names against phone numbers, debtor lists,
 collection reports, call recordings. `.gitignore` carries the specific rules
 and the reasoning for each. Check before every `git add`, and scan the staged
@@ -1613,17 +1614,20 @@ daily backstop (`47 2 * * *`, PR #50).
 - **What starts the sync, and the token rules (6 Dec):**
   - pg_cron starts the hourly sync. GitHub's own cron is only the daily
     backstop; don't put an hourly cron back in the file, or runs come twice.
-  - The dispatch token is fine-grained and made on TheSuperShyy, the repo's
-    owner, because a collaborator's token can't reach the repo. It has Actions
-    read and write on homies only; read alone gets 403 `actions=write` on a
-    dispatch.
-  - In `.env` it is `GITHUB_DISPATCH_TOKEN`, never `GITHUB_TOKEN`: `gh` takes
-    any `GITHUB_TOKEN` over its own login, and this token can do nothing else.
+  - The dispatch token is fine-grained and made on ClixTeam579, the repo's
+    owner since 23 Dec, because a collaborator's token can't reach the repo. It
+    has Actions read and write on homies only; read alone gets 403
+    `actions=write` on a dispatch.
+  - In `.env` it is `GITHUB_TOKEN_CLIX`, never `GITHUB_TOKEN`: `gh` takes any
+    `GITHUB_TOKEN` over its own login, and this token can do nothing else. The
+    old one, `GITHUB_DISPATCH_TOKEN` (TheSuperShyy), is refused since the move.
+  - To test a token without starting an import, dispatch a branch that does not
+    exist: 422 "No ref found" means it may start jobs, 403 means it may not.
   - Changing the token means updating `.env`, the vault's
     `github_dispatch_token` and, for the /sync page's Run now, Vercel.
   - The key belongs to the repo's owner. If the repo moves to another account,
     the import stops until a key made there is in place and the job's address in
-    pg_cron is changed (the plan for ClixTeam579: WORKLOG 23 Dec).
+    pg_cron is changed (done for ClixTeam579 on 23 Dec, between two runs).
 - **A Vercel project can change accounts and keep its `vercel.app` address (tried
   23 Dec).** Vercel's docs don't say so, so a throwaway page with the dashboard's
   settings went from TheSuperShyy's free plan to the Clix account by a hand-over
@@ -1636,8 +1640,8 @@ daily backstop (`47 2 * * *`, PR #50).
     moved needs a key made on its new account.
   - The address with the account's name in it asks for a Vercel login, before and
     after. Nothing of ours uses it.
-  - Moving the repo and the dashboard to Clix is asked about and not decided
-    (23 Dec). Until it is done, TheSuperShyy owns both.
+  - The repo moved to ClixTeam579 on 23 Dec. The dashboard is still on
+    TheSuperShyy's Vercel; its move is the owner's next go.
 - **OXS fields are not always strings.** From 2 Dec one building's `number`
   came as a number. `.strip()` on it stopped the tenant import in three runs in
   a row, and nothing was written. Read OXS fields through `str()`. A buildings failure does not stop those two, and
@@ -3271,7 +3275,7 @@ The owner's figure is the price; anything else is measured or a list price, and 
 - **Cartesia is the client's own account,** so it costs $0 per call to us (Vapi shows voice $0). $5 a month is Pro, the least a voice-cloning plan costs; their real plan is not on file.
 - **$0:** Supabase (free plan), Vercel (Hobby, team `thesupershyys-projects`, read with `VERCEL_ADMIN_KEY`), n8n and Chatwoot (self-hosted on the VPS). No domain is paid for.
 - **Confirmed from Hostinger's billing API** (`/api/billing/v1/subscriptions`, `HOSTINGER_API_KEY`, 21 Dec): one subscription, KVM 2, $24.49 a month, monthly, auto-renewed, server `srv1879140.hstgr.cloud`. Nothing else is on that account, so no domain.
-- **Also on our side, not in the sheet:** Brevo, Chatwoot's email relay (only an SMTP key in `.env`, so the plan cannot be read; the free plan covers it), and GitHub (repo owned by TheSuperShyy, Actions for CI; plan not readable from ClixTeam579). Unknown: whether Zadarma (18 Oct, "we have zadarma now") still bills a number, and the owner's Grok plan used for the test chats. Not ours: Make (the client's), Omnitelecom, Meta's template charges (Homies' card), OXS.
+- **Also on our side, not in the sheet:** Brevo, Chatwoot's email relay (only an SMTP key in `.env`, so the plan cannot be read; the free plan covers it), and GitHub (repo owned by ClixTeam579 since 23 Dec, TheSuperShyy before; Actions free while it is public). Unknown: whether Zadarma (18 Oct, "we have zadarma now") still bills a number, and the owner's Grok plan used for the test chats. Not ours: Make (the client's), Omnitelecom, Meta's template charges (Homies' card), OXS.
 - **The backup in Yariv's Supabase (21 Dec):** `scripts/supabase_backup_to_yariv.py` copies live into `tfldjbwtghfgdwoyauio` on demand. It never copies the cron jobs, pg_cron or pg_net: those jobs call live's own functions every 15 s (the Dialer among them), so a backup that ran them would double-dial tenants. A count one or two rows short in `call_outcomes` or `dialer_calls` at the end is live moving on during the copy.
 - **The owner's format** is a two-column sheet, "Service | Price", one price a month per row (`local/costs/Homies-Subscriptions.xlsx`), not a cost model.
 
