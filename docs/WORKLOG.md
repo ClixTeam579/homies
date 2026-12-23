@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### The repo's transfer to ClixTeam579 is started and waits for their yes (the owner: "ok go start the github transfer"), 10:42-10:47 UTC
+- **Started 10:43:26 UTC** from TheSuperShyy (GitHub answered 202). Nothing has moved until ClixTeam579 accepts from the email, within one day.
+- **Read before it:** public, 10 saved keys, the rule on `main` (check "checks", admins included, no reviews), 3 workflows active, 58 branches, open PRs #67 and #77, no webhooks, deploy keys or rulesets. A full backup copy and these answers are in the session's scratchpad (`ghmove/`).
+- **What uses the old address:** the pg_cron job `oxs-sync-dispatch`, the dashboard's sync page and its "run now", and `scripts/vercel_deploy.py`. No n8n workflow (18 read), no Edge Function and no other scheduled job does, and no workflow file has a condition on the owner.
+- **The new import key:** GitHub can pre-fill its form from a link, so the owner only picks the repo and presses Generate. The old one never expires, so the new one is asked for the same way. It goes into `.env` as `GITHUB_DISPATCH_TOKEN`, over the old value.
+- **Two watchers run:** one for ClixTeam579's yes, one for the new key.
+
 ### The test page moved to the Clix Vercel and kept its address (the owner: "ok done i pressed transfer, check it now"), 10:38-10:42 UTC
 - **The move:** gone from our account at 10:38:16 UTC. `move-test-2312.vercel.app` answered 200 on every check before, during and after it so far, one check a second, with the same deployment and both settings, the Sensitive one too. The watcher runs to 10:48 UTC; its last line has the totals.
 - **No Vercel login on the page.** The second address, the one with the account's name in it, asks for a Vercel login, as the dashboard's does today. Nothing of ours uses that kind of address (searched on `main` and here).
