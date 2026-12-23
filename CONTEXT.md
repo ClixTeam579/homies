@@ -1641,11 +1641,16 @@ daily backstop (`47 2 * * *`, PR #50).
     chat, never into a file or a log here.
   - The dashboard is in the Clix team `clix7` (Pro) since 23 Dec, 11:11 UTC, read
     and changed with `VERCEL_CLIX_TOKEN`. `VERCEL_ADMIN_KEY` reaches only
-    TheSuperShyy's projects.
+    TheSuperShyy's projects; of ours that is only `homies-voice-demo`.
   - A Sensitive setting cannot be read back. To compare one, a throwaway preview
     build hashes its settings and prints only same, different or missing.
   - The address with the account's name in it asks for a Vercel login, before and
     after. Nothing of ours uses it.
+- **A Vercel project with no app folder set serves the repo's own files to anyone.**
+  An old, unused project (`homies`, made 9 Aug, deleted 23 Dec) was linked to the
+  repo's root: every push built it, and its address answered 404 on every page but
+  gave out files such as `/CONTEXT.md`. The repo is public, so nothing leaked. A new
+  project gets its folder (`dashboard`) before its first build.
 - **OXS fields are not always strings.** From 2 Dec one building's `number`
   came as a number. `.strip()` on it stopped the tenant import in three runs in
   a row, and nothing was written. Read OXS fields through `str()`. A buildings failure does not stop those two, and
