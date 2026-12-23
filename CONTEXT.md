@@ -1624,6 +1624,20 @@ daily backstop (`47 2 * * *`, PR #50).
   - The key belongs to the repo's owner. If the repo moves to another account,
     the import stops until a key made there is in place and the job's address in
     pg_cron is changed (the plan for ClixTeam579: WORKLOG 23 Dec).
+- **A Vercel project can change accounts and keep its `vercel.app` address (tried
+  23 Dec).** Vercel's docs don't say so, so a throwaway page with the dashboard's
+  settings went from TheSuperShyy's free plan to the Clix account by a hand-over
+  link (`POST /projects/{id}/transfer-request`, opened at
+  `vercel.com/claim-deployment`). The address, the running page and both its
+  settings, a Sensitive one included, held at one check a second.
+  - Whoever opens such a link can take the project: it goes to the owner in the
+    chat, never into a file here.
+  - `VERCEL_ADMIN_KEY` reaches only TheSuperShyy's projects, so a project that has
+    moved needs a key made on its new account.
+  - The address with the account's name in it asks for a Vercel login, before and
+    after. Nothing of ours uses it.
+  - Moving the repo and the dashboard to Clix is asked about and not decided
+    (23 Dec). Until it is done, TheSuperShyy owns both.
 - **OXS fields are not always strings.** From 2 Dec one building's `number`
   came as a number. `.strip()` on it stopped the tenant import in three runs in
   a row, and nothing was written. Read OXS fields through `str()`. A buildings failure does not stop those two, and

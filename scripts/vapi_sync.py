@@ -754,6 +754,8 @@ TARGETS = {
         # hangs up in the same turn, because the end-call phrases stopped matching (prompt.md, "17 Nov"). Written
         # straight to live that day and captured here on 19 Nov, so a sync does not drop it.
         "extra_tools": [{"type": "endCall"}],
+        # 21 Dec: talking_to_a_woman and talking_to_a_man, after the tools above. See handoff_tools().
+        "gender_handoffs": True,
         # "Echo Stone" — this agent takes a cloned voice when one exists. See
         # cloned_voice() below. The debt agent and not the inbound one because
         # the voice being cloned is male and this prompt is already masculine
@@ -1217,6 +1219,90 @@ def call(key, method, path, payload=None):
         sys.exit("HTTP %s on %s %s\n%s" % (e.code, method, path, e.read().decode("utf-8")))
 
 
+# 21 DEC: THE VOICE SWITCHES WITH MICHAEL. Yonatan: "יש פתרון שאפשר לעשות לנושא שמיכאל מדבר בלשון זכר לנקבה
+# והפוך?"; the owner: "ok lets fix that", then "its for the voice debt collection". The model writes לך, אותך and
+# שלך bare (none of 253 replies pointed, 7-21 Dec), so the voice says them by the dictionary the call started
+# with: feminine for a record that says a woman, masculine for everyone else. When Michael found out the person
+# was the other sex, his words switched and the voice did not (prompt.md, "21 Dec"). Vapi changes a call's voice
+# only by a handoff, so the debt agent hands the call to itself with the other dictionary: two silent handoff
+# tools, one destination each (the shape Vapi gives for OpenAI models), the destination its own id. Each carries
+# a copy of the live voice, the same copy the dashboard's voiceFor() and the function's voiceForGender() make at
+# call time, so vapi_set_voice.py refreshes these copies whenever it writes the voice.
+FEMININE_DICT = "pdict_yXyrirkyZTjGL99Es7F9Ax"
+# The person called may not be the one on the line: a switch replaces route.ts's GENDER_FORMS, and with it the line
+# that keeps speaking of her in the feminine to someone else, while the prompt's own message line is written in the
+# masculine ("שהתקשרנו אליו... שיחזור אלינו"). So each switch carries that line too, with no example verbs: "שתחזור"
+# as an example came back as "מישהי מהצוות תחזור" (HANDOVER).
+HANDOFF_ABOUT = " ואם התקשרת למישהו אחר, אתה מדבר עליו לפי המין שלו, לא של מי שעל הקו: על אישה בנקבה, על גבר בזכר."
+HANDOFF_FORMS = {
+    "f": "מי שעל הקו עכשיו אישה. פנה אליה בנקבה: את, שלָךְ, לָךְ, איתָּךְ, תגידי, תשלחי, תבדקי, תסגרי, תוכלי, תרצי."
+         + HANDOFF_ABOUT,
+    "m": "מי שעל הקו עכשיו גבר. פנה אליו בזכר: אתה, שלְךָ, לְךָ, איתְּךָ, תגיד, תשלח, תבדוק, תסגור, תוכל, תרצה."
+         + HANDOFF_ABOUT,
+}
+HANDOFFS = [  # (gender, tool, the person now, the person before, the forms)
+    ("f", "talking_to_a_woman", "a woman", "a man", "feminine"),
+    ("m", "talking_to_a_man", "a man", "a woman", "masculine"),
+]
+
+
+def handoff_tools(assistant_id, voice):
+    """The two gender switches for the assistant `assistant_id`, on copies of `voice` (the live one)."""
+    if not voice or voice.get("provider") != "cartesia" or not voice.get("pronunciationDictId"):
+        sys.exit("The gender switches need the live Cartesia voice with its dictionary; this voice has none.")
+    feminine = os.environ.get("CARTESIA_DICT_FEMININE", "").strip() or FEMININE_DICT
+    masculine = voice["pronunciationDictId"]
+    if masculine == feminine:
+        sys.exit("The live voice carries the feminine dictionary; the switches need the masculine one there.")
+    out = []
+    for g, name, now, before, forms in HANDOFFS:
+        out.append({
+            "type": "handoff",
+            "messages": [],
+            "function": {
+                "name": name,
+                # 21 Dec, the test call: her son answered a woman's record, and Michael spoke to him without
+                # switching, because the text spoke only of a person who turns out to be the other sex mid-call.
+                "description": (
+                    "Call this the moment it turns out the person on the line is %s while you are set to address "
+                    "%s, by what you were told about the person you called or by an earlier switch. That is: %s "
+                    "answers instead of the person you called, or comes on the line; or the person speaks of "
+                    "themselves as %s, says so or corrects you. Call it before your next words to them, on its own, "
+                    "with no words in that turn. It is silent, and it is what makes the voice say your words to "
+                    "them in the %s: without it the voice keeps saying לך, אותך and שלך the old way, even when you "
+                    "write them right. After it, carry on from where you were, in the %s. Not when you are already "
+                    "set to address them as %s." % (now, before, now, now, forms, forms, now)),
+                "parameters": {"type": "object", "properties": {"destination": {
+                    "type": "string", "enum": [assistant_id], "description": "Always this one value."}},
+                    "required": ["destination"]},
+            },
+            "defaultResult": ("Done: the person on the line is %s from now on, and the voice says it. Carry on from "
+                              "where you were, speaking to them in the %s, and say nothing about it." % (now, forms)),
+            "destinations": [{
+                "type": "assistant",
+                "assistantId": assistant_id,
+                "description": "the person on the line turns out to be %s" % now,
+                "contextEngineeringPlan": {"type": "all"},
+                "assistantOverrides": {
+                    "firstMessage": "",
+                    "firstMessageMode": "assistant-speaks-first-with-model-generated-message",
+                    "voice": dict(voice, pronunciationDictId=feminine if g == "f" else masculine),
+                    "variableValues": {"gender": g, "gender_forms": HANDOFF_FORMS[g]},
+                },
+            }],
+        })
+    return out
+
+
+def with_handoffs(target, payload, assistant_id, voice):
+    """The payload with the gender switches after its other tools, for a target that has them."""
+    tools = (payload.get("model") or {}).get("tools")
+    if not target.get("gender_handoffs") or not tools:
+        return payload
+    payload["model"]["tools"] = tools + handoff_tools(assistant_id, voice)
+    return payload
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     apply_it = "--apply" in sys.argv
@@ -1232,6 +1318,13 @@ def main():
     payload = build(target, first_message, system_prompt)
 
     existing = [a for a in call(key, "GET", "/assistant?limit=100") if a.get("name") == target["name"]]
+    if target.get("gender_handoffs"):
+        if existing:
+            live = call(key, "GET", "/assistant/" + existing[0]["id"])
+            payload = with_handoffs(target, payload, live["id"], live.get("voice"))
+        else:
+            print("gender switches: NOT ADDED; they hand the call to the assistant's own id, so run this again "
+                  "once it exists")
 
     print("source        : %s" % target["doc"])
     print("assistant     : %s" % target["name"])

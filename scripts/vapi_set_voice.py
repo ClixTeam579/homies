@@ -369,7 +369,8 @@ def main():
 
     if not apply_it:
         print("\nDry run. Re-run with --apply to write it.")
-        print("Only the `voice` field is sent. Prompts, models and tools are untouched.")
+        print("Only the `voice` field is sent. Prompts, models and tools are untouched, except the debt agent's\n"
+              "gender switches, whose copies of the voice are rebuilt from it (21 Dec).")
         return 0
 
     for label, aid, voice, want in changed:
@@ -381,6 +382,16 @@ def main():
             sys.exit("Read-back of %s does not match what was sent (MISMATCH above). "
                      "Stop and check by hand." % label)
         print("WRITTEN %s" % label)
+        # 21 Dec: the debt agent's gender switches carry a copy of the voice (vapi_sync.handoff_tools), so a voice
+        # written without them would come back the old way after a switch. Rebuilt from the voice just read back.
+        live = vapi("GET", "/assistant/" + aid, vapi_key)
+        model, names = live.get("model") or {}, {h[1] for h in S.HANDOFFS}
+        tools = model.get("tools") or []
+        if any((t.get("function") or {}).get("name") in names for t in tools):
+            model["tools"] = ([t for t in tools if (t.get("function") or {}).get("name") not in names]
+                              + S.handoff_tools(aid, live.get("voice")))
+            vapi("PATCH", "/assistant/" + aid, vapi_key, {"model": model})
+            print("REFRESHED %s: the gender switches' copies of the voice" % label)
 
     print("\nWritten and read back. That proves the field is set, not that it sounds\n"
           "right -- a voice Vapi cannot resolve fails silently to Elliot at call time.\n"

@@ -21,7 +21,7 @@ appended to.
 > - **n8n "Homies — Voice team note"** takes `channel: whatsapp` (08:49:56 UTC). **The debt agent** has a `payment` type in `open_request` (09:02:29 UTC); its prompt is the same.
 > - **Not seen on a real conversation yet.** The function's log says "money ticket … told to Collections" when it happens, and "NOT told" when it fails.
 > - **Nothing is owed on this morning's request** (255-1509-26): the team closed it in OXS (255-32014-26) at 08:04 UTC.
-> - **Undo:** revert PR #81; `local/voice-note-live-23dec-before-money.json`, `local/vapi-debt-live-23dec-before-money.json`. `scripts/n8n_voice_note.py` and `scripts/vapi_tools.py` carry the change and are not committed yet.
+> - **Undo:** revert PR #81; `local/voice-note-live-23dec-before-money.json`, `local/vapi-debt-live-23dec-before-money.json`. `scripts/n8n_voice_note.py` and `scripts/vapi_tools.py` carry the change, committed on `feature/chatbot` on 23 Dec, not on `main`.
 
 > **22 Dec, approved by Yariv, NOT built, paused by the owner: the chatbot and the dialer as two tabs of one page** (Yonatan in the group: everything else stays as it is; Yariv: "כן אני חושב שזה עדיף"; the owner then: "wait lets focus for now in the vapi account credits"; WORKLOG 22 Dec).
 > - **To build:** the page at `chat.srv1879140.hstgr.cloud/homies` (free today), two tabs on top, Chatbot and Dialer, each full size and always loaded. On Chatwoot's own address its frame header needs no change, and the page can keep the open chat on a refresh, the alert sounds, the red mark and the notification question.
@@ -42,7 +42,7 @@ appended to.
 > - **Tested:** three simulated calls passed (a woman who corrects him, her son answering, "am I talking to a bot?"), beside the free Claude checks. The change of sound was measured on the woman's call.
 > - **On real calls (22 Dec, to 16:50 UTC):** the bot answer held the first time a tenant asked (16:36 UTC), and he never said it unasked. No call has needed the switch yet.
 > - **Not seen yet:** a real tool running after a real switch, because the tests' tools were mocked. Vapi's API definition and the stored test call both say the tenant's details stay on the call. If a tool ever answers "no charge on this call" after a switch, add `message.artifact.variableValues` as the fallback in debt-tools' `context()`.
-> - **Undo:** the prompt and tools in `local/vapi-debt-live-22dec-before-gender-and-bot.json`. `scripts/vapi_sync.py`, `vapi_set_voice.py` and `vapi_sim_debt_gender.py` carry the change and are not committed yet.
+> - **Undo:** the prompt and tools in `local/vapi-debt-live-22dec-before-gender-and-bot.json`. `scripts/vapi_sync.py`, `vapi_set_voice.py` and `vapi_sim_debt_gender.py` carry the change, committed on `feature/chatbot` on 23 Dec, not on `main`.
 > - **Owed:** the incoming phone line, the twin, has the same masculine voice. The very first words to a unisex name are still a guess.
 
 > **21 Dec, built for the wrong channel and PARKED in the test version: WhatsApp gender v1** (the owner meant the debt calls, above). Nothing of it went live. It goes live only if the owner asks. WhatsApp decides in code whether a man or a woman is writing and tells Michael on every message, in a second bracket after the record's.

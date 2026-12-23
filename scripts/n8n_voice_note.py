@@ -20,7 +20,7 @@ line that says: phone the resident, then resolve here.
 THE SHAPE
   Webhook (header auth, answers 200 on receipt -- the Edge Function is inside
   a Vapi tool call and must never wait on Chatwoot)
-  -> shape the caller
+  -> shape the caller (23 Dec: or the chat, `channel` whatsapp: a ticket about money the bot told nobody of)
   -> find the contact (by phone, else by identifier), create it if new
   -> the contact's open Voice conversation from the last 24 h, else create one
   -> post the caller's words as an INCOMING message
@@ -122,9 +122,13 @@ const name = label || phone || ('שיחה קולית ' + call_id.slice(0, 8));
 // where what the team writes reaches them, and the Voice inbox is skipped.
 const wa = Number(b.wa_conv_id);
 const wa_conv_id = Number.isInteger(wa) && wa > 0 ? wa : null;
+// 23 Dec: a ticket about money opened in the chat itself comes here too (the Edge Function's tellCollections),
+// and its note must not say the tenant phoned. It belongs in that chat or nowhere: no chat, nothing to do.
+const chat_channel = s(b.channel) === 'whatsapp' ? 'whatsapp' : 'phone';
+if (chat_channel === 'whatsapp' && !wa_conv_id) return [];
 const address = label || [building, unit ? 'דירה ' + unit : ''].filter(Boolean).join(', ');
 return [{ json: {
-  call_id, phone, building, unit, reason, label, wa_conv_id, address,
+  call_id, phone, building, unit, reason, label, wa_conv_id, chat_channel, address,
   department: s(b.department), description: s(b.description).slice(0, 500),
   source: ['tool', 'backstop'].includes(s(b.source)) ? s(b.source) : 'tool',
   identifier, name,
@@ -242,9 +246,10 @@ def workflow(cred_id, inbox_id, sub_id):
     }
     # 3 Dec: the same hand-over, in the caller's WhatsApp chat (channel `phone`), with the address the call
     # gave, which the chat does not hold. Its schema carries `address`, the one input only this node passes.
+    # 23 Dec: channel `whatsapp` when the matter came up in that chat (a ticket about money, tellCollections).
     wa_schema = [{"id": n, "displayName": n, "required": False, "defaultMatch": False,
                   "display": True, "canBeUsedToMatch": True, "type": t} for n, t in H.TRIGGER_INPUTS]
-    wa_values = dict(values, conv_id="={{ %s.wa_conv_id }}" % SHAPED, channel="phone",
+    wa_values = dict(values, conv_id="={{ %s.wa_conv_id }}" % SHAPED, channel="={{ %s.chat_channel }}" % SHAPED,
                      address="={{ %s.address }}" % SHAPED)
     nodes = [
         {"id": "voicenote-sticky", "name": "Why a phone call gets a Chatwoot thread",
@@ -262,6 +267,8 @@ def workflow(cred_id, inbox_id, sub_id):
              "3 Dec: when the Edge Function sends the caller's WhatsApp chat (`wa_conv_id`), the "
              "hand-over goes there instead (channel phone, with the address), where what the team "
              "writes reaches the tenant, and none of the Voice-inbox steps run. "
+             "23 Dec: a ticket about money opened in WhatsApp comes here as well when the bot told nobody "
+             "(`channel` whatsapp), and is handed over in its own chat like any other. "
              "Admin token for the contact calls (not on the bot's allow-list); the note "
              "itself is the sub-workflow's, on the bot. Built by scripts/n8n_voice_note.py."}},
         {"id": "voicenote-webhook", "name": "Voice tool call", "type": "n8n-nodes-base.webhook",

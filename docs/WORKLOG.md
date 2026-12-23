@@ -15,6 +15,7 @@ conversation that produced it.
 - **The move:** gone from our account at 10:38:16 UTC. `move-test-2312.vercel.app` answered 200 on every check before, during and after it so far, one check a second, with the same deployment and both settings, the Sensitive one too. The watcher runs to 10:48 UTC; its last line has the totals.
 - **No Vercel login on the page.** The second address, the one with the account's name in it, asks for a Vercel login, as the dashboard's does today. Nothing of ours uses that kind of address (searched on `main` and here).
 - **So the dashboard can go the same way.** Still not shown: a new build on the Clix account getting the Sensitive settings. That can be tried on the test page once there is a Vercel key from that account.
+- **Committed on `feature/chatbot`:** the scripts behind what went live on the debt calls on 22 Dec and for money requests on 23 Dec. The live agents already ran them, so nothing changes for anyone. They are not on `main`.
 - **Next, each on the owner's go:** the repo, then the import's key and address between two hourly runs, then the dashboard. The live dashboard, the repo and the import are unchanged (dashboard 200, import of 10:17 UTC a success).
 
 ### The test page for the move is up, and its hand-over link is with the owner (the owner: "ok go put up the test page first"), 10:24-10:32 UTC

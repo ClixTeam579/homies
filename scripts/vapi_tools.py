@@ -215,8 +215,8 @@ def _open_request(location):
         }
         # 15 Sep, inbound only: a resident who wants to pay is a ticket too
         # (migration 031), beside the team note. The gloss is what keeps a
-        # how-much question out of it; the debt agent keeps the twelve, its
-        # callers are being asked to pay, not asking to.
+        # how-much question out of it. The debt agent got its own `payment` on
+        # 23 Dec, below, for another reason.
         props["type"] = {
             "type": "string",
             "enum": props["type"]["enum"] + ["payment"],
@@ -259,6 +259,22 @@ def _open_request(location):
         # and drops anything else to empty rather than sending a technician to a
         # guessed address.
         props["unit"] = LOCATION["unit"]
+        # 23 Dec: a money matter gets its own word here too. On a Dialer call a tenant asked what a special
+        # payment was for; with no word for it Michael filed a complaint (255-1509-26), and it went into OXS
+        # beside the faults instead of to Collections in the chat (Homies: "ייפתחו בצ'אט שיהיה מרוכז במקום אחד,
+        # ולא באוקס"). debt-tools reads the words as well (isMoneyTicket, teamnote.ts), so a wrong label does not
+        # send one there; this is for the money matter whose words name no money. Which matters get a request
+        # is the prompt's, and stays as it was.
+        props["type"] = {
+            "type": "string",
+            "enum": props["type"]["enum"] + ["payment"],
+            "description": "The building categories are faults; complaint is a person's account of something. "
+                           "payment is anything about money, and it goes to the collections team: what a charge "
+                           "or a special payment is for, a paper about one (a receipt, the minutes of the meeting "
+                           "that decided it, photos of the work), a question or a complaint about what they are "
+                           "asked to pay. It changes nothing about when to open one: a balance they dispute you "
+                           "still settle on the call, and paying another way is transfer_to_human.",
+        }
     lead = ""
     if location == "full":
         # 14 Sep, the WhatsApp pattern (n8n_whatsapp.py, open_request): a
