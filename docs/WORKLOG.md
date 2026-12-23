@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### LIVE 15:29:58 UTC: the new ending of the debt calls, and no second question about when he will pay (the owner: "ok push it live"), 15:29-15:40 UTC
+- **Before it:** nobody on the line and the Dialer idle, the live agent equal to the saved way back, and the seven tested differences the only ones.
+- **Put live** with `N8N_BASE_URL= python scripts/vapi_sync.py debt --keep-voice --apply`. Read back: no difference from what was tested. Against the saved copy, only the one prompt sentence and the three tools changed. The voice, the two voice switches and the incoming phone line are as they were.
+- **The last calls on the old wording, today:** three that Michael ended (12:22, 12:30 and 15:21 UTC), with the bare "להתראות" on two and nothing at all heard on the third, after 2.4 to 3.4 seconds of silence.
+- **Being watched:** the first real calls that Michael ends. Whether the three lines are heard, whether our system answers the two saves now that he waits for it, and how long the silence is. The Dialer's next three calls are due from 16:20 UTC.
+- **Undo:** `local/vapi-debt-live-23dec-before-goodbye.json`.
+
 ### TESTED, NOT LIVE: Michael no longer asks twice, tried on the very moment it happened (the owner: "test it first"), until 15:25 UTC
 - **How:** not another call. Both test calls heard the tenant right, so they could not show it. Vapi's evals hand the AI a set conversation and take its next turn, so it got Yonatan's call up to the misheard word, with the test flat's details in it, on two throwaway copies: the live wording and the new one. Their servers point nowhere, the tools' answers are faked, and both are deleted.
 - **The live wording asked again in 4 answers of 5,** almost in the words the tenant heard on 22 Dec ("רק כדי שאדע בדיוק, התכוונת שתשלם בימים הקרובים?"). So the replay shows the fault itself.

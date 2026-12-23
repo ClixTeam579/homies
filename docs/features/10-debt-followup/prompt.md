@@ -544,11 +544,11 @@ or on what model. "Who are you?" is not that question: it still gets "מיכאל
 A request for a person still goes to the team as the tools line says. Unlike WhatsApp and the phone line, there is no
 emergency case where he says it unasked, because the owner said only when asked.
 
-## 23 Dec — the ending: never a silent one, always a whole goodbye (built and tested, NOT live yet)
+## 23 Dec — the ending: never a silent one, always a whole goodbye (LIVE since 15:29:58 UTC)
 
 Yonatan in the group, on the Dialer's call of 22 Dec, 16:36 UTC: *"תקשיב לשיחה שווה לדייק את מיכאל"*. The owner, on the
 three things wrong at its end: *"i think the ending should be the one we need to prioritize"*, then *"ok go run the test
-call"*.
+call"*, *"test it first"* and *"ok push it live"*.
 
 **What a tenant heard.** On that call: his last words, 4.6 seconds of nothing, one bare "להתראות", the line dead. On the
 21 calls Michael ended 14-23 Dec the pause was 2.7 seconds in the middle, however good the goodbye after it, and on 10
