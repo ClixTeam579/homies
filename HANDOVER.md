@@ -14,7 +14,7 @@ appended to.
 > - **debt-tools (PR #81, main 489d15a, v201):** a complaint, `other` or a ticket with no type that is about money is filed as `payment` (`isMoneyTicket`, `teamnote.ts`), and `payment` never goes into OXS (`oxsMirrorAllowed`). Code tells Collections (`tellCollections`): a debt call at once; the chat and the incoming line after 25 seconds, only if the agent has not. A payment link a debt call could not send goes the same way.
 > - **n8n "Homies — Voice team note"** takes `channel: whatsapp` (08:49:56 UTC). **The debt agent** has a `payment` type in `open_request` (09:02:29 UTC); its prompt is the same.
 > - **Not seen on a real conversation yet.** The function's log says "money ticket … told to Collections" when it happens, and "NOT told" when it fails.
-> - **Open:** this morning's 255-1509-26 is only in OXS (255-32014-26). Nothing was written into Chatwoot for it.
+> - **Nothing is owed on this morning's request** (255-1509-26): the team closed it in OXS (255-32014-26) at 08:04 UTC.
 > - **Undo:** revert PR #81; `local/voice-note-live-23dec-before-money.json`, `local/vapi-debt-live-23dec-before-money.json`. `scripts/n8n_voice_note.py` and `scripts/vapi_tools.py` carry the change and are not committed yet.
 
 > **22 Dec, approved by Yariv, NOT built, paused by the owner: the chatbot and the dialer as two tabs of one page** (Yonatan in the group: everything else stays as it is; Yariv: "כן אני חושב שזה עדיף"; the owner then: "wait lets focus for now in the vapi account credits"; WORKLOG 22 Dec).
