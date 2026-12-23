@@ -1,6 +1,6 @@
 # HANDOVER — Homies, everything you need to take over
 
-**Current as of 2026-12-22.** If you have just been told "read the handover",
+**Current as of 2026-12-23.** If you have just been told "read the handover",
 this file plus `CONTEXT.md` is the whole briefing. Read both, then start
 working. Go to `docs/WORKLOG.md` only when you need to know *why* something
 was decided — it is the chronology with full reasoning, newest first.
@@ -9,6 +9,9 @@ Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
 > **The bot's OpenRouter key cap is close (21 Dec):** $10.81 left of its $50 cap, against about $1.55 a day in December, so about a week. The wallet itself has $41.37 left. When the cap is spent the bot goes quiet, which looks like a bot bug: raise the cap in OpenRouter → Keys (`python scripts/check_openrouter.py` reads both). The monthly cost sheet is `local/costs/Homies-Monthly-Costs-Dec-2026.xlsx` (the VPS is $24.49 a month, the owner's figure; the subscriptions alone are `local/costs/Homies-Subscriptions.xlsx`; WORKLOG 21 Dec).
+
+> **23 Dec, read only, waiting on the owner's go: money requests from the debt calls go into OXS and not into the chat** (Homies in the group want service calls about payments in the chat only; the owner: "what happened here"; WORKLOG 23 Dec). A tenant asked what a special payment is for; Michael filed 255-1509-26 as `complaint` with `open_request`, the mirror copied it into OXS (255-32014-26), and `teamnote.ts` paged nobody because `open_request` counts as handled.
+> - **The fix, not built:** a hand-over reason for a question about a charge (`transfer_to_human`, debt prompt and tool), paged to Collections in Chatwoot with what the tenant asked for; `open_request` on the debt agent for faults only; and `oxsMirrorAllowed` refusing payment on every channel, so a link the call could not send pages Collections too (it goes into OXS since 3 Dec, #142).
 
 > **22 Dec, approved by Yariv, NOT built, paused by the owner: the chatbot and the dialer as two tabs of one page** (Yonatan in the group: everything else stays as it is; Yariv: "כן אני חושב שזה עדיף"; the owner then: "wait lets focus for now in the vapi account credits"; WORKLOG 22 Dec).
 > - **To build:** the page at `chat.srv1879140.hstgr.cloud/homies` (free today), two tabs on top, Chatbot and Dialer, each full size and always loaded. On Chatwoot's own address its frame header needs no change, and the page can keep the open chat on a refresh, the alert sounds, the red mark and the notification question.

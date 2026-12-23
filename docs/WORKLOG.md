@@ -9,6 +9,16 @@ conversation that produced it.
 
 ---
 
+## 2026-12-23
+
+### A payment question from a debt call landed in OXS and not in the chat (the group, 08:02 UTC: "אני חושב שכדאי שקריאות שירות בנושא שירות כספים ייפתחו בצ'אט שיהיה מרוכז במקום אחד, ולא באוקס"; the owner: "what happened here"), read only, 08:15-08:25 UTC
+- **The call** (Dialer, 07:50-07:52 UTC, 148 s, לוינסקי 61): Michael named a special payment of 1,000 NIS for the lobby renovation. The tenant did not know it, never got the meeting's minutes, and asked for photos and a breakdown, because this is the third or fourth special payment. Michael said the tenant should get that before paying, offered to open a request so someone gets back to them, and the tenant said yes.
+- **Why a service call:** `open_request` is the debt agent's only way to open a request. Its types have no payment, so it was filed as `complaint` (255-1509-26, voice, open). `transfer_to_human` has no reason for a question about a charge, and the prompt says a dispute is not handed to the team.
+- **Why OXS:** `OXS_MIRROR_TYPES` holds every type since 24 Nov, complaint included, so it became 255-32014-26 there. PR #80 (21 Dec) stops only type payment on WhatsApp; this was a phone call and a complaint.
+- **Why not the chat:** `teamnote.ts` counts `open_request` as handled (`ALREADY_HANDLED`), so Collections was not paged for "someone will get back to you". Chatwoot has no contact with this number, and no chat had any activity after 07:45 UTC (the same search finds a known number).
+- **How many:** of the 15 requests phone calls opened since 24 Nov, this is the only one about money that went into OXS.
+- **Proposed, not built:** on a debt call, a question or complaint about a charge goes to Collections in the chat with what the tenant asked for, never into OXS; faults still go to OXS. It also turns around 3 Dec (#142), when a payment link the call could not send was made to reach OXS: that ticket would go to the chat too.
+
 ## 2026-12-22
 
 ### The evening's real debt calls after both changes, and the 22 Dec report (the owner: /reporter), 16:42-16:57 UTC
