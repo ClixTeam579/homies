@@ -6,9 +6,10 @@
 -- reliable (oxs-debts-sync ran 144 of 144 times in 24 hours), and a workflow_dispatch starts a run at
 -- once. So this job asks GitHub to start oxs-sync.yml on main at minute 17 of every hour.
 --
--- The token is not in this file. It is a fine-grained token made on TheSuperShyy (the repo's owner),
+-- The token is not in this file. It is a fine-grained token made on ClixTeam579 (the repo's owner since
+-- 23 Dec 2026, TheSuperShyy before; the job was pointed at the new address the same day, by hand),
 -- Actions read and write on homies only, kept in the vault as 'github_dispatch_token' (from .env's
--- GITHUB_DISPATCH_TOKEN). GitHub answers a good dispatch with 204; net._http_response keeps the answer
+-- GITHUB_TOKEN_CLIX). GitHub answers a good dispatch with 204; net._http_response keeps the answer
 -- for a few hours, and `select status_code, content from net._http_response order by id desc` shows it.
 --
 -- Two runs never overlap: oxs-sync.yml's concurrency group `oxs-sync` queues a run behind one still
@@ -28,7 +29,7 @@ select cron.schedule(
   '17 * * * *',
   $job$
   select net.http_post(
-    url := 'https://api.github.com/repos/TheSuperShyy/homies/actions/workflows/oxs-sync.yml/dispatches',
+    url := 'https://api.github.com/repos/ClixTeam579/homies/actions/workflows/oxs-sync.yml/dispatches',
     headers := jsonb_build_object(
       'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets
                                      where name = 'github_dispatch_token' limit 1),

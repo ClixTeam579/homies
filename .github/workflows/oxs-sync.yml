@@ -4,7 +4,7 @@
 # SUPABASE STARTS THE HOURLY RUN, NOT THIS FILE (since 6 Dec). pg_cron job
 # `oxs-sync-dispatch` (supabase/046_oxs_sync_dispatch.sql) calls this workflow's
 # workflow_dispatch on main at minute 17 of every hour, with a fine-grained token
-# from the vault (TheSuperShyy, Actions read and write on homies only). A
+# from the vault (ClixTeam579, Actions read and write on homies only). A
 # dispatch starts at once. The first one, 10:11:17 UTC 6 Dec, started its run
 # one second later.
 #

@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from 'next/server';
 // Without it the page does not render the button at all, so this handler is
 // only reachable by someone posting to it directly — hence the check below
 // rather than a comment saying it cannot happen.
-const REPO = 'TheSuperShyy/homies';
+const REPO = 'ClixTeam579/homies';
 const WORKFLOW = 'oxs-sync.yml';
 
 export async function POST(req: NextRequest) {
