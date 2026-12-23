@@ -11,6 +11,15 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### BUILT, NOT LIVE: the ending of the debt calls, first in line (the owner, on the three faults below: "i think the ending should be the one we need to prioritize"), 14:20-14:28 UTC
+- **The whole goodbye was only half of it.** The silence before it would have stayed: 4.6 seconds on Yonatan's call and 2.7 on the usual one of the 21 calls Michael ended 14-23 Dec, also where his own goodbye was good.
+- **Where the silence comes from:** after the tenant's last word he saves how the call ended, a turn with no words, then thinks again and only then says goodbye. When a promise is saved too, that is one more silent turn. One turn is about 0.8 seconds.
+- **The fix, all in the tools, none in the prompt:** Vapi says a short line by itself as each save starts, the way it says "רגע, אני רושם את זה" for a request: "תודה, אני רושם את זה." for a promise and "בסדר גמור." for the outcome. The goodbye "תודה רבה, יום טוב, ולהתראות." now sits on the hang-up tool, as Vapi's guide says, so a call that ends on his own goodbye never gets a second one.
+- **Turned down:** letting Vapi hang up as soon as the outcome is saved. On 3 of 32 calls the tenant still had something to say after that point.
+- **Checked for free:** live against the repo, both ways, shows the three lines and the two saves that now wait for our answer (0.7 seconds, shorter than the line), nothing else. The incoming phone line's tools are the same as before. The new "ending" test fails on 18 of the 21 real calls, Yonatan's among them.
+- **My comparison had a blind spot:** it did not show what is set only on the live side. Fixed and run again. What it said of the earlier two changes was right.
+- **Waits for the owner's go:** a test call, two at most (about 35 cents each, Yariv's Vapi credit), then live. The other two faults wait behind it.
+
 ### BUILT, NOT LIVE: Michael asked a tenant twice, spoke to him as to a woman, and ended cold (Yonatan in the group, with the call's link: "תקשיב לשיחה שווה לדייק את מיכאל"; the owner: "nvm the two tabs page right now"), 13:58-14:15 UTC
 - **The call:** the Dialer's, 22 Dec 16:36 UTC, 119 seconds. The tenant said he would pay in the next few days, "so don't worry". Listened to from the recording, with Vapi's log beside it for what Michael really wrote. The first half was good: the tenant asked whether he was a bot, got the honest answer, and praised him.
 - **Asked twice:** Michael thanked him, then asked "just to be exact, did you mean you'll pay in the next few days?". The transcriber had heard "בתים" for "בימים".
@@ -18,7 +27,7 @@ conversation that produced it.
 - **A cold ending:** five seconds of silence, then one bare "להתראות", which is Vapi's own word. The same on 10 of the 21 calls Michael ended himself 14-23 Dec: every one he ended with the hang-up tool. On 20 Dec he did write a whole goodbye beside the tool, and Vapi threw it away. So a prompt line could not have fixed it.
 - **The fix, in the repo:** one prompt sentence replaced (a date or a vague "in the next few days" gets a short thank-you, is logged, and is not asked about again), eleven words added to the two dictionaries, and a whole goodbye as Vapi's hang-up message ("תודה רבה, יום טוב, ולהתראות.").
 - **Checked for free:** against the live agent, only the sentence and the goodbye differ. On Homies' Cartesia account the eleven words are the only difference in both dictionaries. The new test ("promise" in `scripts/vapi_sim_debt_gender.py`) fails on the real call exactly on the second question and the goodbye, and passes on a correct one.
-- **Waits for the owner's go:** one test call (about 35 cents of Yariv's Vapi credit) and a short listen to the new words in the live voice, then live. Undo: `local/vapi-debt-live-23dec-before-goodbye.json`.
+- **Then waited for the owner's go,** who put the ending first (above). The sentence went back to waiting in `prompt.md`, and the goodbye moved to the hang-up tool. Undo: `local/vapi-debt-live-23dec-before-goodbye.json`.
 - **Left as it is:** at 0:20 the tenant was calling someone beside him, and Michael took it for a question to him.
 
 ### The first real money question since the fix reached Collections in the chat, and the 23 Dec report (the owner: /reporter today), 13:44-13:55 UTC

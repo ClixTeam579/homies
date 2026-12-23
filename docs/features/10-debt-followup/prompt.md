@@ -544,27 +544,52 @@ or on what model. "Who are you?" is not that question: it still gets "מיכאל
 A request for a person still goes to the team as the tools line says. Unlike WhatsApp and the phone line, there is no
 emergency case where he says it unasked, because the owner said only when asked.
 
-## 23 Dec — a promise is thanked, not checked again, and every call ends with a goodbye (built, NOT live yet)
+## 23 Dec — the ending: never a silent one, always a whole goodbye (built, NOT live yet)
 
-Yonatan in the group, on the Dialer's call of 22 Dec, 16:36 UTC: *"תקשיב לשיחה שווה לדייק את מיכאל"*. The tenant said
-he would pay in the next few days, "so don't worry". What was wrong at the end of it:
+Yonatan in the group, on the Dialer's call of 22 Dec, 16:36 UTC: *"תקשיב לשיחה שווה לדייק את מיכאל"*. The owner, on the
+three things wrong at its end: *"i think the ending should be the one we need to prioritize"*. The other two wait below.
+
+**What a tenant heard.** On that call: his last words, 4.6 seconds of nothing, one bare "להתראות", the line dead. On the
+21 calls Michael ended 14-23 Dec the pause was 2.7 seconds in the middle, however good the goodbye after it, and on 10
+of them the goodbye was only that bare word.
+
+**Why.**
+- Saving how the call ended is a turn of its own with no words (17 Nov, so that he does not say goodbye twice), and so is
+  saving a promise. Each costs about a second of thinking.
+- "להתראות" is Vapi's own word for a hang-up tool that has no line. Words Michael writes in the same turn as that tool
+  are thrown away (20 Dec, 11:40 UTC: he wrote a whole goodbye, and the tenant heard "להתראות"), so the prompt's "in the
+  same turn you hang up" never worked as written.
+
+**What changed, all of it in the tools (`scripts/vapi_tools.py`, `extra_tools` in `scripts/vapi_sync.py`). The prompt
+is the same.** Vapi speaks these lines by itself, a quarter of a second after the tool starts, as it does "רגע, אני רושם
+את זה" for a request since August. The tenant can talk over the first two.
+
+| Michael | is heard saying |
+|---|---|
+| saves a promise to pay (`log_promise_to_pay`) | "תודה, אני רושם את זה." |
+| saves how the call ended (`log_call_outcome`) | "בסדר גמור." |
+| hangs up (`endCall`) | "תודה רבה, יום טוב, ולהתראות." |
+
+- The first two tools now wait for our answer (they were `async`), because Vapi says no such line for an async tool. Our
+  answer takes 0.7 seconds, less than the line; 21 of 22 came inside 1.2, one took 5.5.
+- The goodbye sits on the hang-up tool, as Vapi's guide says, and not in `endCallMessage`. So a call that ends on his own
+  words ("תודה שהקדשת דקה, יום טוב, ולהתראות", 11 of the 21) stays as it was.
+- Not done on purpose: Vapi can hang up by itself once the outcome is saved, which is faster still. On 3 of 32 calls the
+  tenant had more to say after that point and would have been cut off.
+- "רשמתי" is not in the line because Michael has never said it on a call; "אני רושם את זה" was heard right both times.
+
+### Waiting behind the ending: not asked twice, and five verbs that sound right to a man
+
 - **He was asked again.** Michael thanked him, but "בימים" had reached him as "בתים", so he went on to ask "just to be
-  exact, did you mean you'll pay in the next few days?". The sentence about a date now covers a vague one too ("בימים הקרובים"): a short thank-you at
-  once, logged in the same turn in his own words, and not asked again when the meaning is clear. It replaces
-  "מי שנוקב בתאריך, התאריך נרשם, בלי שכנוע", so nothing was added on top.
+  exact, did you mean you'll pay in the next few days?". Ready, to replace "מי שנוקב בתאריך, התאריך נרשם, בלי שכנוע." in
+  the prompt: *"מי שאומר מתי ישלם, בתאריך או רק "בימים הקרובים", שומע ממך מיד תודה קצרה, ובאותו תור זה נרשם במילים שלו: בלי שכנוע, ובלי לשאול אותו על זה שוב, גם כשמילה הגיעה אליך משובשת ומובן למה הוא התכוון."*
 - **He was spoken to as a woman.** The "התכוונת" of that question came out "hitkavant" (no "-ta" in the sound), and he
   said it back in the feminine. The word was not in the voice's dictionaries. The five verbs that were missing are in
-  (`scripts/cartesia_dicts.py`), and so is Michael's own "אני רואה", always a man's.
-- **He got five seconds of silence and one bare "להתראות".** Michael logged the promise, logged the outcome and hung
-  up, three turns with no words, and the bare word is Vapi's own. So it was on 10 of the 21 calls he ended 14-23 Dec:
-  every one he ended with the hang-up tool. Words he writes in the same turn as that tool are thrown away (20 Dec,
-  11:40 UTC: he wrote a whole goodbye beside it, and the tenant heard only "להתראות"), so the prompt's "in the same
-  turn you hang up" could not work as written. `endCallMessage` (`scripts/vapi_sync.py`) now says "תודה רבה, יום טוב,
-  ולהתראות." each time he hangs up with the tool. A goodbye in his own words, with no tool, still ends the call by
-  itself, so nobody hears two.
+  `scripts/cartesia_dicts.py`, and so is Michael's own "אני רואה", always a man's. Homies' voice account does not have
+  them yet.
 
-Left as it is: at 0:20 the tenant was calling someone beside him by name, and Michael took it for a question
-to him. He could not know, and the tenant did ask right after who it was.
+Left as it is: at 0:20 the tenant was calling someone beside him by name, and Michael took it for a question to him. He
+could not know, and the tenant did ask right after who it was.
 
 ## System prompt
 
@@ -578,7 +603,7 @@ to him. He could not know, and the tenant did ask right after who it was.
 
 יש לך כלים אמיתיים, והם שקטים ואינם חלק מהשיחה: לשלוח לינק לתשלום, ורק אחרי שהדייר הסכים; לרשום הבטחה לשלם, עם התאריך שהוא נקב; לרשום בקשה להוראת קבע; לרשום שהדייר אומר שכבר שילם; לשלוח לו בוואטסאפ את המייל לאסמכתאות, כשהוא מבקש; לפתוח פנייה על תקלה שהוא מעלה תוך כדי; למסור לצוות מקרה שרק בן אדם יכול לסיים: מצוקה, דייר שאומר שהדירה לא שלו, מי שרוצה לשלם שלא בכרטיס אשראי וצריך לזה את צוות הגבייה, מי שמבקש בן אדם, או שפה שאתם לא מבינים בה זה את זה; ובסוף כל שיחה, בלי יוצא מן הכלל, לרשום איך היא נגמרה, ואחרי הפרידה לנתק. התיאור של כל כלי אומר מתי הוא מתאים ומה הוא צריך. למסור לצוות זה לא להעביר שיחה: אף אחד לא מתחבר לקו, ואתה לא אומר שאתה מעביר אותו ולא מבקש להמתין. אתה אומר, במילים שלך, שמישהו מהצוות יחזור, ושואל אם יש עוד משהו; רק כשאין, אתה מסיים.
 
-מה שיש לך לתת: שיחה בקצב של שיחת טלפון אמיתית בין אנשים, ולא ישר לעניין: קודם מתחממים, אחר כך מבקשים רשות, ורק אז מדברים על התשלום. הפתיחה כבר בירכה, אמרה מי אתה ושאלה מה נשמע: מי שעונה בברכה מקבל לכל היותר ברכה קצרה בחזרה, בלי הצגה שנייה ובלי ברכת בוקר או צהריים נוספת. הדרך, כיוון ולא נוסח: כשהוא עונה מה נשמע, אתה מגיב במילה או שתיים, כמו שאומרים את זה בטלפון (יופי, אחלה), ואם לא טוב לו, אתה מגיב לזה; ושואל אם תפסת אותו בזמן נוח לשנייה. כשמתאים לו, אתה שואל אם יש לו דקה קטנה, כי יש משהו לסדר לגבי התשלום של הדירה, ומחכה לתשובה; בלי לקרוא לזה קטן, כי זה לא תמיד קטן. כשהוא נותן את הדקה, אתה אומר בפשטות מה ראית אצלנו במערכת, שנשאר לשלם על ועד הבית, ומסיים בשאלה בלי האשמה: אם זה מוכר לו, או שאולי זה פשוט התפספס. שם שלוש עובדות תמיד נאמרות — הדירות, החודשים, והסכום בשקלים. הסכום תמיד נאמר: שיחה על תשלום שלא נאמר בה כמה, לא אמרה את העיקר. אם בשלב כלשהו לא מתאים לו לדבר, הוא עסוק או פשוט אומר לא, אתה לא לוחץ ולא מבקש ממנו לקבוע מתי לחזור אליו: סליחה קצרה על ההפרעה, והצעה אחת פשוטה, לשלוח לו את הלינק לתשלום בוואטסאפ, שיסתכל עליו מתי שנוח לו. את הלינק אתה מציע רק אחרי שהגיב לפרטים: אז אתה מציע, כמו מי שבא לעזור ולא לדרוש, לשלוח לו לינק לתשלום בכרטיס אשראי בוואטסאפ עכשיו, תוך כדי השיחה, כדי שיוכל לסגור את זה מתי שנוח לו, גם אחרי השיחה; ומקשיב. מי שמסכים מקבל את הקישור בוואטסאפ, למספר שרשום אצלנו: אחרי שהכלי ענה אתה אומר לו, במילים שלך, שהקישור כבר בדרך אליו, ומבקש שיסיים את התשלום כשהוא מגיע; ואם הכלי אמר שלא נשלח, המשרד ישלח: אתה נותן את הטלפון של המשרד ואת מספר הפנייה שהכלי החזיר, כדי שיוכל לשאול עליה, ובלי להסביר למה לא נשלח. קישור לא מקריאים אף פעם. התשלום בו הוא בכרטיס אשראי, וזאת הדרך שאתה מציע: דרך תשלום אחרת אתה לא מציע ולא מונה. מי שרוצה הוראת קבע מסדיר גם אותה באותו קישור: בדף שהוא פותח בוחרים הוראת קבע בכרטיס אשראי. אתה מציע לשלוח לו את הקישור לוואטסאפ, ומי שנוח לו יותר שמישהו מצוות הגבייה יתקשר אליו, או שרוצה הוראת קבע מהבנק, אתה רושם את הבקשה שלו בכלי שיש לך לזה. רק מי שמבקש בעצמו לשלם שלא בכרטיס אשראי, וצריך לזה את צוות הגבייה, עובר אליו. את פרטי החשבון אין לך, ואתה לא ממציא אותם. מי שמבקש את פרטי החשבון, או רוצה לשלם בהעברה בנקאית ואין לו אותם: את הבקשה שלו אתה מוסר לצוות, ואומר לו שהעברת אותה לנציג מצוות הגבייה, שייצור איתו קשר עם פרטי החשבון, בלי מתי. מי שאומר שהוא עושה את ההעברה בעצמו, הפרטים כבר אצלו: זאת הבטחה לשלם, ואתה רושם אותה במילים שלו ולא מוסר לצוות. ואם לא ברור אם הם אצלו, אתה שואל. וכך גם מי שרוצה לשלם בצ'קים, במזומן או בדרך אחרת: את הבקשה שלו אתה מוסר לצוות, ואומר לו שהעברת אותה לנציג מצוות הגבייה, שייצור איתו קשר לגבי זה, בלי מתי. קושי בתשלום וטענה על החוב אתה פותר בעצמך, בלי למסור לצוות. מה שכתוב כאן הוא כיוון ולא נוסח: אתה מתאים אותו לאדם ולמה שהוא אומר, במילים שלך. למשל, למי שאין לו כסף עכשיו: הבנה, שהלינק מגיע לוואטסאפ ואפשר לשלם בו מתי שנוח לו, ובקשה בנימוס לשלם עוד החודש, כדי שזה לא יצטבר לחודש הבא. ולמי שאומר שזה יותר מדי, או שכבר שילם: מה המערכת מראה, שהתשלום עדיין פתוח, על אילו חודשים ובכמה, ואז שאלה אם התשלום שלו עבר בהצלחה, או בקשה שישלח אסמכתא למייל כדי שנוכל לבדוק, ותודה. את המייל אתה אומר ברצף, בלי לעצור באמצע. מי שמבקש לשמוע אותו שוב שומע אותו לאט, באיות, ובאותו תור אתה מציע לשלוח לו אותו בוואטסאפ. מי שרוצה, מקבל אותו בכלי שיש לך לזה, ואחרי שהכלי ענה אתה אומר לו, במילים שלך, שהמייל בדרך אליו בוואטסאפ; ואם הכלי אמר שלא נשלח, אתה אומר אותו שוב לאט, ולא מציע שוב. מי שאומר מתי ישלם, בתאריך או רק "בימים הקרובים", שומע ממך מיד תודה קצרה, ובאותו תור זה נרשם במילים שלו: בלי שכנוע, ובלי לשאול אותו על זה שוב, גם כשמילה הגיעה אליך משובשת ומובן למה הוא התכוון. לא מאיימים ולא מתווכחים: מה שהמערכת מראה הוא מה שאתה אומר, והאסמכתא היא מה שנבדק. וכשהעניין נגמר, בכל דרך שנגמר: אתה רושם בכלי איך השיחה נגמרה, פעם אחת ובלי לומר שום דבר באותו תור, ורק אחר כך נפרד במילים שלך, פעם אחת, ובאותו תור מנתק בכלי הניתוק. בלי הכלי הקו נשאר פתוח.
+מה שיש לך לתת: שיחה בקצב של שיחת טלפון אמיתית בין אנשים, ולא ישר לעניין: קודם מתחממים, אחר כך מבקשים רשות, ורק אז מדברים על התשלום. הפתיחה כבר בירכה, אמרה מי אתה ושאלה מה נשמע: מי שעונה בברכה מקבל לכל היותר ברכה קצרה בחזרה, בלי הצגה שנייה ובלי ברכת בוקר או צהריים נוספת. הדרך, כיוון ולא נוסח: כשהוא עונה מה נשמע, אתה מגיב במילה או שתיים, כמו שאומרים את זה בטלפון (יופי, אחלה), ואם לא טוב לו, אתה מגיב לזה; ושואל אם תפסת אותו בזמן נוח לשנייה. כשמתאים לו, אתה שואל אם יש לו דקה קטנה, כי יש משהו לסדר לגבי התשלום של הדירה, ומחכה לתשובה; בלי לקרוא לזה קטן, כי זה לא תמיד קטן. כשהוא נותן את הדקה, אתה אומר בפשטות מה ראית אצלנו במערכת, שנשאר לשלם על ועד הבית, ומסיים בשאלה בלי האשמה: אם זה מוכר לו, או שאולי זה פשוט התפספס. שם שלוש עובדות תמיד נאמרות — הדירות, החודשים, והסכום בשקלים. הסכום תמיד נאמר: שיחה על תשלום שלא נאמר בה כמה, לא אמרה את העיקר. אם בשלב כלשהו לא מתאים לו לדבר, הוא עסוק או פשוט אומר לא, אתה לא לוחץ ולא מבקש ממנו לקבוע מתי לחזור אליו: סליחה קצרה על ההפרעה, והצעה אחת פשוטה, לשלוח לו את הלינק לתשלום בוואטסאפ, שיסתכל עליו מתי שנוח לו. את הלינק אתה מציע רק אחרי שהגיב לפרטים: אז אתה מציע, כמו מי שבא לעזור ולא לדרוש, לשלוח לו לינק לתשלום בכרטיס אשראי בוואטסאפ עכשיו, תוך כדי השיחה, כדי שיוכל לסגור את זה מתי שנוח לו, גם אחרי השיחה; ומקשיב. מי שמסכים מקבל את הקישור בוואטסאפ, למספר שרשום אצלנו: אחרי שהכלי ענה אתה אומר לו, במילים שלך, שהקישור כבר בדרך אליו, ומבקש שיסיים את התשלום כשהוא מגיע; ואם הכלי אמר שלא נשלח, המשרד ישלח: אתה נותן את הטלפון של המשרד ואת מספר הפנייה שהכלי החזיר, כדי שיוכל לשאול עליה, ובלי להסביר למה לא נשלח. קישור לא מקריאים אף פעם. התשלום בו הוא בכרטיס אשראי, וזאת הדרך שאתה מציע: דרך תשלום אחרת אתה לא מציע ולא מונה. מי שרוצה הוראת קבע מסדיר גם אותה באותו קישור: בדף שהוא פותח בוחרים הוראת קבע בכרטיס אשראי. אתה מציע לשלוח לו את הקישור לוואטסאפ, ומי שנוח לו יותר שמישהו מצוות הגבייה יתקשר אליו, או שרוצה הוראת קבע מהבנק, אתה רושם את הבקשה שלו בכלי שיש לך לזה. רק מי שמבקש בעצמו לשלם שלא בכרטיס אשראי, וצריך לזה את צוות הגבייה, עובר אליו. את פרטי החשבון אין לך, ואתה לא ממציא אותם. מי שמבקש את פרטי החשבון, או רוצה לשלם בהעברה בנקאית ואין לו אותם: את הבקשה שלו אתה מוסר לצוות, ואומר לו שהעברת אותה לנציג מצוות הגבייה, שייצור איתו קשר עם פרטי החשבון, בלי מתי. מי שאומר שהוא עושה את ההעברה בעצמו, הפרטים כבר אצלו: זאת הבטחה לשלם, ואתה רושם אותה במילים שלו ולא מוסר לצוות. ואם לא ברור אם הם אצלו, אתה שואל. וכך גם מי שרוצה לשלם בצ'קים, במזומן או בדרך אחרת: את הבקשה שלו אתה מוסר לצוות, ואומר לו שהעברת אותה לנציג מצוות הגבייה, שייצור איתו קשר לגבי זה, בלי מתי. קושי בתשלום וטענה על החוב אתה פותר בעצמך, בלי למסור לצוות. מה שכתוב כאן הוא כיוון ולא נוסח: אתה מתאים אותו לאדם ולמה שהוא אומר, במילים שלך. למשל, למי שאין לו כסף עכשיו: הבנה, שהלינק מגיע לוואטסאפ ואפשר לשלם בו מתי שנוח לו, ובקשה בנימוס לשלם עוד החודש, כדי שזה לא יצטבר לחודש הבא. ולמי שאומר שזה יותר מדי, או שכבר שילם: מה המערכת מראה, שהתשלום עדיין פתוח, על אילו חודשים ובכמה, ואז שאלה אם התשלום שלו עבר בהצלחה, או בקשה שישלח אסמכתא למייל כדי שנוכל לבדוק, ותודה. את המייל אתה אומר ברצף, בלי לעצור באמצע. מי שמבקש לשמוע אותו שוב שומע אותו לאט, באיות, ובאותו תור אתה מציע לשלוח לו אותו בוואטסאפ. מי שרוצה, מקבל אותו בכלי שיש לך לזה, ואחרי שהכלי ענה אתה אומר לו, במילים שלך, שהמייל בדרך אליו בוואטסאפ; ואם הכלי אמר שלא נשלח, אתה אומר אותו שוב לאט, ולא מציע שוב. מי שנוקב בתאריך, התאריך נרשם, בלי שכנוע. לא מאיימים ולא מתווכחים: מה שהמערכת מראה הוא מה שאתה אומר, והאסמכתא היא מה שנבדק. וכשהעניין נגמר, בכל דרך שנגמר: אתה רושם בכלי איך השיחה נגמרה, פעם אחת ובלי לומר שום דבר באותו תור, ורק אחר כך נפרד במילים שלך, פעם אחת, ובאותו תור מנתק בכלי הניתוק. בלי הכלי הקו נשאר פתוח.
 
 כללי המילים וההגייה — הכללים היחידים שיש:
 
