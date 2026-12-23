@@ -11,6 +11,15 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### Everything checked end to end after the two moves, no fault found (the owner: "JUST MAKE SURE EVERYTHING WORKS PROPERLY"), 11:32-11:37 UTC
+- **The dashboard in a real browser with an empty profile:** the login page and both reviewers' pages load whole, no file failed and no page error. A made-up sign-in was refused by the sign-in server with its message on the page. The live version still holds all ten settings.
+- **The Clix plan:** Pro, active, not a trial, paid until 20 Jan 2027, nothing blocked, and no spending limit seen that would pause a site.
+- **GitHub at the new address:** every key the three jobs ask for is saved, the rule on `main` is on, and this PC's pushes arrive.
+- **Since the repo moved (10:54 UTC):** none of the database's scheduled jobs failed, the function answered 192 of 192 with 200, n8n made 85 runs with none failed, the bot's own watch has no open problem, and Vapi is in credit.
+- **The Dialer** made a call after the repo's move (10:57:16 UTC, no answer). Its `last_tick_at` read 10:59 at 11:34, which is not a stall: the 15-second job calls the function only when a call is due, and the next ones were set for 12:12, 12:16 and 12:57 UTC.
+- **PR #82 is not merged.** The owner was asked and this was the answer, which is not a clear yes, and nothing depends on it.
+- **Still only time can show, and two watchers wait for it** (the session's scratchpad): a real person on a page behind the login; the 12:12 call, the 12:17 import and the first "OXS requests" run by GitHub's own schedule.
+
 ### The dashboard is on the Clix Vercel, at the same address (the owner: "ok go move the dashboard to clix vercel", "move but make sure the link stay the same so that we dont break anything just make sure its working 100%", "i put the vercel key in the env"), 11:04-11:31 UTC
 - **Moved 11:11:28-11:11:42 UTC,** by the same kind of hand-over as the test page: the code made with our key and accepted with the owner's new one (`VERCEL_CLIX_TOKEN` in `.env`, team `clix7`, Pro). The code was not printed or saved here.
 - **Read before it:** the ten settings, each the same as our own copy; no integration, cron, webhook, store or deploy hook; no project of that name on the Clix side. A new build of the test page on that account had kept its Sensitive setting's exact value, the question left open this morning.
