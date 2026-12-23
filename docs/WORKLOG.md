@@ -11,6 +11,21 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### Can the project move to ClixTeam579's GitHub, and the dashboard to the Vercel Pro there, with no downtime? Yes, if one small test passes first; checked only, nothing changed (the owner: "can we transfer this project to clixteam579 github i dont want a downtime tho is that possible since on the clixteam579 vercel is on pro"), 10:00-10:30 UTC
+- **What does not depend on either:** the WhatsApp bot (n8n and Chatwoot on the VPS), the calls (Vapi) and the Dialer's sending (Supabase). GitHub runs the OXS imports, the checks and the deploys. Vercel runs only the dashboard.
+- **GitHub:** TheSuperShyy starts the transfer and ClixTeam579 accepts it from an email within one day. Issues, PRs, history and the saved keys go with the repo. The old address redirects for as long as nobody makes a new repo called homies on the old account. The name is free on ClixTeam579 (read 10:18 UTC). GitHub's page does not mention the rule on `main`, the schedules or the installed apps, so these are read again after the move.
+- **The one thing that would break is the hourly OXS import.** Supabase starts it with a key made on TheSuperShyy, and that kind of key reaches only its own account's repos (GitHub's page on personal access tokens, and our own finding of 6 Dec). The new key is made on ClixTeam579 (Actions read and write, homies only). It goes into the vault's `github_dispatch_token` and `.env`, and the pg_cron job `oxs-sync-dispatch` gets the new address. A run starts at minute 17 and takes 13 to 17 minutes, so a swap done right after one misses none.
+- **Vercel:** `homies-dashboard` is on TheSuperShyy's free plan. The project's owner makes a hand-over link (`POST /projects/{id}/transfer-request`, good for 24 hours), and the other account opens it and picks its team. Vercel says that deployments, settings, domains and the Git link move, in 10 seconds to 10 minutes, with no new deploys meanwhile.
+- **Not stated anywhere we read:** that `homies-dashboard.vercel.app` stays the same when the owner changes, and that "zero downtime" (written for moves between one's own teams) holds for the link too. Two people asked on Vercel's forum and nobody answered. Nothing is said about Sensitive settings either; we hold those values in `.env`.
+- **So a test comes first:** a small page of its own on TheSuperShyy's Vercel, with one Sensitive setting that the page reports as set or missing. It is handed over with the same kind of link while its address is read every second from here. If the address changes or drops, we stop, and the dashboard was never touched.
+- **Then, on the owner's go for each:**
+  1. The repo, accepted right after an hourly import ends.
+  2. The new import key and the job's address, before the next minute 17. Then this PC's `origin`, and a look at the saved keys, the rule on `main` and both schedules.
+  3. The dashboard's hand-over link, then its Git link connected again (the Vercel app on ClixTeam579 must see the repo), and the address, the settings and one build checked.
+  4. A small PR for the old address in `dashboard/app/(app)/sync/page.tsx`, `dashboard/app/(app)/sync/run/route.ts` and `scripts/vercel_deploy.py`.
+- **Keep the repo public.** The imports use about 10,000 GitHub minutes a month, free only for a public repo. Private would be about $50 a month ($0.006 a minute, $12 of it included; worked out from GitHub's prices, not a bill).
+- **Not seen from here:** the Clix Vercel account. That it is on Pro is the owner's word.
+
 ### LIVE 08:55-09:02 UTC: a request about money goes to Collections in the chat, from every channel, and never into OXS (the owner: "ok lets fix that and make sure this wont happen again i think this happened more than once"), 08:30-09:15 UTC
 - **It had happened more than once.** Of our 184 tickets, 6 about money are in OXS: one test (255-1385-26), four from WhatsApp before PR #80 (255-1463, 1477, 1494 and 1501-26, of 2, 6, 16 and 20 Dec), and this morning's. On 6 Dec the bot opened 255-1477-26 and never called its hand-over, so nobody was told.
 - **Why the fix of 21 Dec missed this one:** it looked at one label on one channel. The debt agent had no label for money, so it said `complaint`. And Collections only ever heard when the AI called its hand-over as well as opening the ticket.

@@ -1621,6 +1621,9 @@ daily backstop (`47 2 * * *`, PR #50).
     any `GITHUB_TOKEN` over its own login, and this token can do nothing else.
   - Changing the token means updating `.env`, the vault's
     `github_dispatch_token` and, for the /sync page's Run now, Vercel.
+  - The key belongs to the repo's owner. If the repo moves to another account,
+    the import stops until a key made there is in place and the job's address in
+    pg_cron is changed (the plan for ClixTeam579: WORKLOG 23 Dec).
 - **OXS fields are not always strings.** From 2 Dec one building's `number`
   came as a number. `.strip()` on it stopped the tenant import in three runs in
   a row, and nothing was written. Read OXS fields through `str()`. A buildings failure does not stop those two, and
