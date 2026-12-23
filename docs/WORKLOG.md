@@ -11,6 +11,16 @@ conversation that produced it.
 
 ## 2026-12-23
 
+### BUILT, NOT LIVE: Michael asked a tenant twice, spoke to him as to a woman, and ended cold (Yonatan in the group, with the call's link: "תקשיב לשיחה שווה לדייק את מיכאל"; the owner: "nvm the two tabs page right now"), 13:58-14:15 UTC
+- **The call:** the Dialer's, 22 Dec 16:36 UTC, 119 seconds. The tenant said he would pay in the next few days, "so don't worry". Listened to from the recording, with Vapi's log beside it for what Michael really wrote. The first half was good: the tenant asked whether he was a bot, got the honest answer, and praised him.
+- **Asked twice:** Michael thanked him, then asked "just to be exact, did you mean you'll pay in the next few days?". The transcriber had heard "בתים" for "בימים".
+- **Spoken to as a woman:** the "התכוונת" of that question sounded "hitkavant", and the tenant said it back in the feminine. The word was missing from the voice's two dictionaries. In 112 calls since 23 Oct, five such verbs were missing.
+- **A cold ending:** five seconds of silence, then one bare "להתראות", which is Vapi's own word. The same on 10 of the 21 calls Michael ended himself 14-23 Dec: every one he ended with the hang-up tool. On 20 Dec he did write a whole goodbye beside the tool, and Vapi threw it away. So a prompt line could not have fixed it.
+- **The fix, in the repo:** one prompt sentence replaced (a date or a vague "in the next few days" gets a short thank-you, is logged, and is not asked about again), eleven words added to the two dictionaries, and a whole goodbye as Vapi's hang-up message ("תודה רבה, יום טוב, ולהתראות.").
+- **Checked for free:** against the live agent, only the sentence and the goodbye differ. On Homies' Cartesia account the eleven words are the only difference in both dictionaries. The new test ("promise" in `scripts/vapi_sim_debt_gender.py`) fails on the real call exactly on the second question and the goodbye, and passes on a correct one.
+- **Waits for the owner's go:** one test call (about 35 cents of Yariv's Vapi credit) and a short listen to the new words in the live voice, then live. Undo: `local/vapi-debt-live-23dec-before-goodbye.json`.
+- **Left as it is:** at 0:20 the tenant was calling someone beside him, and Michael took it for a question to him.
+
 ### The first real money question since the fix reached Collections in the chat, and the 23 Dec report (the owner: /reporter today), 13:44-13:55 UTC
 - **A debt call, 12:24 UTC:** the tenant asked for a proper document about a special payment for the building's cameras. The request (255-1512-26, type `payment`) stayed out of OXS. The function logged "told to Collections" at 12:24:07, and the note with Collections' mention was in the tenant's own chat a second later, the chat open again and given to Collections.
 - **Homies took it from there:** at 13:25 UTC they wrote to the tenant in the chat, noted that they had sent it by email and SMS, and closed the chat. Not seen yet: a money question from WhatsApp or the incoming line.
