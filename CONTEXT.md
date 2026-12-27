@@ -6994,6 +6994,8 @@ professing ignorance.
   nothing, or it takes the keyboard from the page in front after a refresh (`inert` does not stop that).
 - **Change the dashboard's address from inside with the browser's own `History.prototype.replaceState`,** not Next's: Next
   takes a `replaceState` for a move of its own and drops the page change it is in the middle of.
+- **A test page asks for three sign-ins:** Vercel's (the Clix account), the dashboard's (as on the live one; no password of it is stored
+  here, so ask the owner), and Chatwoot's.
 - **A preview is closed to anyone outside the Clix Vercel team.** For an automated check: a share link on that one address
   with an end time (`PATCH /aliases/{alias}/protection-bypass`, `ttl` in seconds), ended afterwards with `revoke`. The project's
   settings stay as they are.

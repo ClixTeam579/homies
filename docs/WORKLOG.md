@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-12-27
 
+### Which logins open the test page (the owner: "whats the login credentials"), 15:45 UTC
+- **Three sign-ins, in this order:** Vercel (the Clix account), the dashboard (the same as the live one), Chatwoot.
+- **The dashboard has two logins,** Clix's own and Homies' office's, last used on 23 and 16 Dec. Their passwords are stored nowhere here, so "no dashboard login" in the entry below means that its password is not kept.
+- **Chatwoot's** is `CHATWOOT_ADMIN_EMAIL` and `CHATWOOT_ADMIN_PASSWORD` in `.env` ("Assaf Clix"). Checked on the server without signing in: the password is right, and there is no second step. Its 25 open sign-ins are still the limit.
+
 ### The Chats page: Chatwoot inside the dashboard, on a private test page; the live dashboard is as it was (the owner: "ok go build it on the test page first"), 14:45-15:30 UTC
 - **The test page:** https://homies-dashboard-git-feat-one-page-clix7.vercel.app, built from the branch `feat/one-page` (commit `cb2decb`). It opens only for people signed in to the Clix Vercel team. Its data is the live data, so a Dialer button pressed there is real.
 - **What it is:** a page "צ׳אטים / Chats" in the menu after the Dialer. The real Chatwoot fills the space beside the menu, and above the tab bar on a phone. Feature 28: `docs/features/28-chats-in-dashboard/`.
