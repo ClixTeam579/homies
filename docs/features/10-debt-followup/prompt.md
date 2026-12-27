@@ -611,11 +611,11 @@ heard on a real call on 27 Dec, 13:11 UTC.
 hands them the turn. Two of the six promise calls before the new line had no offer either, and at 13:11 UTC a tenant talked
 over the offer and he never came back to it.
 
-**The sentence for it, NOT live and half tested** (after "ומובן למה הוא התכוון."): *ואחר כך, לפני שנפרדים, אתה מציע לו את הלינק, אם עוד לא ענה עליו, גם כשהוא אומר רק "בסדר".* The 12:43
-moment replayed on the real AI, 27 Dec, $0.32: the live wording closed without the link 3 of 3; with the sentence he offered it,
-1 of 1, and still saved the promise at once, 1 of 1. Not tested yet: a tenant who already refused the link (he must leave it
-alone), an offer that was talked over, and a tenant who pays by their own transfer. It is not in the prompt below on purpose, so
-that no sync takes it live.
+**The sentence for it, tested and NOT live yet** (after "ומובן למה הוא התכוון."): *ואחר כך, לפני שנפרדים, אתה מציע לו את הלינק, אם עוד לא ענה עליו, גם כשהוא אומר רק "בסדר".* The 12:43
+moment replayed on the real AI, 27 Dec, $0.575: the live wording closed without the link 3 of 3, and with the sentence he offered
+it 3 of 3. The promise is still saved at once (1 of 1), a link already refused is left alone (2 of 2), an offer that was talked
+over is made again (2 of 2), and a tenant who pays by their own transfer gets one polite offer (1 of 1). It is not in the prompt
+below on purpose, so that no sync takes it live before the owner says so.
 
 **Asked twice, tried on the moment itself** (`scripts/vapi_replay_debt.py`, 23 Dec, $0.57). Both test calls heard "בימים"
 right, so they proved nothing about it. Yonatan's call up to the misheard line, given to the real AI: the live wording
