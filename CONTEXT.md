@@ -6994,6 +6994,9 @@ professing ignorance.
   nothing, or it takes the keyboard from the page in front after a refresh (`inert` does not stop that).
 - **Change the dashboard's address from inside with the browser's own `History.prototype.replaceState`,** not Next's: Next
   takes a `replaceState` for a move of its own and drops the page change it is in the middle of.
+- **Who signed in to the dashboard, and why a sign-in failed, is in Supabase's log, read only:** `GET /v1/projects/{ref}/analytics/endpoints/logs`
+  with `select timestamp, event_message from logs where source = 'auth_logs'` (ClickHouse SQL, 24 hours at most).
+  "Sign out" on the dashboard ends every session of that login, on every computer.
 - **A test page asks for three sign-ins:** Vercel's (the Clix account), the dashboard's (as on the live one; no password of it is stored
   here, so ask the owner), and Chatwoot's.
 - **A preview is closed to anyone outside the Clix Vercel team.** For an automated check: a share link on that one address

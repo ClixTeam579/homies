@@ -11,10 +11,13 @@ conversation that produced it.
 
 ## 2026-12-27
 
-### Which logins open the test page (the owner: "whats the login credentials"), 15:45 UTC
+### Which logins open the test page (the owner: "whats the login credentials"), 15:33-15:40 UTC
 - **Three sign-ins, in this order:** Vercel (the Clix account), the dashboard (the same as the live one), Chatwoot.
 - **The dashboard has two logins,** Clix's own and Homies' office's, last used on 23 and 16 Dec. Their passwords are stored nowhere here, so "no dashboard login" in the entry below means that its password is not kept.
 - **Chatwoot's** is `CHATWOOT_ADMIN_EMAIL` and `CHATWOOT_ADMIN_PASSWORD` in `.env` ("Assaf Clix"). Checked on the server without signing in: the password is right, and there is no second step. Its 25 open sign-ins are still the limit.
+- **The owner's sign-in to the dashboard was refused** (their screenshot, "Invalid login credentials"). What was typed is as long as Chatwoot's password, 21 characters, so most likely it is that one. The page and the login system are fine: the test page and the live dashboard ask the same one.
+- **The sign-in log:** the Clix login was signed out of the dashboard at 15:31:24 UTC, everywhere at once, and six sign-ins from 15:31:42 to 15:35:08 were refused for a wrong password. So no browser is signed in with it now, on the live dashboard either.
+- **Put to the owner:** a new password for that login, which changes it on the live dashboard too. Nothing changed without a yes.
 
 ### The Chats page: Chatwoot inside the dashboard, on a private test page; the live dashboard is as it was (the owner: "ok go build it on the test page first"), 14:45-15:30 UTC
 - **The test page:** https://homies-dashboard-git-feat-one-page-clix7.vercel.app, built from the branch `feat/one-page` (commit `cb2decb`). It opens only for people signed in to the Clix Vercel team. Its data is the live data, so a Dialer button pressed there is real.
