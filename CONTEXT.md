@@ -6982,16 +6982,21 @@ professing ignorance.
   mark). In a frame behind another tab it counts as visible, so nothing rings unless the page tells it.
 - **Chatwoot's Dashboard Apps are not a menu page.** They show as a tab inside an open conversation and nowhere else
   (4.16.2).
-- **The other way to make them one site: the dashboard's address passes Chatwoot's paths through (27 Dec, read only, not
-  built).** With Vercel rewrites to Chatwoot's address the browser sees one address, so the frame header and both `Lax`
-  cookies hold and nothing changes in Chatwoot. Its paths (`/app`, `/api/v1`, `/api/v2`, `/auth`, `/vite`, `/rails`,
-  `/cable`, `/brand-assets`) clash with none of the dashboard's. Its service worker and icons also sit at the root.
-- **Live messages on that way:** the chat opens `/cable` on the address it is shown on, unless
-  `window.chatwootConfig.websocketURL` is set in its page (4.16.2 reads it; ours does not set it). Vercel does not say
-  whether a rewrite passes a WebSocket on, so point it at Chatwoot's own address: `/cable` there takes a handshake from
-  the dashboard's address (101).
-- **Vercel's own rules for it:** a passed-through request may take 120 seconds, and a project made since 6 Apr 2026 caches
-  them by default by the origin's `cache-control`. Send `x-vercel-enable-rewrite-caching: 0`: tenants' chats are never cached.
+- **The way taken: the dashboard's address passes Chatwoot's paths through (27 Dec, built and tried on Vercel's test
+  page, feature 28).** The browser sees one address, so the frame header and both `Lax` cookies hold and nothing changes in
+  Chatwoot. Its folders clash with none of the dashboard's; the list is `dashboard/lib/chatwoot-paths.mjs`, read out of 4.16.2.
+- **Live messages go straight to Chatwoot:** `window.chatwootConfig.websocketURL`, set by a script added to its page. `/cable`
+  takes a handshake from any address (101). Vercel does not say whether it passes a WebSocket on, so it is not asked to.
+- **What Vercel does with a passed-on request, measured:** a body of 39 MB goes through (the 4.5 MB limit is for functions
+  only), the sign-in's headers come back whole, and it costs 0 to 50 ms. A project made since 6 Apr 2026 keeps answers the
+  other side allows it to keep; `x-vercel-enable-rewrite-caching: 0` on Chatwoot's paths says no, all but `/vite`.
+- **In a hidden frame:** Chatwoot must be told it is hidden (`document.hidden`), or it never rings; and its `focus()` must do
+  nothing, or it takes the keyboard from the page in front after a refresh (`inert` does not stop that).
+- **Change the dashboard's address from inside with the browser's own `History.prototype.replaceState`,** not Next's: Next
+  takes a `replaceState` for a move of its own and drops the page change it is in the middle of.
+- **A preview is closed to anyone outside the Clix Vercel team.** For an automated check: a share link on that one address
+  with an end time (`PATCH /aliases/{alias}/protection-bypass`, `ttl` in seconds), ended afterwards with `revoke`. The project's
+  settings stay as they are.
 
 ## In a dashboard table the value carries its direction; the cell keeps the page's (25 Nov)
 

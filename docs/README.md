@@ -135,6 +135,7 @@ the WhatsApp bot (11) have one; the metrics CRM and the live OXS bridge do not.
 | 23 | [The dialer on the dashboard](features/23-dialer/feature.md) | 1d | **LIVE 25 Nov** (PR #23, `main` `6cb70ec`): `/dialer` lists who owes, staff tick tenants and the function calls them through Omni's dialer one at a time (migration 043 applied, the function's Tokomni pair set); the first real press is owed |
 | 26 | [The chat shortcut: from OXS to the tenant's chat](features/26-oxs-chat-shortcut/feature.md) | 1d | built 6 Dec, 15 browser checks green: OXS's WhatsApp icon opens the tenant's chat in Chatwoot (or their contact page, or a new contact), and a PDF becomes a 7-day link for the `homies_document_he` template; **the link endpoint LIVE 6 Dec** (PR #51, `main` `1c78b22`), the extension once loaded on the staff computers (`local/homies-chat-shortcut.zip`) |
 | 27 | [Message a tenant from the dashboard](features/27-dashboard-message/feature.md) | 0.5d | **LIVE 9 Dec** (PRs #57-#59, function v190): the Tenants page's button opens the tenant's WhatsApp chat in Chatwoot |
+| 28 | [Chatwoot inside the dashboard](features/28-chats-in-dashboard/feature.md) | 1d | built 27 Dec, on a private test page (the branch's preview on Vercel), not live: the Chats page is Chatwoot itself, whole, on the dashboard's address |
 
 Feature 11 is inbound support on WhatsApp, in Hebrew, reusing the tool webhook
 the voice agents already call. Everything but the channel is written and

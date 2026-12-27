@@ -11,6 +11,31 @@ conversation that produced it.
 
 ## 2026-12-27
 
+### The Chats page: Chatwoot inside the dashboard, on a private test page; the live dashboard is as it was (the owner: "ok go build it on the test page first"), 14:45-15:30 UTC
+- **The test page:** https://homies-dashboard-git-feat-one-page-clix7.vercel.app, built from the branch `feat/one-page` (commit `cb2decb`). It opens only for people signed in to the Clix Vercel team. Its data is the live data, so a Dialer button pressed there is real.
+- **What it is:** a page "צ׳אטים / Chats" in the menu after the Dialer. The real Chatwoot fills the space beside the menu, and above the tab bar on a phone. Feature 28: `docs/features/28-chats-in-dashboard/`.
+- **How:** Chatwoot's addresses are passed on to our chat server (`dashboard/lib/chatwoot-paths.mjs`); its page gets one added script, which points the live connection straight at Chatwoot and lets the download button work (`dashboard/lib/chats.ts`); the frame is in the layout, so it stays loaded behind the other pages (`dashboard/components/chats.tsx`). Nothing changed in Chatwoot or on its server.
+- **The two things promised to be tried first, both work:**
+    - A real sign-in inside the dashboard, and a sign-out: on this PC and on the test page, with our sandbox login (user 5, account 3 only).
+    - The sound on another page: one message, one ring, a red dot on Chats in the menu and Chatwoot's red mark on the browser tab; opening Chats clears them, and with the chat in front nothing rings.
+- **Three faults found by the tests and fixed:**
+    - After a refresh on another page the hidden chat took the keyboard, and what was typed went into the chat. Now 24 letters of 24 stay.
+    - The mark stayed when the person had been on Chats all along with the keyboard on the menu. A click back into the chat takes it off.
+    - On a phone the frame went 2.5 px under the tab bar.
+- **A fault of Chatwoot's own, there today at its own address too:** its default sound, "Ding", is never loaded, so whoever left it there gets the red mark and no sound. Of Homies' 13 people 5 turned the sound on, and 4 of those 5 have the default. Inside the dashboard the ding plays, because the dashboard plays it. At the old address each of them can pick another sound in their profile.
+- **On the test page at Vercel:** the chat up in 3.4 to 7.1 seconds, against 5.3 at its own address; a new note there by itself in about a second; files of 1 to 39 MB pass (Chatwoot takes up to 40); a 6 MB file sent and a picture downloaded with Chatwoot's own buttons; the requests 0 to 50 ms slower than direct; nothing of a chat kept in Vercel's cache, only Chatwoot's code files.
+- **Not tried there:** the dashboard's own menu, signed in. We have no dashboard login. It was tried on this PC, on the same build, with a stand-in sign-in and empty tables.
+- **Chatwoot's limits, read on the server:** 3,000 requests a minute and 5 sign-ins in 5 minutes from one address. Through the dashboard all the staff come from Vercel's addresses, as an office does from one now. On the first morning more than five signing in within five minutes may have to wait.
+- **To know before it goes live:** everyone signs in to Chatwoot once more, inside the dashboard. A browser notification still opens the old address. The "Assaf Clix" login has 25 open sign-ins, Chatwoot's limit, so it is asked to end one first; 19 of them are from our own video recordings of 17-24 Nov. None was ended.
+- **Tests:** 14 for the addresses, the login wall and the added script. All 297: 277 pass, 17 skipped, and the 3 that fail on this PC only (line endings). Types clean.
+- **Cleaned up:** the share link my checks used on the test page (one hour, that address only) is ended, the sandbox login's sound setting is off and its sign-ins are ended. What stays: some private notes and three small files in sandbox chat 204.
+- **Going live** is a pull request from `feat/one-page` to `main`, on the owner's word.
+
+### One of the nine corrected words on a real call, said right (the watch), 15:09-15:16 UTC
+- **15:09 UTC, a call to a tenant whose name does not tell man or woman,** so Michael speaks as to a man. He closed with "תודה שהקדשת זמן, יום טוב, ולהתראות." Both listeners hear "shehikdashta zman", the man's form (`local/voice-ear/ear.py` on the recording; the log has what he wrote).
+- **The rest of the call:** "I don't know, I'll check"; the payment link offered and refused, and left alone. Saved ok, a whole goodbye. No promise, so the link after a promise is still to be seen.
+- **The watch runs again** from 15:09 UTC through 31 Dec, 18:10 UTC (`watch_endings7.py`). It no longer wakes for "שהקדשת" to a man.
+
 ### Can Chatwoot sit inside the dashboard, on the dashboard's own Vercel link? Yes; checked only, nothing built (the owner: "can we integrate chatwoot into the dashboard like the ui will stay the same ... its on the same vercel link is that possible like a virtual machine typa vibe"), 14:30-14:45 UTC
 - **How:** the dashboard gets a Chats page that shows the real Chatwoot in a full-size frame, and Vercel passes Chatwoot's addresses through to our server (rewrites to another origin; Vercel's docs call it a reverse proxy, and the address in the browser stays). To the browser both are then one site, so Chatwoot's frame header and both sign-in cookies hold, with no change in Chatwoot and none on the server.
 - **No clash of addresses:** Chatwoot uses `/app`, `/api/v1`, `/api/v2`, `/auth`, `/vite`, `/rails`, `/cable`, `/brand-assets`; the dashboard on main has none of them (its only `/api` is `/api/voice-chat`).
