@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-27
 
+### The owner tried the Chats page and sent a message from it: it works; the old Chatwoot link stays as the way out, 15:45-16:05 UTC
+- **The owner:** "so i tried sending message and its working properly", then: if Chatwoot in the dashboard does not work, can they still use the Chatwoot link? Yes. It is untouched, with the same login, and does not go through the dashboard or Vercel. Both show the same Chatwoot.
+- **Not finished:** a comparison of every Chatwoot screen inside the dashboard and at its own link, started for "will it work 100% the same as normal" and stopped by the owner. No fault had shown by then; the two failures on the way were in the check itself.
+- **Read on the server, no names:** nobody at Homies has more than 2 open sign-ins, so only the "Assaf Clix" login meets Chatwoot's limit of 25 when it goes live. One person has browser notifications on.
+- **Left as it is:** sandbox chat 204 now carries a reply of the test and is assigned to our sandbox login. The share link and the sandbox sign-in are ended.
+
 ### Which logins open the test page (the owner: "whats the login credentials"), 15:33-15:40 UTC
 - **Three sign-ins, in this order:** Vercel (the Clix account), the dashboard (the same as the live one), Chatwoot.
 - **The dashboard has two logins,** Clix's own and Homies' office's, last used on 23 and 16 Dec. Their passwords are stored nowhere here, so "no dashboard login" in the entry below means that its password is not kept.
