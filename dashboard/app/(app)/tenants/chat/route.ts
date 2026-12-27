@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { serverClient } from '@/lib/supabase-server';
+import { chatsLink } from '@/lib/chats';
 import { backTo, chatwootPage, withError } from '@/lib/tenants';
 
 // Feature 27: "Message" on the Tenants page, in a new tab. The tenant is read here, through the signed-in
 // person's own session, so the browser sends only which row was pressed: nobody can make this open a chat
 // for a number OXS does not list. Then the system (debt-tools, "chat-open", the tool secret: server side
 // only, as on the Dialer's typed number) finds the tenant in Chatwoot, or adds them, and says which page to
-// open. That page is where this tab goes. Nothing is sent to the tenant.
+// open. That page is where this tab goes, inside the dashboard since 27 Dec (feature 28, the Chats page).
+// Nothing is sent to the tenant.
 //
 // A failure comes back to the Tenants page in this same new tab, with what went wrong.
 
@@ -50,7 +52,7 @@ export async function POST(req: NextRequest) {
     });
     const d = await res.json().catch(() => null);
     const page = res.ok && d?.ok ? chatwootPage(d.url) : null;
-    if (page) return NextResponse.redirect(page, 303);
+    if (page) return NextResponse.redirect(new URL(chatsLink(page) ?? page, req.url), 303);
     if (d?.error === 'number') return fail('number');
     return fail('chatwoot', String(d?.status ?? res.status));
   } catch (e) {

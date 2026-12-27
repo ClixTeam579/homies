@@ -212,6 +212,7 @@ export const NAV_ICON = {
   tickets: IconTicket,
   debts: IconMoney,
   conversations: IconChat,
+  chats: IconChat,
   calls: IconPhone,
   voice: IconPhoneOut,
   dialer: IconDialer,

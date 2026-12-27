@@ -461,6 +461,29 @@ a { color: inherit; text-decoration: none; }
 .tabbar a[aria-current="page"] svg { stroke-width: 2.1; }
 @media (min-width: 1024px) { .tabbar { display: none; } }
 
+/* ---------------------------------------------------------------- chats -- */
+/* Chatwoot's frame (feature 28), over the whole content column: beside the sidebar on a desk, above the tab
+   bar on a phone. It covers the top bar, because Chatwoot brings its own. Behind another page it is hidden
+   and not removed, and keeps its size, so the chat list is where it was on the way back. */
+.chats {
+  position: fixed; inset: 0; z-index: 35;
+  inset-block-end: calc(59px + env(safe-area-inset-bottom));   /* the tab bar, as measured: 59.5px */
+  background: var(--bg-0);
+}
+.chats[data-open="false"] { visibility: hidden; }
+.chats iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (min-width: 1024px) {
+  .chats { inset-block-end: 0; inset-inline-start: var(--sidebar); z-index: 25; }
+}
+
+/* A new message rang and Chats has not been opened since. */
+.navmark {
+  width: 8px; height: 8px; border-radius: 50%; flex: none;
+  background: var(--st-review); margin-inline-start: auto;
+}
+.tabbar a { position: relative; }
+.tabbar .navmark { position: absolute; inset-block-start: 9px; inset-inline-start: calc(50% + 9px); }
+
 main { padding: 22px; min-width: 0; }
 @media (min-width: 768px) { main { padding: 24px; } }
 /* A phone has 390 points across and 22 of them on each side is 11% of the
