@@ -41,7 +41,7 @@ The user is the builder. The client is Homies.
 **Homies' portfolio (522185972572992) owns three WhatsApp accounts** (read 29 Nov; 1316047142159263 also holds a second Homies number, `…9201`, disconnected). `250191858180527` holds 077-668-7949, with its two-step PIN on. `1316047142159263` ("הומי׳ז ניהול ואחזקת מבנים") and `144718765399377` ("Homies Management") are empty, with no currency or card. Its billing also lists a credit line "Allocated from: Manychat" (business 711214052401794), access removed, covering WhatsApp. Their Make has four ManyChat scenarios; two have replacements (OXS), and two are Homies' to decide, now receiving nothing: quote leads to Monday (887490) and the lift-call email (881814).
 
 **The dashboard shows the dialer and the calls only (25 Nov; the owner: *"in the dashboard i want everything gone only the dialer and call related should be seen here"*).** PR #25, `main` `954fafe`.
-- **The menu** is the Dialer and Phone calls (the Dialer's "Test calls" tab left on 26 Nov, PR #33: "remove the test calls its not relevant"; `/dialer/test` sends to the Dialer), in the desk sidebar and the phone's tab bar. The dashboard and the sign-in open on the Dialer. The Voice agent call left the menu on 26 Nov (the owner: *"remove this in the dashboard"*; PR #28), so `/voice` sends to the Dialer too.
+- **The menu** is the Dialer, Chats (since 27 Dec, feature 28: Chatwoot itself, in the dashboard), Phone calls and Tenants (since 9 Dec, feature 27) (the Dialer's "Test calls" tab left on 26 Nov, PR #33: "remove the test calls its not relevant"; `/dialer/test` sends to the Dialer), in the desk sidebar and the phone's tab bar. The dashboard and the sign-in open on the Dialer. The Voice agent call left the menu on 26 Nov (the owner: *"remove this in the dashboard"*; PR #28), so `/voice` sends to the Dialer too.
 - **Every other page sends a signed-in visitor to the Dialer** (the middleware, reading `dashboard/lib/sections.ts`): the overview at `/`, tickets, debts, WhatsApp conversations, search, import. The pages are still in the code, untouched. One comes back only on the owner's word: its path in `SHOWN` and its row in the layout's `NAV`.
 - **Gone from the chrome:** the top bar's search box (it searched what is hidden) and the phone's search, dialer and import icons. Settings stays behind the gear and the name in the corner. The reviewers' pages (`/review`) and the API routes are not affected.
 - **So a change to a hidden page reaches nobody.** Say so before building one.
@@ -6982,8 +6982,8 @@ professing ignorance.
   mark). In a frame behind another tab it counts as visible, so nothing rings unless the page tells it.
 - **Chatwoot's Dashboard Apps are not a menu page.** They show as a tab inside an open conversation and nowhere else
   (4.16.2).
-- **The way taken: the dashboard's address passes Chatwoot's paths through (27 Dec, built and tried on Vercel's test
-  page, feature 28).** The browser sees one address, so the frame header and both `Lax` cookies hold and nothing changes in
+- **The way taken: the dashboard's address passes Chatwoot's paths through (LIVE 27 Dec, PR #83,
+  feature 28).** The browser sees one address, so the frame header and both `Lax` cookies hold and nothing changes in
   Chatwoot. Its folders clash with none of the dashboard's; the list is `dashboard/lib/chatwoot-paths.mjs`, read out of 4.16.2.
 - **Live messages go straight to Chatwoot:** `window.chatwootConfig.websocketURL`, set by a script added to its page. `/cable`
   takes a handshake from any address (101). Vercel does not say whether it passes a WebSocket on, so it is not asked to.
@@ -6997,7 +6997,7 @@ professing ignorance.
 - **Who signed in to the dashboard, and why a sign-in failed, is in Supabase's log, read only:** `GET /v1/projects/{ref}/analytics/endpoints/logs`
   with `select timestamp, event_message from logs where source = 'auth_logs'` (ClickHouse SQL, 24 hours at most).
   "Sign out" on the dashboard ends every session of that login, on every computer.
-- **Chatwoot's own address stays open, also after the Chats page goes live (27 Dec, the owner: "for example the chatwoot in the dashboard does
+- **Chatwoot's own address stays open now that the Chats page is live (27 Dec, the owner: "for example the chatwoot in the dashboard does
   not work can they still access the chatwoot link?").** It is the way out when the dashboard or Vercel fails: same login, same chats, nothing of it
   passes through the dashboard. Do not close it, redirect it or move it.
 - **A test page asks for three sign-ins:** Vercel's (the Clix account), the dashboard's (as on the live one; no password of it is stored

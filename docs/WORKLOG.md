@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-27
 
+### LIVE 16:00:42 UTC: Chatwoot inside the dashboard, the Chats page (the owner: "ok push the chats page live"), 15:55-16:10 UTC
+- **PR #83,** checks green, squash-merged 16:00:05 UTC (main 89f9287); the live dashboard runs it since 16:00:42 (`dpl_2GuXqoNfdKZFk31Aoth3sXWYVexg`). The function and the database did not change.
+- **Checked on the live address:** the dashboard's own pages ask for its sign-in as before; Chatwoot's addresses answer; its own link answers too. With our sandbox login inside a frame there: signed in (7.9 seconds), a new note by itself after 0.8 seconds, a reply sent, a picture downloaded, nothing of a chat kept at Vercel, signed out. No page error; the one 404 (`limits`) is the same at Chatwoot's own link.
+- **Not seen by us:** the live menu signed in. The owner used the same build signed in on the test page.
+- **For the staff:** Chatwoot asks for its sign-in once inside the dashboard, on Chats or on the first "Message" from Tenants. The old link goes on working.
+- **Undo:** revert PR #83, or put `dpl_ENw4zaZVsYHAkH7yxBt5KqrjRgG2` (main 655fe69) back on the address in Vercel.
+
 ### The owner tried the Chats page and sent a message from it: it works; the old Chatwoot link stays as the way out, 15:45-16:05 UTC
 - **The owner:** "so i tried sending message and its working properly", then: if Chatwoot in the dashboard does not work, can they still use the Chatwoot link? Yes. It is untouched, with the same login, and does not go through the dashboard or Vercel. Both show the same Chatwoot.
 - **Not finished:** a comparison of every Chatwoot screen inside the dashboard and at its own link, started for "will it work 100% the same as normal" and stopped by the owner. No fault had shown by then; the two failures on the way were in the check itself.
