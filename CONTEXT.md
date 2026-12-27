@@ -2499,7 +2499,8 @@ each carrying the live voice with the other dictionary
 - After a switch the call keeps the overrides it started with: in the stored son call (22 Dec) `call.assistantOverrides`
   still held the tenant's id and charges, and so did `artifact.variableValues`, which Vapi's API definition calls a live
   copy on every tool message. debt-tools reads the first. The tests' tools were mocked, so no real tool has shown it yet.
-- The switch costs about two seconds of silence, once: 4.8 s against 2.3-3.3 s on an ordinary turn.
+- The switch costs about two seconds of silence, once: 4.8 s against 2.3-3.3 s on an ordinary turn. The first real one
+  (24 Dec, a husband on his wife's phone) took the same 4.8 s, and he said "הלו? הלו" into it.
 - The trigger has to name someone who answers instead of the person called. A
   son on his mother's phone got no switch while the text spoke only of a person
   turning out to be the other sex mid-call.
@@ -3435,6 +3436,9 @@ the key is ALLOWED to spend; `/credits` is what exists. The owner, reasonably:
 wallet at -$0.17. And OpenRouter pre-authorises the prompt, so a nearly empty
 wallet fails the big calls first and lets the small ones through -- which is
 exactly how a 325-token rescue got paid for when a 20k-token agent did not.
+A cap with no `limit_reset` is for the key's whole life and does not come back;
+`monthly` makes it an allowance that starts again each month (OpenRouter's docs,
+27 Dec).
 
 **One node must not serve two opposite situations under one instruction.**
 `Say it again` was built (18 Sep) for the rescue path, where a ticket WAS just

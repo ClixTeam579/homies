@@ -595,7 +595,8 @@ is also the answer to the second fault of Yonatan's call: Michael had thanked th
 **The silence, honestly.** His first closing words came after 2.6 and 3.0 seconds. The old way would have been about 5.1
 and 3.9 on the same two calls. That is what any answer of his takes on a simulated call (2.2 seconds in the middle, by
 Vapi's log). On real calls it is 1.8, so that is what to expect there, against 2.7 until now. **Not seen yet**
-(two tenants answered on 23 Dec after it went live, and both hung up before any goodbye of his): any of this on a real call, and the short "יום טוב, ולהתראות." from the hang-up tool (call 1 had the longer line, and call 2 ended on
+(five tenants answered on 23 and 24 Dec after it went live, and all hung up before a promise or a goodbye): any of this
+on a real call, and the short "יום טוב, ולהתראות." from the hang-up tool (call 1 had the longer line, and call 2 ended on
 his own words).
 
 **Asked twice, tried on the moment itself** (`scripts/vapi_replay_debt.py`, 23 Dec, $0.57). Both test calls heard "בימים"
@@ -608,7 +609,7 @@ asked again in 4 answers of 5; with the new sentence he saved "בימים הקר
 **He was spoken to as a woman.** The "התכוונת" of that question came out "hitkavant" (no "-ta" in the sound), and the
 tenant said it back in the feminine. The word was not in the voice's dictionaries. The five verbs that were missing are in
 `scripts/cartesia_dicts.py`, and so is Michael's own "אני רואה", always a man's. Homies' voice account does not have them
-yet.
+yet (read 27 Dec: 46 words in each dictionary there, 57 here, only additions). Nobody has heard them in his voice yet.
 
 Left as it is: at 0:20 the tenant was calling someone beside him by name, and Michael took it for a question to him. He
 could not know, and the tenant did ask right after who it was.

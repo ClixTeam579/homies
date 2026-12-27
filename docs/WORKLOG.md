@@ -9,6 +9,18 @@ conversation that produced it.
 
 ---
 
+## 2026-12-27
+
+### The new ending after four days: not heard on a real call yet, and the WhatsApp bot's key is three to four days from its cap (the owner: "continue"), 08:28-08:50 UTC
+- **My miss:** the evening watch of 23 Dec ended at 18:42 UTC with two calls and no goodbye. I had told the owner I would watch Thursday's calls and did not start that. Read now instead: every debt call since 15:29:58 UTC on 23 Dec.
+- **Five calls with a tenant who spoke, two on 23 Dec and three on 24 Dec, and the tenant hung up first on all five,** before a promise or a goodbye. So the three new lines have not been heard, and nothing went wrong either. The live agent is unchanged since 23 Dec.
+- **24 Dec, 07:00 UTC, the first real switch between the two voices:** a woman's phone, her husband answered ("בעלה"). Michael switched to a man and left her a message with nothing about money. By the log 4.8 seconds passed before he spoke, and the husband said "הלו? הלו" meanwhile. No tool ran after the switch, so that is still not seen.
+- **24 Dec, 08:31 UTC:** the tenant thought he had paid. It was logged as disputed, and Michael asked for the receipt by email. **08:36 UTC:** "you sound like AI", and he said he is the digital assistant.
+- **The Dialer's list is empty** since its call of 27 Dec, 07:02 UTC. The next real call waits for staff to add tenants.
+- **The watch runs again,** through Thursday 31 Dec, in calling hours only. It also counts a call where one of the lines is heard and the tenant hangs up first. Proved before starting: it knows both test calls and two older real ones, and stays quiet on these five.
+- **The WhatsApp bot's OpenRouter key:** $4.56 left of its $50 cap, at about $1.26 a day this week, so it runs out around Wednesday 30 Dec. The cap never resets (`limit_reset` none). The wallet has $35.12. The owner is told, with the way to end it: a limit that resets monthly.
+- **The eleven words that sound feminine to a man are ready and not live.** Homies' voice account is as it was: 46 words in each dictionary there, 57 here, only additions. Nobody has heard them in his voice, so listening comes first. The owner is asked.
+
 ## 2026-12-23
 
 ### The last check after the two moves passed, and the first two real calls since the new ending: both tenants hung up first, 17:19-17:35 UTC
