@@ -11,13 +11,21 @@ conversation that produced it.
 
 ## 2026-12-27
 
-### The link after a promise: the fault shown 3 times of 3, and one sentence fixes it in every case that matters; tested, NOT live (the owner: "ok go run the test", then "ok go finish the test"), 13:19-13:40 UTC
+### LIVE 13:51:11 UTC: after a promise Michael offers the payment link, if the tenant has not answered about it yet (the owner: "ok push it live"), 13:50-14:00 UTC
+- **One sentence** in the debt prompt, right after "ומובן למה הוא התכוון.": ואחר כך, לפני שנפרדים, אתה מציע לו את הלינק, אם עוד לא ענה עליו, גם כשהוא אומר רק "בסדר".
+- **Before it:** the live agent saved (`local/vapi-debt-live-27dec-before-link.json`), no call running, the wording equal to the tested one letter for letter, and the whole package the sync sends compared with live: that sentence is the only difference.
+- **Put live** with `N8N_BASE_URL= python scripts/vapi_sync.py debt --keep-voice --apply`. Read back: the sentence is in once, and taking it out gives the old prompt exactly. The voice, the tools, the two voice switches and the incoming line are as they were.
+- **The replay in the repo has the three link cases now** (`scripts/vapi_replay_debt.py`, not committed), so that a later change of the prompt is asked about them too.
+- **Not seen yet on a real call.** The watch runs from 13:28 UTC through 31 Dec, 18:10 UTC, and wakes for the first promise saved since the change, with what became of the link. It still wakes for one of the nine words and for a save that fails.
+- **Undo:** PATCH `model` from the saved file, and take the sentence out of `prompt.md`.
+
+### The link after a promise: the fault shown 3 times of 3, and one sentence fixes it in every case that matters; tested (the owner: "ok go run the test", then "ok go finish the test"), 13:19-13:40 UTC
 - **Finished at 13:31 UTC, seven more answers, $0.255 ($0.575 with the first five):**
     - After "okay, 100 percent" he offers the link: 3 of 3 in all, against 0 of 3 for the live wording.
     - A tenant who already said no to the link is left alone, and he closes: 2 of 2.
     - An offer that was talked over is made again: 2 of 2.
     - A tenant who pays by their own transfer and was never offered the link gets one polite offer ("רק כדי שיהיה לך נוח, תרצה שאשלח גם לינק..."): 1 of 1. Left so: it is one question, and the link is the way Homies wants people to pay.
-- **Waiting for the owner's word to go live.** The first half, as it went:
+- **The first half, as it went:**
 - **The test:** the 12:43 call's own moment ("okay, 100 percent" after "תודה, אני רושם את זה."), given to the real AI as text, on two throwaway copies: the live wording, and the same with one sentence more. Nothing could reach Homies' systems. The copies are deleted, and both live agents are unchanged.
 - **The live wording closed without the link, 3 of 3.** So it was no accident of that one call.
 - **With the sentence he offered it** ("תרצה שאשלח לך עכשיו בוואטסאפ לינק לתשלום בכרטיס אשראי, כדי שתוכל לסגור את זה מתי שנוח לך?"), 1 of 1, and the promise itself is still saved at once with nothing asked, 1 of 1.
