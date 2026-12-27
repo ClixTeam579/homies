@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-27
 
+### The 27 Dec report, and what was read for it (the owner: /reporter), 16:19-16:40 UTC
+- **The report** was given in chat: seven bullets and one "Will". It counts the Chats page to the 27th, though it went live just past midnight on the owner's clock.
+- **The day's debt calls, counted:** 16 calls, 13 where somebody spoke, three promises to pay (12:43, 13:04, 13:11 UTC) and two hand-overs (10:42, 12:40).
+- **The 13:11 call also left a money question,** whether the rate had gone up: filed as a payment request (255-1523-26), "told to Collections" at 13:12:37 UTC, no OXS number. The second from a debt call since PR #81, and again right.
+- **Looked like a gender slip and was not:** the stored lines of that call have "ותרצה" to a woman. The call's log shows that he wrote "ותרצי", and the woman's form every time.
+- **The WhatsApp bot's key, 16:20 UTC:** $2.90 left of its $50 ($3.88 at 10:20), so still 28 or 29 Dec. The wallet has $33.46. The owner is told again, under the report.
+
 ### LIVE 16:00:42 UTC: Chatwoot inside the dashboard, the Chats page (the owner: "ok push the chats page live"), 15:55-16:10 UTC
 - **PR #83,** checks green, squash-merged 16:00:05 UTC (main 89f9287); the live dashboard runs it since 16:00:42 (`dpl_2GuXqoNfdKZFk31Aoth3sXWYVexg`). The function and the database did not change.
 - **Checked on the live address:** the dashboard's own pages ask for its sign-in as before; Chatwoot's addresses answer; its own link answers too. With our sandbox login inside a frame there: signed in (7.9 seconds), a new note by itself after 0.8 seconds, a reply sent, a picture downloaded, nothing of a chat kept at Vercel, signed out. No page error; the one 404 (`limits`) is the same at Chatwoot's own link.
