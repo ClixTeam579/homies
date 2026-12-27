@@ -2,7 +2,7 @@
 
 **Estimate:** 1d
 **Depends on:** 13-dashboard, 12-chatwoot, 27-dashboard-message, 22-ci-cd (the dashboard deploys from `main`)
-**Status:** built 27 Dec, on a private test page (the branch's preview on Vercel); not live
+**Status:** built and tried on a private test page 27 Dec; live with its pull request
 
 ## Purpose
 

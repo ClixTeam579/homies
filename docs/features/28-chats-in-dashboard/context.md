@@ -38,6 +38,9 @@ of it today, and the header says no whatever it allows one day. Its code files a
 
 **The admin console is left out.** `/super_admin` runs the whole server, other accounts included.
 
+**Chatwoot's own address stays open.** It is the way out when the dashboard or Vercel fails: the same login and the same
+chats, and nothing of it passes through the dashboard.
+
 ## Constraints
 
 - **One address means one origin.** A script that broke into Chatwoot's page could reach the dashboard's session in that
