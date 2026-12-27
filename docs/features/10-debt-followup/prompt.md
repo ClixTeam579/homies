@@ -604,12 +604,19 @@ right, so they proved nothing about it. Yonatan's call up to the misheard line, 
 asked again in 4 answers of 5; with the new sentence he saved "בימים הקרובים" at once, 3 of 3, and did not ask after it,
 3 of 3. "אני אשלם" with no when is still not taken for a promise, 6 of 6: he asks when, or offers the link.
 
-### Waiting behind the ending: five verbs that sound right to a man
+### Five verbs that sounded feminine to a man: LIVE 27 Dec, 10:16 UTC
 
 **He was spoken to as a woman.** The "התכוונת" of that question came out "hitkavant" (no "-ta" in the sound), and the
-tenant said it back in the feminine. The word was not in the voice's dictionaries. The five verbs that were missing are in
-`scripts/cartesia_dicts.py`, and so is Michael's own "אני רואה", always a man's. Homies' voice account does not have them
-yet (read 27 Dec: 46 words in each dictionary there, 57 here, only additions). Nobody has heard them in his voice yet.
+tenant said it back in the feminine. The word was not in the voice's dictionaries, so the voice guessed. On eight recorded
+lines to a man with one of the five missing verbs, three came out feminine.
+
+**Now** nine forms of the five verbs are in both dictionaries on Homies' voice account (`scripts/cartesia_dicts.py`), so
+they are said to a man on a man's call and to a woman on a woman's. Heard in his voice both ways, and again through the
+live dictionaries: all right, "רק כדי לדייק, התכוונת שתשלם בימים הקרובים?" included. The incoming phone line has
+the man's forms too, and only those: it has no switch to a woman's yet.
+
+**Left out:** "רואה", because he already says "ani ro'e" by himself (27 recorded lines, none a clear "ro'a"), and an entry
+would spoil "היא רואה". The bare "הקדשת", because it is also the noun in "תודה על הקדשת הזמן".
 
 Left as it is: at 0:20 the tenant was calling someone beside him by name, and Michael took it for a question to him. He
 could not know, and the tenant did ask right after who it was.

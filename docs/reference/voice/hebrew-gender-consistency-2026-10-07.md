@@ -6,7 +6,7 @@ This is the research he asked for: what the pipeline does with gender today, wha
 
 > **Shipped the same evening, on the owner's approval of the plan.**
 > - **The dictionaries:** created on Homies' Cartesia account, the one that owns both live voices: masculine `pdict_283cSrBWWEs472iFnk9KEx` and feminine `pdict_yXyrirkyZTjGL99Es7F9Ax`.
-> - **The words:** 46 each. The 34 below plus twelve glued forms (שהתקשרת, שאמרת, שביקשת, שסיפרת, ששלחת, שכתבת, ששאלת, שציינת, שהזכרת, ששילמת, ולך, ושלך), because whole-word matching never reaches התקשרת inside "תודה שהתקשרת".
+> - **The words:** 46 each (55 since 27 Dec: nine more of the second-person past). The 34 below plus twelve glued forms (שהתקשרת, שאמרת, שביקשת, שסיפרת, ששלחת, שכתבת, ששאלת, שציינת, שהזכרת, ששילמת, ולך, ושלך), because whole-word matching never reaches התקשרת inside "תודה שהתקשרת".
 >   - **Measured on our key:** the pointed masculine and feminine renders of the glued pronouns differ clearly. For the glued past-tense verbs the difference is within the noise, so those entries may change nothing; they cannot make it worse.
 > - **The agents:** both carry the **masculine** dictionary (`CARTESIA_DICT_INBOUND`, `CARTESIA_DICT_DEBT`). The feminine id is in `.env` as `CARTESIA_DICT_FEMININE` for the per-call choice, which is not built.
 > - **The prompt:** the three edits of section 4 are live on the incoming agent.

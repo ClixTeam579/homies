@@ -11,6 +11,18 @@ conversation that produced it.
 
 ## 2026-12-27
 
+### LIVE 10:16 UTC: nine words that came out feminine to a man, after hearing them in his voice (the owner: "ok go test the eleven words and push it live if the issue has been resolve and everything is working"), 09:45-10:35 UTC
+- **How it was before, on recorded calls (free):** eight lines with one of the five missing verbs, all to a man. Three came out as to a woman: the reported one of 22 Dec ("hitkavant sheteshalem"), one of 14 Dec, and one test call. Without an entry the voice guesses.
+- **How they were heard:** ordinary speech-to-text writes both genders the same. Two readers that write sounds did it, on this PC and free: a multi-language one and a Whisper trained on Hebrew sounds. Kept as `local/voice-ear/ear.py`, with its two models beside it.
+- **The test,** 846 characters on Homies' voice account, one request at a time: the new readings written out, for a man and for a woman (nothing changes on the account), then after going live the plain sentences through the two live dictionaries. Every word came out as meant both times, by both readers, and an old word (שלומך) still does.
+- **Two of the eleven stayed out.** רואה: Michael already says "ani ro'e" by himself (27 recorded lines, none a clear "ro'a"), and the voice picks it from the sentence ("hi ro'a", "hu ro'e"), so an entry could only break it. The bare הקדשת: also the noun in "תודה על הקדשת הזמן"; he has only ever said שהקדשת.
+- **My wrong turn:** halfway I wrote to the owner that he speaks of himself as a woman in most calls. The general reader writes "a" for ro'e as well. Cutting the word out of its sentence, and putting "she" in front of the same sound, settled it. Corrected in the same reply.
+- **Rehearsed first** on two throwaway dictionaries in our own Cartesia account: create, update in place, run again, and a forced bad read-back, which put the old words back. Deleted.
+- **Live 10:16:10-10:16:13 UTC,** no call running: `python scripts/cartesia_dicts.py --key CARTESIA_YARIV_API_KEY --apply`, 46 → 55 in both, the same ids, read back word for word. Both agents still point at them and are unchanged. The incoming phone line has the masculine ones from the same second, and only those, so a woman calling in hears these nine as to a man until that line gets the switch (owed).
+- **Not heard on a real call yet;** the Dialer's list is empty. "תודה שהקדשת" is in his usual goodbye, so the watch for the first goodbye will show it.
+- **Undo:** `local/cartesia-dicts-homies-27dec-before.json`.
+- **The WhatsApp bot's key, read again at 10:20 UTC:** $3.88 left, $1.31 spent today on 20 replies (15 in all of Thursday). A busy Sunday and no fault. So the cap is gone on 28 or 29 Dec, not on Wednesday, and the owner is told.
+
 ### The new ending after four days: not heard on a real call yet, and the WhatsApp bot's key is three to four days from its cap (the owner: "continue"), 08:28-08:50 UTC
 - **My miss:** the evening watch of 23 Dec ended at 18:42 UTC with two calls and no goodbye. I had told the owner I would watch Thursday's calls and did not start that. Read now instead: every debt call since 15:29:58 UTC on 23 Dec.
 - **Five calls with a tenant who spoke, two on 23 Dec and three on 24 Dec, and the tenant hung up first on all five,** before a promise or a goodbye. So the three new lines have not been heard, and nothing went wrong either. The live agent is unchanged since 23 Dec.
@@ -19,7 +31,7 @@ conversation that produced it.
 - **The Dialer's list is empty** since its call of 27 Dec, 07:02 UTC. The next real call waits for staff to add tenants.
 - **The watch runs again,** through Thursday 31 Dec, in calling hours only. It also counts a call where one of the lines is heard and the tenant hangs up first. Proved before starting: it knows both test calls and two older real ones, and stays quiet on these five.
 - **The WhatsApp bot's OpenRouter key:** $4.56 left of its $50 cap, at about $1.26 a day this week, so it runs out around Wednesday 30 Dec. The cap never resets (`limit_reset` none). The wallet has $35.12. The owner is told, with the way to end it: a limit that resets monthly.
-- **The eleven words that sound feminine to a man are ready and not live.** Homies' voice account is as it was: 46 words in each dictionary there, 57 here, only additions. Nobody has heard them in his voice, so listening comes first. The owner is asked.
+- **The eleven words that sounded feminine to a man** were ready and not live at this point; the owner was asked. See the entry above.
 
 ## 2026-12-23
 
