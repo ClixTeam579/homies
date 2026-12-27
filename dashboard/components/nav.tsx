@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useMarked } from '@/components/chats';
+import { CHATS } from '@/lib/chats';
 
 /**
  * The sidebar's links, and the only client-side JavaScript in the shell.
@@ -23,6 +25,12 @@ import { usePathname } from 'next/navigation';
 export type NavItem = { href: string; label: string; icon: React.ReactNode };
 export type NavGroup = { label: string; items: NavItem[] };
 
+/** The red dot on Chats: a new message rang since it was last open (components/chats.tsx). */
+function Mark({ href }: { href: string }) {
+  const marked = useMarked();
+  return marked && href === CHATS ? <i className="navmark" aria-hidden="true" /> : null;
+}
+
 export function RailNav({ groups }: { groups: NavGroup[] }) {
   const path = usePathname();
   // "/" only matches itself. Every other entry owns its subtree, so a call's
@@ -41,6 +49,7 @@ export function RailNav({ groups }: { groups: NavGroup[] }) {
                     aria-current={here(it.href) ? 'page' : undefined}>
                 {it.icon}
                 <span>{it.label}</span>
+                <Mark href={it.href} />
               </Link>
             ))}
           </div>
@@ -81,6 +90,7 @@ export function TabBar({ items, label }: { items: NavItem[]; label: string }) {
               aria-current={here(it.href) ? 'page' : undefined}>
           {it.icon}
           <span>{it.label}</span>
+          <Mark href={it.href} />
         </Link>
       ))}
     </nav>

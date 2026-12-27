@@ -1,3 +1,5 @@
+import { CHATWOOT, CODE, PASSED } from './lib/chatwoot-paths.mjs';
+
 /** @type {import('next').NextConfig} */
 
 /**
@@ -24,4 +26,21 @@
 export default {
   reactStrictMode: true,
   distDir: process.env.NEXT_DIST_DIR || '.next',
+
+  // Feature 28 (27 Dec): Chatwoot inside the dashboard. What its page asks for on this address is passed on
+  // to Chatwoot, to the same place; the list and the why are in lib/chatwoot-paths.mjs.
+  async rewrites() {
+    return PASSED.map((source) => ({ source, destination: CHATWOOT + source }));
+  },
+  // Vercel keeps a copy of an answer passed on when the other side allows it. Here it never does, but for
+  // the code files: a tenant's chat must not stay on Vercel whatever Chatwoot says about it one day.
+  async headers() {
+    return PASSED.filter((source) => !source.startsWith(`${CODE}/`)).map((source) => ({
+      source, headers: [{ key: 'x-vercel-enable-rewrite-caching', value: '0' }],
+    }));
+  },
+  // The server's own admin console is not part of the dashboard. Chatwoot's menu links to it for us.
+  async redirects() {
+    return [{ source: '/super_admin/:path*', destination: `${CHATWOOT}/super_admin/:path*`, permanent: false }];
+  },
 };

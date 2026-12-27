@@ -3,6 +3,7 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { serverClient } from '@/lib/supabase-server';
 import { COOKIE, THEME_COOKIE, getLocale, getTheme, translator, type Locale } from '@/lib/i18n';
+import { ChatsFrame } from '@/components/chats';
 import { BackField, RailNav, TabBar, type NavGroup, type NavItem } from '@/components/nav';
 import {
   NAV_ICON, IconLanguage, IconMoon, IconSettings, IconSignOut, IconSun,
@@ -64,9 +65,13 @@ async function setTheme(formData: FormData) {
 //
 // 9 Dec: Tenants (feature 27), the search with a "Message" button that opens the tenant's WhatsApp chat in
 // Chatwoot (the owner, 7 Dec, of the chat shortcut: "no i want that in the voice agent dashboard").
+//
+// 27 Dec: Chats (feature 28), Chatwoot itself in a frame. The frame is <ChatsFrame> at the end of this
+// layout and not on the page, so that it stays loaded behind the other pages.
 const NAV = [
   ['nav.group.main', [
     ['dialer', '/dialer'],
+    ['chats', '/chats'],
     ['calls', '/calls'],
     ['tenants', '/tenants'],
   ]],
@@ -256,6 +261,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="page">{children}</div>
         </main>
       </div>
+
+      <ChatsFrame title={t('nav.chats')} />
 
       <TabBar items={tabs} label={t('nav.tabs')} />
     </div>
