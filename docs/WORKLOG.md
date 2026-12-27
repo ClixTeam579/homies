@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-12-27
 
+### Can Chatwoot sit inside the dashboard, on the dashboard's own Vercel link? Yes; checked only, nothing built (the owner: "can we integrate chatwoot into the dashboard like the ui will stay the same ... its on the same vercel link is that possible like a virtual machine typa vibe"), 14:30-14:45 UTC
+- **How:** the dashboard gets a Chats page that shows the real Chatwoot in a full-size frame, and Vercel passes Chatwoot's addresses through to our server (rewrites to another origin; Vercel's docs call it a reverse proxy, and the address in the browser stays). To the browser both are then one site, so Chatwoot's frame header and both sign-in cookies hold, with no change in Chatwoot and none on the server.
+- **No clash of addresses:** Chatwoot uses `/app`, `/api/v1`, `/api/v2`, `/auth`, `/vite`, `/rails`, `/cable`, `/brand-assets`; the dashboard on main has none of them (its only `/api` is `/api/voice-chat`).
+- **Live messages:** Vercel's docs do not say whether a rewrite passes a WebSocket on. It is not needed: Chatwoot 4.16.2's own code reads `window.chatwootConfig.websocketURL` (unset today), and `/cable` on Chatwoot's address accepts a handshake from the dashboard's address (101, no sign-in).
+- **Better than the 22 Dec plan** (a new page on Chatwoot's address): no new link to learn, no container on the server, and it still gives Yonatan's one browser window with both.
+- **Not tried:** a real sign-in inside it, and the alert sounds when another page of the dashboard is open.
+- **Waiting on the owner's go.**
+
 ### LIVE 13:51:11 UTC: after a promise Michael offers the payment link, if the tenant has not answered about it yet (the owner: "ok push it live"), 13:50-14:00 UTC
 - **One sentence** in the debt prompt, right after "ומובן למה הוא התכוון.": ואחר כך, לפני שנפרדים, אתה מציע לו את הלינק, אם עוד לא ענה עליו, גם כשהוא אומר רק "בסדר".
 - **Before it:** the live agent saved (`local/vapi-debt-live-27dec-before-link.json`), no call running, the wording equal to the tested one letter for letter, and the whole package the sync sends compared with live: that sentence is the only difference.

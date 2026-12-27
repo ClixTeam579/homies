@@ -6982,6 +6982,16 @@ professing ignorance.
   mark). In a frame behind another tab it counts as visible, so nothing rings unless the page tells it.
 - **Chatwoot's Dashboard Apps are not a menu page.** They show as a tab inside an open conversation and nowhere else
   (4.16.2).
+- **The other way to make them one site: the dashboard's address passes Chatwoot's paths through (27 Dec, read only, not
+  built).** With Vercel rewrites to Chatwoot's address the browser sees one address, so the frame header and both `Lax`
+  cookies hold and nothing changes in Chatwoot. Its paths (`/app`, `/api/v1`, `/api/v2`, `/auth`, `/vite`, `/rails`,
+  `/cable`, `/brand-assets`) clash with none of the dashboard's. Its service worker and icons also sit at the root.
+- **Live messages on that way:** the chat opens `/cable` on the address it is shown on, unless
+  `window.chatwootConfig.websocketURL` is set in its page (4.16.2 reads it; ours does not set it). Vercel does not say
+  whether a rewrite passes a WebSocket on, so point it at Chatwoot's own address: `/cable` there takes a handshake from
+  the dashboard's address (101).
+- **Vercel's own rules for it:** a passed-through request may take 120 seconds, and a project made since 6 Apr 2026 caches
+  them by default by the origin's `cache-control`. Send `x-vercel-enable-rewrite-caching: 0`: tenants' chats are never cached.
 
 ## In a dashboard table the value carries its direction; the cell keeps the page's (25 Nov)
 
