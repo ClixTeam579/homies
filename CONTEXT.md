@@ -6997,6 +6997,9 @@ professing ignorance.
 - **Who signed in to the dashboard, and why a sign-in failed, is in Supabase's log, read only:** `GET /v1/projects/{ref}/analytics/endpoints/logs`
   with `select timestamp, event_message from logs where source = 'auth_logs'` (ClickHouse SQL, 24 hours at most).
   "Sign out" on the dashboard ends every session of that login, on every computer.
+- **Chatwoot's own address stays open, also after the Chats page goes live (27 Dec, the owner: "for example the chatwoot in the dashboard does
+  not work can they still access the chatwoot link?").** It is the way out when the dashboard or Vercel fails: same login, same chats, nothing of it
+  passes through the dashboard. Do not close it, redirect it or move it.
 - **A test page asks for three sign-ins:** Vercel's (the Clix account), the dashboard's (as on the live one; no password of it is stored
   here, so ask the owner), and Chatwoot's.
 - **A preview is closed to anyone outside the Clix Vercel team.** For an automated check: a share link on that one address
