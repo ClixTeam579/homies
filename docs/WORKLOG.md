@@ -11,6 +11,16 @@ conversation that produced it.
 
 ## 2026-12-27
 
+### The link after a promise: the fault shown 3 times of 3, one sentence turns it round, and the money ran out before the side cases (the owner: "ok go run the test"), 13:19-13:35 UTC
+- **The test:** the 12:43 call's own moment ("okay, 100 percent" after "תודה, אני רושם את זה."), given to the real AI as text, on two throwaway copies: the live wording, and the same with one sentence more. Nothing could reach Homies' systems. The copies are deleted, and both live agents are unchanged.
+- **The live wording closed without the link, 3 of 3.** So it was no accident of that one call.
+- **With the sentence he offered it** ("תרצה שאשלח לך עכשיו בוואטסאפ לינק לתשלום בכרטיס אשראי, כדי שתוכל לסגור את זה מתי שנוח לך?"), 1 of 1, and the promise itself is still saved at once with nothing asked, 1 of 1.
+- **The sentence,** right after "ומובן למה הוא התכוון.": ואחר כך, לפני שנפרדים, אתה מציע לו את הלינק, אם עוד לא ענה עליו, גם כשהוא אומר רק "בסדר".
+- **Not asked, for lack of money:** whether he leaves the link alone with a tenant who already said no to it (the one real risk), whether he comes back to an offer that was talked over, and what he does with a tenant who pays by their own bank transfer. Five answers of the planned fifteen.
+- **My wrong price:** $0.32 for five answers. I had counted 6 cents for the first on a copy and 1.3 for the rest. Vapi reports no reused tokens for an answer that only calls a tool, so each of those costs 6.4 cents, always. It was in the 23 Dec numbers too, and I had not seen it. The stop at $0.33 held.
+- **The rest is about 30 cents more,** put to the owner. Not live, and not going live before the refusal is tested.
+- **Two more promises on real calls meanwhile, both with the new ending whole.** 13:04 UTC: the link refused, their own transfer today, saved. **13:11 UTC: the link was lost again, in another way:** the tenant talked over the offer to ask whether the rate had gone up, and Michael never came back to it. The sentence is worded for that too ("אם עוד לא ענה עליו").
+
 ### The new ending heard on real calls, twice, and one hole in it: after a promise the link was not offered (the watch), 12:41-13:05 UTC
 - **12:43 UTC, a promise:** "I'll pay it by tomorrow, no problem." By the recording "תודה, אני רושם את זה." came 1.7 seconds later. It was saved at once, for 28 Dec, and he asked nothing about it again. "Okay, 100 percent." "בסדר גמור, תודה רבה!" came after 1.6 seconds, then "יום טוב", and the tenant hung up on that. Both saves answered ok.
 - **12:40 UTC, a hand-over:** the tenant moved out at the end of November and is billed for December. Michael promised a call back; "no, that's all, thank you". "בסדר גמור, תודה רבה." came after 2.7 seconds, the tenant said "bye", and Michael said a whole goodbye with the name and hung up himself. Collections' note was in the tenant's WhatsApp chat the second the call ended, and the charge is `pending_charge`, so the Dialer leaves it alone while they check.
