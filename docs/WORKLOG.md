@@ -11,6 +11,18 @@ conversation that produced it.
 
 ## 2026-12-27
 
+### The new ending heard on real calls, twice, and one hole in it: after a promise the link was not offered (the watch), 12:41-13:05 UTC
+- **12:43 UTC, a promise:** "I'll pay it by tomorrow, no problem." By the recording "תודה, אני רושם את זה." came 1.7 seconds later. It was saved at once, for 28 Dec, and he asked nothing about it again. "Okay, 100 percent." "בסדר גמור, תודה רבה!" came after 1.6 seconds, then "יום טוב", and the tenant hung up on that. Both saves answered ok.
+- **12:40 UTC, a hand-over:** the tenant moved out at the end of November and is billed for December. Michael promised a call back; "no, that's all, thank you". "בסדר גמור, תודה רבה." came after 2.7 seconds, the tenant said "bye", and Michael said a whole goodbye with the name and hung up himself. Collections' note was in the tenant's WhatsApp chat the second the call ended, and the charge is `pending_charge`, so the Dialer leaves it alone while they check.
+- **The hand-over's extra second** was there again (2.8 seconds at 10:42 UTC): 4 of the 66 calls answered since 13 Dec. Left as it is.
+- **The hole:** at 12:43 the tenant never got the offer of the payment link. The log has it written ("תרצה שאשלח לך עכשיו בוואטסאפ לינק לתשלום בכרטיס אשראי...") at 62.8 seconds, but the tenant's "okay, 100 percent" had begun at 62.1, so it was dropped, and his next step was to save the outcome and close.
+    - The new thank-you line leaves that gap. Before it, the offer was the first thing said after the save (23 Dec, 08:55 UTC).
+    - It is not only the line: two of the six promise calls before it had no offer either (17 Dec 12:28 and 23 Dec 08:42 UTC).
+    - The test call of 23 Dec did not show it, because the played tenant stayed silent after the line and got the offer.
+    - **Put to the owner, not built:** one sentence in the debt prompt, so that a link not offered yet is offered after the promise and before the goodbye, also when the tenant only says "okay". Tested first by replaying this moment on the real AI (`scripts/vapi_replay_debt.py`), about 30 cents.
+- **Two outcome rows for one hand-over are by design:** one says why, the other how the call ended, and only the last is read.
+- **The watch runs again,** through 31 Dec, 18:10 UTC, and wakes only for one of the nine words or a save that fails. It reads what he wrote, in the call's log, since the stored lines can be mis-heard. Proved on the calls already known: awake on two of 22 Dec and both test calls, quiet on the rest. None of the nine has come up since they went live.
+
 ### The first closing line on a real call: the tenant hung up as it began, and the promised call back is with Collections (the watch), 10:43-10:55 UTC
 - **The call, 10:42 UTC,** a second try after two hours: the tenant asked for a person at once. Michael said someone from the team will get back to them and asked if there was anything else. "Thanks. No." Then the save, and "בסדר גמור, תודה רבה." began 0.2 seconds before the tenant hung up, who heard nothing of it and said nothing more.
 - **The pause before it, by the recording: 2.8 seconds,** where I had expected 1.8. On a hand-over Michael uses two tools one after the other: `transfer_to_human`, which has no line, and in his next turn `log_call_outcome`, which has. The second turn is the extra second.

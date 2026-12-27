@@ -594,14 +594,24 @@ is also the answer to the second fault of Yonatan's call: Michael had thanked th
 
 **The silence, honestly.** His first closing words came after 2.6 and 3.0 seconds. The old way would have been about 5.1
 and 3.9 on the same two calls. That is what any answer of his takes on a simulated call (2.2 seconds in the middle, by
-Vapi's log). On real calls it is 1.8, so that is what to expect there, against 2.7 until now. **Not seen yet**
-(six tenants answered since it went live, and all six hung up first): a closing line heard in full on a real call, and the
-short "יום טוב, ולהתראות." from the hang-up tool (call 1 had the longer line, and call 2 ended on his own words).
+Vapi's log). On real calls it is 1.6-1.7 (below), against 2.7 until now. **Not heard yet on a real call:** the short
+"יום טוב, ולהתראות." from the hang-up tool (test call 1 had the longer line; test call 2 and the real ones ended on his own
+words).
 
-**The first one on a real call, 27 Dec, 10:42 UTC.** The tenant asked for a person, was promised a call back, said "thanks,
-no", and hung up as "בסדר גמור, תודה רבה." began. By the recording it came after 2.8 seconds, not 1.8: on a hand-over
-Michael first uses `transfer_to_human`, which has no line and which he does not wait for, and saves the outcome only in his
-next turn, a second later. Three of the 62 calls answered between 13 and 27 Dec went that way, so it is left as it is.
+**On real calls, 27 Dec, by the recordings.**
+- **12:43 UTC, a promise:** "I'll pay it by tomorrow", then "תודה, אני רושם את זה." after 1.7 seconds. Saved at once, for the
+  28th, and not asked again. "Okay, 100 percent", then "בסדר גמור, תודה רבה!" after 1.6, and the tenant hung up on "יום טוב".
+- **12:40 UTC, a hand-over:** "no, that's all, thank you", then "בסדר גמור, תודה רבה." after 2.7 seconds, the tenant's "bye",
+  and a whole goodbye in his own words. Michael hung up.
+- **10:42 UTC, a hand-over:** the same line after 2.8 seconds, and the tenant hung up as it began. On a hand-over Michael first
+  uses `transfer_to_human`, which has no line and which he does not wait for, and saves the outcome only in his next turn, a
+  second later. Four of the 66 calls answered between 13 and 27 Dec went that way, so it is left as it is.
+
+**A hole the 12:43 call showed: the link was not offered.** He had the offer written for his next turn, and the tenant's
+"okay, 100 percent" to the thank-you line came first, so the offer was dropped and he closed. A line the tenant can answer
+hands them the turn. Two of the six promise calls before the new line had no offer either. **Put to the owner, not built:**
+one sentence, that a link not offered yet is offered after the promise and before the goodbye, also when the tenant only says
+"okay"; tested first by replaying this moment (`scripts/vapi_replay_debt.py`).
 
 **Asked twice, tried on the moment itself** (`scripts/vapi_replay_debt.py`, 23 Dec, $0.57). Both test calls heard "בימים"
 right, so they proved nothing about it. Yonatan's call up to the misheard line, given to the real AI: the live wording
