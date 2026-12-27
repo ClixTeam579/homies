@@ -32,6 +32,7 @@ conversation that produced it.
     - **Put to the owner, not built:** one sentence in the debt prompt, so that a link not offered yet is offered after the promise and before the goodbye, also when the tenant only says "okay". Tested first by replaying this moment on the real AI (`scripts/vapi_replay_debt.py`), about 30 cents.
 - **Two outcome rows for one hand-over are by design:** one says why, the other how the call ended, and only the last is read.
 - **The watch runs again,** through 31 Dec, 18:10 UTC, and wakes only for one of the nine words or a save that fails. It reads what he wrote, in the call's log, since the stored lines can be mis-heard. Proved on the calls already known: awake on two of 22 Dec and both test calls, quiet on the rest. None of the nine has come up since they went live.
+    - **It woke once for nothing, 13:23 UTC:** the stored line had "תפסת אותך", and he had written "תפסתי אותך". It counts a word now only when he wrote it and it was also said, and it stays quiet on that call. Running again from 13:23 UTC.
 
 ### The first closing line on a real call: the tenant hung up as it began, and the promised call back is with Collections (the watch), 10:43-10:55 UTC
 - **The call, 10:42 UTC,** a second try after two hours: the tenant asked for a person at once. Michael said someone from the team will get back to them and asked if there was anything else. "Thanks. No." Then the save, and "בסדר גמור, תודה רבה." began 0.2 seconds before the tenant hung up, who heard nothing of it and said nothing more.
