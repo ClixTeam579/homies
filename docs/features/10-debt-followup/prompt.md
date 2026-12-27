@@ -595,9 +595,13 @@ is also the answer to the second fault of Yonatan's call: Michael had thanked th
 **The silence, honestly.** His first closing words came after 2.6 and 3.0 seconds. The old way would have been about 5.1
 and 3.9 on the same two calls. That is what any answer of his takes on a simulated call (2.2 seconds in the middle, by
 Vapi's log). On real calls it is 1.8, so that is what to expect there, against 2.7 until now. **Not seen yet**
-(five tenants answered on 23 and 24 Dec after it went live, and all hung up before a promise or a goodbye): any of this
-on a real call, and the short "יום טוב, ולהתראות." from the hang-up tool (call 1 had the longer line, and call 2 ended on
-his own words).
+(six tenants answered since it went live, and all six hung up first): a closing line heard in full on a real call, and the
+short "יום טוב, ולהתראות." from the hang-up tool (call 1 had the longer line, and call 2 ended on his own words).
+
+**The first one on a real call, 27 Dec, 10:42 UTC.** The tenant asked for a person, was promised a call back, said "thanks,
+no", and hung up as "בסדר גמור, תודה רבה." began. By the recording it came after 2.8 seconds, not 1.8: on a hand-over
+Michael first uses `transfer_to_human`, which has no line and which he does not wait for, and saves the outcome only in his
+next turn, a second later. Three of the 62 calls answered between 13 and 27 Dec went that way, so it is left as it is.
 
 **Asked twice, tried on the moment itself** (`scripts/vapi_replay_debt.py`, 23 Dec, $0.57). Both test calls heard "בימים"
 right, so they proved nothing about it. Yonatan's call up to the misheard line, given to the real AI: the live wording

@@ -4432,6 +4432,8 @@ the reason for Claude-played runs is the owner's rule on OpenRouter credit, not 
   - **The rule:** a Cartesia pronunciation dictionary (bare word → pointed word, `scripts/cartesia_dicts.py`) makes the owner's default deterministic; the prompt keeps only what the dictionary cannot know (the switch to the feminine, pointed feminine forms, a name is never evidence, את is always אַתְּ).
   - **Why not more prompt:** an instruction the model can ignore is not a constraint; this is the voice-side twin of the WhatsApp lesson.
   - **How to read the transcripts:** Vapi's stored bot lines are normalised text (points gone, replacements applied), never what the voice was handed; the tool webhook body carries the real first message.
+    - **They can be wrong about his words (27 Dec):** one call had "מישהי מעצבת" where he said "מישהי מהצוות", and "אילו" for "הלו". What he wrote is `completionText` in the call's own log (`artifact.presignedLogUrl` from a fresh `GET /call/{id}`).
+    - **Their times run about a second ahead of the recording,** his and the tenant's alike. A pause between two stored lines is right; one up to the end of the call is a second short. Measure that on the recording (`presignedAssistantUrl`, `presignedCustomerUrl`).
   - **Live since 7 Oct evening:**
     - **Where the dictionaries live:** both sit on Homies' Cartesia account (`CARTESIA_YARIV_API_KEY`), the account that owns both live voices.
     - **What the agents carry:** both carry the masculine one. The ids are in `.env`. A debt call to a woman starts with the feminine one (8 Oct), and the switch tools change it in mid-call (22 Dec).

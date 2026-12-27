@@ -11,6 +11,16 @@ conversation that produced it.
 
 ## 2026-12-27
 
+### The first closing line on a real call: the tenant hung up as it began, and the promised call back is with Collections (the watch), 10:43-10:55 UTC
+- **The call, 10:42 UTC,** a second try after two hours: the tenant asked for a person at once. Michael said someone from the team will get back to them and asked if there was anything else. "Thanks. No." Then the save, and "בסדר גמור, תודה רבה." began 0.2 seconds before the tenant hung up, who heard nothing of it and said nothing more.
+- **The pause before it, by the recording: 2.8 seconds,** where I had expected 1.8. On a hand-over Michael uses two tools one after the other: `transfer_to_human`, which has no line, and in his next turn `log_call_outcome`, which has. The second turn is the extra second.
+- **How often:** 62 calls answered by a tenant since 13 Dec, six with a hand-over, three of them in this order with nobody speaking between (0.9, 1.4 and 1.1 seconds). Left as it is.
+- **Seen for the first time on a real call:** our answer to a save he waits for came ok in 0.8 seconds, and Vapi started the line 0.35 seconds after the tool did, as in the tests.
+- **The promised call back:** Collections' note was in the tenant's WhatsApp chat at 10:43:06, seven seconds after the call. The chat was reopened and assigned to שירות וגבייה. That was owed since 14 Dec.
+- **None of the nine words of today came up.**
+- **Two things that would have misled me, now in CONTEXT.md:** the stored transcript had "מישהי מעצבת" ("a designer") for his "מישהי מהצוות", and its times run a second ahead of the recording, so `gaps()` said 1.8 for this ending.
+- **The watch runs again,** through Thursday 31 Dec, and wakes only for a closing line heard in full, Michael hanging up himself, one of the nine words, or a save that fails. Proved first on the eleven calls already known.
+
 ### LIVE 10:16 UTC: nine words that came out feminine to a man, after hearing them in his voice (the owner: "ok go test the eleven words and push it live if the issue has been resolve and everything is working"), 09:45-10:35 UTC
 - **How it was before, on recorded calls (free):** eight lines with one of the five missing verbs, all to a man. Three came out as to a woman: the reported one of 22 Dec ("hitkavant sheteshalem"), one of 14 Dec, and one test call. Without an entry the voice guesses.
 - **How they were heard:** ordinary speech-to-text writes both genders the same. Two readers that write sounds did it, on this PC and free: a multi-language one and a Whisper trained on Hebrew sounds. Kept as `local/voice-ear/ear.py`, with its two models beside it.
