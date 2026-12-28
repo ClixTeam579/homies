@@ -11,13 +11,21 @@ conversation that produced it.
 
 ## 2026-12-28
 
+### LIVE 17:19:35 UTC: a debt call may last seven minutes, not four (the owner: "ok go raise it to seven minutes"), 17:12-17:25 UTC
+
+- **The change:** `maxDurationSeconds` 240 → 420 on the live debt agent, sent alone, and the same in `scripts/vapi_sync.py` and `docs/assistant/debt-followup.md`. Before it, live and ours had no difference in 20 fields; after it, none again, and only this one had changed.
+- **Looked for first: anything that counts on four minutes.** The Dialer's rules, read in the live database: an answered lead is given up after 20 minutes, a call is matched to its lead for 15 minutes at the answer and 30 at the end, and the line counts as busy while a call has not ended. Michael's text names no limit. Nothing needed changing.
+- **Not proven by a call yet:** no call on this line has run past four minutes in the 14 days Vapi keeps (the incoming line, 420 already, had one call, of 33 seconds). So whether Omni's side ends one sooner is not known. No paid test was run.
+- **The watch, version 9,** also wakes for the first call past four minutes, or one that the limit cuts off. 12 checks with made-up calls: the two new ones fail on version 8 and all pass on 9. Running since 17:20 UTC, same end.
+- **Undo:** the one field back to 240; the agent as it was is in `local/vapi-debt-live-28dec-before-7min.json`.
+
 ### The 28 Dec report, and two debt calls cut off by the four-minute limit (the owner: /reporter "for today only"), 17:03-17:20 UTC
 
 - **The report** was given in chat: five bullets and two "Will". It is 28 Dec, asked for at 1 AM on the 29th on the owner's clock; the Chats page from just past midnight was already in the 27 Dec one.
 - **A correction to the owner.** An hour earlier I had said the day's debt calls had no problems. That look covered promises, the nine words and failed saves, not how the calls ended. Two of the 12 (09:23:43 and 11:00:44 UTC) ran the full 240 seconds and were cut with the person still talking.
 - **How often:** 2 of 73 calls where somebody spoke since 15 Dec (Vapi keeps 14 days), none before 28 Dec, and no other call passed three minutes.
 - **What was lost:** both requests were saved before the cut (255-1530-26, a leak, in OXS; 255-1533-26, about money, with no OXS number). The first caller, a flat's owner, was looking up the renter's phone number, and that is not in the ticket.
-- **The limit is ours,** from August: a two-minute call was the aim, and past four it "should have been handed over". Live now: 240 on the debt calls, 420 on the incoming line. Proposed to the owner: 420 on both. Nothing changed.
+- **The limit is ours,** from August: a two-minute call was the aim, and past four it "should have been handed over". Live now: 240 on the debt calls, 420 on the incoming line. Proposed to the owner: 420 on both (approved minutes later, above).
 - **The WhatsApp bot answers real tenants again:** 11 answers in three chats (323, 313, 295), 14:29 to 16:48 UTC, and no failure note. A person answered chat 295 at 14:42 and 15:08. The key has $24.46 left, still with no reset.
 - Homies' office user (id 23) was still not verified at 17:04 UTC. The watch on the debt calls is running.
 

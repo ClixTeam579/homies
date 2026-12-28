@@ -28,7 +28,7 @@ the next level-2 heading.
 | Model | `gpt-5.5`, no temperature | Changed from `gpt-4.1-mini` on 3 Aug for more natural Hebrew. The deliberate 0.3 came off with it and has not been restored — posture reading wants consistency, so this is worth revisiting once latency and cost are measured. |
 | Voice | `azure`, `he-IL-HilaNeural` | Female. Every line in the prompt is feminine first person because of this. |
 | `firstMessageMode` | `assistant-speaks-first` | It is an outbound call; the agent opens. |
-| `maxDurationSeconds` | **240** | Target is a two-minute call. Past four minutes it is a call that should have been handed over. |
+| `maxDurationSeconds` | **420** | Target is a two-minute call. 240 until 28 Dec, when two people were cut off in the middle of talking; the owner raised it to seven minutes, the same as the incoming line. |
 | `silenceTimeoutSeconds` | **20** | Outbound: a silent line is an answering machine or a hang-up, not someone thinking. Inbound uses 30. |
 | `endCallFunctionEnabled` | true | The agent must be able to end the call itself after a voicemail or a wrong party. |
 | `artifactPlan.recordingEnabled` | true | Quality review and dispute evidence. It stopped being the *authorisation* on 4 Aug — see below. Off from 25 Aug by the client's instruction; on again since 26 Oct, 08:25 UTC, on the owner's word. |
