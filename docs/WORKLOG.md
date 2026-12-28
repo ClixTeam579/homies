@@ -9,6 +9,15 @@ conversation that produced it.
 
 ---
 
+## 2026-12-28
+
+### Homies' "I didn't get any verification email": it is Chatwoot, and the dashboard drops the resend, 10:48-11:55 UTC
+
+- Yonatan's message, then two screenshots: "Check your inbox ... Resend verification email", for Homies' office address. The first answer to the owner ("it does not look like Chatwoot or the dashboard") was WRONG: the words are Chatwoot 4.16.2's own (`signup.json`, VERIFY_EMAIL).
+- **Why the page shows:** the office user (id 23, invited 24 Nov) never accepted the invitation, so Chatwoot asks for the email first. Same for users 22 and 24.
+- **Why no email comes:** OURS, since 27 Dec 16:00 UTC. The button posts to `/resend_confirmation`, which `dashboard/lib/chatwoot-paths.mjs` does not list, so the middleware answers 307 to `/login`, that ends in a 200, and Chatwoot's page says "sent". No such request ever reached Chatwoot. Shown on the live address with a made-up email.
+- **Until fixed:** the same button at Chatwoot's own link. **The fix, not built:** `/resend_confirmation` in the list AND in the middleware's matcher, a case in `scripts/check_chats.test.ts`, a PR to main. Waits for the owner's go. Nothing was changed or sent.
+
 ## 2026-12-27
 
 ### The 27 Dec report, and what was read for it (the owner: /reporter), 16:19-16:40 UTC
