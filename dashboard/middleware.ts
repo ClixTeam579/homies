@@ -112,6 +112,6 @@ export const config = {
   // address, and has a sign-in of its own. The list is lib/chatwoot-paths.mjs, written out here because Next
   // reads this string before any code runs; scripts/check_chats.test.ts fails when the two part.
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|app(?:/|$)|api/v1/|api/v2/|auth/|enterprise/api/|rails/active_storage/|vite/|audio/|assets/|dashboard/images/|brand-assets/|downloads/|sw\\.js$|manifest\\.json$|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|app(?:/|$)|api/v1/|api/v2/|auth/|enterprise/api/|rails/active_storage/|vite/|audio/|assets/|dashboard/images/|brand-assets/|downloads/|sw\\.js$|manifest\\.json$|resend_confirmation$|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)',
   ],
 };

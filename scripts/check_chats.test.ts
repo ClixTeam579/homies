@@ -21,13 +21,13 @@ const CHATWOOTS = [
   "/vite/assets/dashboard-BB-_dNyf.js", "/audio/dashboard/ding.mp3",
   "/assets/images/dashboard/channels/whatsapp.png", "/dashboard/images/integrations/slack.png",
   "/brand-assets/logo_thumbnail.svg", "/downloads/import-contacts-sample.csv",
-  "/sw.js", "/manifest.json", "/favicon-32x32.png", "/favicon-badge-32x32.png",
+  "/resend_confirmation", "/sw.js", "/manifest.json", "/favicon-32x32.png", "/favicon-badge-32x32.png",
   "/apple-icon-180x180.png", "/android-icon-192x192.png", "/ms-icon-144x144.png",
 ];
 const DASHBOARDS = [
   "/", "/login", "/dialer", "/dialer/test", "/calls", "/calls/0b1f9a52-3c1e-4d2a-9a77-1f2e3d4c5b6a",
   "/tenants", "/tenants/chat", "/chats", "/settings", "/review", "/review/yariv", "/api/voice-chat",
-  "/tickets", "/conversations", "/search", "/appx", "/authors", "/dashboards", "/api/v1x",
+  "/tickets", "/conversations", "/search", "/appx", "/authors", "/dashboards", "/api/v1x", "/resend_confirmations",
 ];
 
 /** The login wall's own pattern, read out of the middleware as it is written there. */
