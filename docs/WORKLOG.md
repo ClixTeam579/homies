@@ -11,6 +11,21 @@ conversation that produced it.
 
 ## 2026-12-28
 
+### The second of the nine words heard right on a real debt call, and my watch repaired, 15:46-15:54 UTC
+
+- **07:07:05 UTC, a call to a man:** Michael wrote and said "תפסת אותי בדיוק בעניין אחר", and it came out "tafasta", as to a man. The two listeners disagreed at first, so the same measure went on the known readings of 27 Dec: over 25 cuts each, an "a" after the t in 25 for the man, 0 for the woman, and 25 for the call.
+- **The watch had caught it before 11:00 UTC and never said so.** `call` in `scripts/vapi_sync.py` has no time limit: one request hung, and nothing more was looked at until 15:46. The eleven later calls, judged by hand: no promise, no other word, no failed save.
+- **Version 8:** a request ends after 45 seconds, a failed look is printed and asked again, what was found is kept, and a woman's record is read as "f" (it compared with "female", so שהקדשת to a woman could never have woken it). Eight checks with made-up answers pass. Running again, same end, 31 Dec 18:10 UTC.
+- **Still unseen:** a promise since the link sentence, and seven words: התכוונת, שהתכוונת, שתפסת, סיכמת, שסיכמת, מסרת, שמסרת. The copies of the call are deleted.
+
+### Homies got the verification email, in spam, and asks if it is safe to click (the owner: a screenshot), 15:42 UTC
+
+- **It is ours.** The resend button was pressed at 13:37:11 UTC, the first real press, and Chatwoot handed the email over at 13:37:15, to the office user (id 23). So PR #84 is proven with a real email.
+- It says "You're invited to join Homies" because that user never accepted the invitation. The button opens Chatwoot's page for choosing a password, and saving one also verifies the address (`confirmation_instructions.html.erb`, `passwords_controller.rb`). The rule: 6 characters or more, with a capital, a small letter, a number and a special character.
+- **Pressed again at 14:22:13 UTC:** a second email went out at 14:22:15, and only its link works, because every send makes a new one.
+- At 14:22:44 a link was opened, from an address that works in Homies' chats, but no password was sent. At 15:42 user 23 was still not verified. A reply was drafted for the owner; nothing was changed or sent by us.
+- Also drafted, about 13:15 UTC: a short update for the group on both of today's faults (three versions, the last "an update only").
+
 ### The WhatsApp bot can answer again: the owner raised the key's limit to $75 (the owner: "ok i raised it, check it now"), 12:44-12:50 UTC
 
 - The key reads limit $75, $24.99 left, **no reset** (the page's "Reset limit" says N/A). At the last 30 days' $47.46 that is about 16 days, so mid-January; with "Monthly" it starts again on the 1st. Told to the owner.
