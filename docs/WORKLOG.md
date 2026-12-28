@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-28
 
+### The WhatsApp bot can answer again: the owner raised the key's limit to $75 (the owner: "ok i raised it, check it now"), 12:44-12:50 UTC
+
+- The key reads limit $75, $24.99 left, **no reset** (the page's "Reset limit" says N/A). At the last 30 days' $47.46 that is about 16 days, so mid-January; with "Monthly" it starts again on the 1st. Told to the owner.
+- Checked: one word asked of the bot's own model with the bot's key, answered at 12:47:32 UTC ($0.0007). No tenant has written since, so no real answer seen yet.
+- The failed runs say "Key limit exceeded (total limit)" and name this same key, so the live bot does use it.
+- Down 12:09 to about 12:45 UTC. Only chat 295 was hit: five messages with no answer, the last one (12:16) asking for a person. Only the first failure left a note for the staff. The bot does not go back to missed messages by itself; at 12:47 no person had answered either. Told to the owner, nothing sent.
+
 ### DOWN from 12:09 UTC: the WhatsApp bot's OpenRouter key reached its $50 limit (the owner: "what is this", chat 295), 12:16 UTC
 
 - `check_openrouter.py`: $0.00 of the cap left, wallet $30.55. The bot's answers fail with "Forbidden"; the fallback note reached service and collections. One chat hit so far (295), whose tenant is still writing. Only the owner can raise the limit (key ending 163). Once raised: check the key, and that the bot answers again.

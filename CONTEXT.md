@@ -6988,6 +6988,8 @@ professing ignorance.
 - **A Chatwoot path missing from that list fails SILENTLY (28 Dec):** the middleware sends it to `/login`, which answers 200, so
   Chatwoot thinks it worked. `/resend_confirmation` (at the root, not under `/auth`) was missed this way: "email sent", nothing sent (fixed the same day, PR #84).
 - **"Forbidden - perhaps check your credentials?" in a hand-over note = the bot's OpenRouter key is at its limit** (28 Dec, chat 295), not a bad password.
+  The run itself says "Key limit exceeded". Only the first failure in a chat leaves a note; later messages fail with no sign, and the
+  bot does not go back to them once the limit is raised.
 - **Live messages go straight to Chatwoot:** `window.chatwootConfig.websocketURL`, set by a script added to its page. `/cable`
   takes a handshake from any address (101). Vercel does not say whether it passes a WebSocket on, so it is not asked to.
 - **What Vercel does with a passed-on request, measured:** a body of 39 MB goes through (the 4.5 MB limit is for functions
