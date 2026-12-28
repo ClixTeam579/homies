@@ -11,6 +11,10 @@ conversation that produced it.
 
 ## 2026-12-28
 
+### DOWN from 12:09 UTC: the WhatsApp bot's OpenRouter key reached its $50 limit (the owner: "what is this", chat 295), 12:16 UTC
+
+- `check_openrouter.py`: $0.00 of the cap left, wallet $30.55. The bot's answers fail with "Forbidden"; the fallback note reached service and collections. One chat hit so far (295), whose tenant is still writing. Only the owner can raise the limit (key ending 163). Once raised: check the key, and that the bot answers again.
+
 ### LIVE 11:59:08 UTC: the "Resend verification email" button works inside the dashboard (the owner: "ok go fix the resend button and push it live")
 
 - PR #84 (main `ea99c1c`): `/resend_confirmation` is in `chatwoot-paths.mjs` and the middleware's matcher, with a case in `check_chats.test.ts` (2 failed before, 11 pass after). CI green.
