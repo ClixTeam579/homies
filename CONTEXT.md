@@ -6986,7 +6986,7 @@ professing ignorance.
   feature 28).** The browser sees one address, so the frame header and both `Lax` cookies hold and nothing changes in
   Chatwoot. Its folders clash with none of the dashboard's; the list is `dashboard/lib/chatwoot-paths.mjs`, read out of 4.16.2.
 - **A Chatwoot path missing from that list fails SILENTLY (28 Dec):** the middleware sends it to `/login`, which answers 200, so
-  Chatwoot thinks it worked. `/resend_confirmation` (at the root, not under `/auth`) was missed this way: "email sent", nothing sent.
+  Chatwoot thinks it worked. `/resend_confirmation` (at the root, not under `/auth`) was missed this way: "email sent", nothing sent (fixed the same day, PR #84).
 - **Live messages go straight to Chatwoot:** `window.chatwootConfig.websocketURL`, set by a script added to its page. `/cable`
   takes a handshake from any address (101). Vercel does not say whether it passes a WebSocket on, so it is not asked to.
 - **What Vercel does with a passed-on request, measured:** a body of 39 MB goes through (the 4.5 MB limit is for functions

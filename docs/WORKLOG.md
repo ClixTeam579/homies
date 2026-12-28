@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-28
 
+### LIVE 11:59:08 UTC: the "Resend verification email" button works inside the dashboard (the owner: "ok go fix the resend button and push it live")
+
+- PR #84 (main `ea99c1c`): `/resend_confirmation` is in `chatwoot-paths.mjs` and the middleware's matcher, with a case in `check_chats.test.ts` (2 failed before, 11 pass after). CI green.
+- Checked live with a made-up email: 307 to `/login` before, 200 from Chatwoot after, and the request is in Chatwoot's log. Sign-in page, worker and manifest still answer as before.
+- **Not seen yet:** a real verification email to Homies' office address; nothing was sent to them. Way back: revert PR #84.
+- On this PC three gender and fixed-line tests fail in a fresh Windows checkout from line endings only; CI passes them.
+
 ### Homies' "I didn't get any verification email": it is Chatwoot, and the dashboard drops the resend, 10:48-11:55 UTC
 
 - Yonatan's message, then two screenshots: "Check your inbox ... Resend verification email", for Homies' office address. The first answer to the owner ("it does not look like Chatwoot or the dashboard") was WRONG: the words are Chatwoot 4.16.2's own (`signup.json`, VERIFY_EMAIL).
