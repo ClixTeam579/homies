@@ -22,8 +22,12 @@ const FOLDERS = [
   '/audio', '/assets', '/dashboard/images', '/brand-assets', '/downloads',
 ];
 
-/** Its files at the root: the notifications' worker, the manifest, and the icons by how their names begin. */
-const FILES = ['/sw.js', '/manifest.json'];
+/**
+ * Its single addresses at the root: the notifications' worker, the manifest, and the "Resend verification email"
+ * button (28 Dec: left out at first, it went to our /login, and Chatwoot's page said "sent" with nothing sent).
+ */
+const FILES = ['/sw.js', '/manifest.json', '/resend_confirmation'];
+/** Its icons at the root, by how their names begin. */
 const ICONS = ['/favicon-', '/apple-icon-', '/android-icon-', '/ms-icon-'];
 
 /** The same list as Next's rewrite patterns. */
