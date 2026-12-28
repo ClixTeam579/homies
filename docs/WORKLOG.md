@@ -11,6 +11,16 @@ conversation that produced it.
 
 ## 2026-12-28
 
+### The 28 Dec report, and two debt calls cut off by the four-minute limit (the owner: /reporter "for today only"), 17:03-17:20 UTC
+
+- **The report** was given in chat: five bullets and two "Will". It is 28 Dec, asked for at 1 AM on the 29th on the owner's clock; the Chats page from just past midnight was already in the 27 Dec one.
+- **A correction to the owner.** An hour earlier I had said the day's debt calls had no problems. That look covered promises, the nine words and failed saves, not how the calls ended. Two of the 12 (09:23:43 and 11:00:44 UTC) ran the full 240 seconds and were cut with the person still talking.
+- **How often:** 2 of 73 calls where somebody spoke since 15 Dec (Vapi keeps 14 days), none before 28 Dec, and no other call passed three minutes.
+- **What was lost:** both requests were saved before the cut (255-1530-26, a leak, in OXS; 255-1533-26, about money, with no OXS number). The first caller, a flat's owner, was looking up the renter's phone number, and that is not in the ticket.
+- **The limit is ours,** from August: a two-minute call was the aim, and past four it "should have been handed over". Live now: 240 on the debt calls, 420 on the incoming line. Proposed to the owner: 420 on both. Nothing changed.
+- **The WhatsApp bot answers real tenants again:** 11 answers in three chats (323, 313, 295), 14:29 to 16:48 UTC, and no failure note. A person answered chat 295 at 14:42 and 15:08. The key has $24.46 left, still with no reset.
+- Homies' office user (id 23) was still not verified at 17:04 UTC. The watch on the debt calls is running.
+
 ### The second of the nine words heard right on a real debt call, and my watch repaired, 15:46-15:54 UTC
 
 - **07:07:05 UTC, a call to a man:** Michael wrote and said "תפסת אותי בדיוק בעניין אחר", and it came out "tafasta", as to a man. The two listeners disagreed at first, so the same measure went on the known readings of 27 Dec: over 25 cuts each, an "a" after the t in 25 for the man, 0 for the woman, and 25 for the call.
