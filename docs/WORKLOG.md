@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-29
 
+### The second real promise: the payment link was offered after it, as built (the watch), 11:54-12:00 UTC
+
+- **The call:** Dialer, 11:50:28 UTC, three minutes, `01a2c1a3`. Promise saved at once for 31 January, then "בסדר" from the tenant, then the link offer, heard. The tenant refused it (pays straight to the bank) and Michael left it there and closed on one goodbye. This is the case the 27 Dec sentence was written for.
+- So one of the two real promises since had the offer heard; the other (11:46 UTC) was talked over. Nothing changed.
+- **For Homies to confirm:** the tenant says a member of the building's committee wrote to all its tenants that the special payment may be paid until 31 January. If so, the Dialer is calling that building before its deadline. Told to the owner; nothing done in the Dialer.
+- The watch (version 10) now wakes for a promise only when the link was never offered, and as before for a call past four minutes, an unheard corrected word, or a failed save.
+
 ### The first real promise to pay since the payment-link sentence: saved, but the link was never offered (the watch), 11:47-11:55 UTC
 
 - **The call:** Dialer, 11:46:04 UTC, 57 seconds, `01a2c19f`. The tenant said a standing order will arrive on 2 January. The promise was saved at once with that date, and the outcome after it.
