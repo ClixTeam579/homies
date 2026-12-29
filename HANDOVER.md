@@ -1,6 +1,6 @@
 # HANDOVER — Homies, everything you need to take over
 
-**Current as of 2026-12-28.** If you have just been told "read the handover",
+**Current as of 2026-12-29.** If you have just been told "read the handover",
 this file plus `CONTEXT.md` is the whole briefing. Read both, then start
 working. Go to `docs/WORKLOG.md` only when you need to know *why* something
 was decided — it is the chronology with full reasoning, newest first.
@@ -46,7 +46,7 @@ appended to.
 > - **27 Dec, LIVE 13:51:11 UTC: after a promise he offers the payment link, if the tenant has not answered about it yet** (the owner: "ok push it live"). One sentence in the debt prompt, right after "ומובן למה הוא התכוון.": ואחר כך, לפני שנפרדים, אתה מציע לו את הלינק, אם עוד לא ענה עליו, גם כשהוא אומר רק "בסדר".
 >   - **Why:** at 12:43 UTC he had the offer written, the tenant answered the new thank-you line with "okay, 100 percent" first, and he took that for the end of the call. Two of the six promise calls before it had no offer either, and at 13:11 UTC the tenant talked over the offer and he never came back to it.
 >   - **Tested on the real AI first** ($0.575): at that moment the wording before it closed without the link 3 of 3, and this one offered it 3 of 3. A link already refused is left alone (2 of 2), an offer that was talked over is made again (2 of 2), and the promise is still saved at once (1 of 1). A tenant who pays by their own transfer and was never offered the link gets one polite offer; left so.
->   - **Not seen yet on a real call.** The watch above wakes for the first promise saved since. The three cases are in `scripts/vapi_replay_debt.py`.
+>   - **First real promise since, 29 Dec 11:46 UTC: saved, but the link was NOT offered.** He had written the offer, the tenant spoke before it was heard and said everything is fine (a standing order comes on 2 January), and he closed. The open item is a special payment, which the tenant never heard, so the promise may be about the monthly one. Nothing changed after one call; the watch runs on for the next promise. The three cases are in `scripts/vapi_replay_debt.py`.
 >   - **Undo:** PATCH `model` from `local/vapi-debt-live-27dec-before-link.json`, and take the sentence out of `docs/features/10-debt-followup/prompt.md`.
 > - **All three lines have been heard on real calls:** the hang-up tool's own "יום טוב, ולהתראות." came at 13:11 UTC, and the tenant hung up on it.
 > - **To judge a stored call, free:** `after_saves(c)`, `gaps(c)` and `ending(c, said)` in `scripts/vapi_sim_debt_gender.py`. An `endedReason` that starts with `assistant` is a call Michael ended. The recording opens from the call's `presignedAssistantUrl`.

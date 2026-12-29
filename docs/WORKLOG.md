@@ -9,6 +9,20 @@ conversation that produced it.
 
 ---
 
+## 2026-12-29
+
+### The first real promise to pay since the payment-link sentence: saved, but the link was never offered (the watch), 11:47-11:55 UTC
+
+- **The call:** Dialer, 11:46:04 UTC, 57 seconds, `01a2c19f`. The tenant said a standing order will arrive on 2 January. The promise was saved at once with that date, and the outcome after it.
+- **The link:** Michael had written the offer (`completionText` in the call's log), and it was the right one: the open item is a special payment, and he offered the link in case the standing order does not cover it. The tenant began to speak before a word of it was heard ("I already got a notice and an email, everything is fine"). He then closed the call and did not come back to the offer, which the 27 Dec sentence asks him to do.
+- **What that leaves:** the tenant never heard the amount or that it is a special payment, so the promise may be about the ordinary monthly payment. Not known; only Homies or 2 January can tell.
+- **Nothing changed.** One call. The replay on 27 Dec had an offer that was talked over made again 2 of 2, but not after an "everything is fine". The watch is running again from after this call.
+- Two of its checks also passed on this call: the thank-you line and the closing line were heard. No call of the day's nine passed four minutes, and none failed to save.
+
+### Homies' verification email: the link has not expired (the owner: "what is this is this right"), 04:27 UTC
+
+- Chatwoot's password page finds the person by the link's token and never checks its age. Only a newer resend ends a link. As of 04:27 UTC the office user had not chosen a password.
+
 ## 2026-12-28
 
 ### LIVE 17:19:35 UTC: a debt call may last seven minutes, not four (the owner: "ok go raise it to seven minutes"), 17:12-17:25 UTC

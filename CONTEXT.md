@@ -5088,6 +5088,7 @@ example, gender and all.
 - **`request-complete` with `endCallAfterSpokenEnabled` can hang up right after a tool.** Not used: on 3 of 32 debt calls the tenant went on talking after the outcome was saved.
 - **Compare live with the repo in both directions.** The PATCH replaces `model` whole, tools included, so a key that is only on the live side goes away without a word.
 - **Vapi keeps a call for 14 days,** and the links to its recording and log work for about half an hour. Ask for the call again to get new ones. A list asked from further back answers 400.
+- **A sentence Michael wrote is not a sentence the tenant heard (29 Dec):** if the tenant starts to speak first, it is dropped, and he may not come back to it. What he wrote is `completionText` in the call's log; what was heard is in the transcript. Compare both before saying a rule was ignored.
 - **A debt call ends at 420 seconds (240 until 28 Dec), with no warning to Michael or to the person** (`endedReason` `exceeded-max-duration`; our row says `cut_off_time_limit`). When a day's calls are checked, read how each one ENDED, not only what was said: on 28 Dec two were missed that way and the owner was told "no problems".
 
 **Found on a staff member's test debt call (#142), 3 Dec, and fixed the same day (WORKLOG 3 Dec):**
