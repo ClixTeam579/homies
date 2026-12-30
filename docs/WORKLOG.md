@@ -11,6 +11,15 @@ conversation that produced it.
 
 ## 2026-12-30
 
+### The two test chats on the real AI: both do what Homies ask, and one fault of mine found and fixed (the owner: "ok go run the two test chats"), 16:17-16:30 UTC
+
+- **Run:** `sandbox_drive.py --run toteam --cap 0.5`, 2 of 2, $0.31, transcript `local/sandbox/runs/2026-12-30-1621.md`. NOT live; the live system unchanged by the fingerprint.
+- **The cheques (chat 341's own lines):** "העברתי את הבקשה שלך לצוות, והם יחזרו אליך כדי לתאם את האיסוף"; on "tomorrow early morning?" he added it to the request (the team's inbox got "נוח לו ... מחר בבוקר מוקדם") and wrote "הוספתי להם שזה מה שנוח לך. הצוות יתאם איתך את המועד לאיסוף." No yes. The first reply still refuses the cheques (Homies' 9 Dec rule; their answer is awaited).
+- **A person asked for:** told it went to the team and they will get back to him, still helped, and no time given.
+- **The fault, my filter's (run 307760):** the AI wrote "תאריך מדויק או שעה אין לי לתת לך" and `when v1` took "או שעה אין" for an hour the team had promised, so "תאריך מדויק לי לתת לך" went out. Now the cut leaves alone a clause about not knowing when, whatever follows a dash, and "שעה" with no number after it.
+- **Proof, free:** 8 more cases (4 failed first), 929 of 929, live 848 of 848; the cut run alone over all 2,028 different replies ever sent touches 3, each rightly; of the filter's cuts inside a sentence one is new, and right; the AI's sentence goes out whole inside n8n (the temporary workflow again, deleted). Not run on the real AI again: the fix is code, and the words are the AI's own.
+- **On the test copy** since 16:25 UTC, memory round 85.
+
 ### In the test version, NOT live: what goes to the team is said to be with the team, and no yes to a time (the owner: "ok go build it in the test version first"), 15:17-15:56 UTC
 
 - **What it is:** `scripts/n8n_whatsapp_toteam.py` (team v1), one transform for the sandbox copy now and live later. It reverses the 29 Oct "only I" for requests that go to the team, on the owner's yes. A manager or a person asked for is such a request, and so is a payment the record misses: both notes were quiet until now.
