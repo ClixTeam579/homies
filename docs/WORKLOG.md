@@ -9,6 +9,27 @@ conversation that produced it.
 
 ---
 
+## 2026-12-30
+
+### The bot agreed to a cheque pickup nobody had arranged (Homies in the group, chat 341; the owner: "check this one out"), 15:07-15:45 UTC
+
+- **Homies ask two things:** the bot promises tenants nothing, except the service calls it opens for them; and when something goes to the team, it says so, and that the team will answer them. Or had to step into the chat and correct it (14:03 UTC).
+- **The chat:** a committee member holds a neighbour's cheques for 2027 and asked to be called about collecting them. 11:52:56 UTC: handed to the team, rightly. 11:54:49: "is tomorrow early morning possible?" 11:55:28: "מעולה, מחר בבוקר מוקדם." No note was made of the time, so the team was never told of it.
+- **Cause 1, our code (execution 307094).** He wrote "מתי יהיה הכי נוח שייצרו איתך קשר כדי לתאם את האיסוף?", when should they CALL. Send's promise v9 cut from "שייצרו", and "מתי יהיה הכי נוח?" went out, which reads as when to COLLECT. The cutter spares a "when" question only when מתי is one of the three words before the phrase; here it is the fourth. The bot's memory and `messages` keep the uncut line, so on the next turn he and the tenant were answering two different questions.
+- **Cause 2 (execution 307115).** His first draft was "רשמתי שמחר בבוקר מוקדם הכי נוח לך". "Reply usable?" sent it back, rightly: nothing was recorded in that turn. The retry note names open_request, get_request_status and get_payment_link and not notify_team, so he dropped "I noted" and left a bare yes. No check looks for agreeing to a day or an hour.
+- **Cause 3, the instructions.** For a matter only a person can finish, the prompt and notify_team tell him to ask what is missing, "when" first, and never to say anyone has it or will answer (one voice, the owner, 29 Oct).
+- **Size, 26 Nov to today, read only:** 964 bot replies; this is the only yes to a time a tenant proposed (five tenants asked for one). But about 35 times, in 26 chats, he wrote that the request is with the team or that they will get back to the tenant, which is Homies' second ask, and Send deleted it (promise v9 and recorded v2).
+- **"Hand to a person" would have taken the time:** since 3 Dec a second note with new words is added to the same matter.
+- **Proposed, waiting on the owner, because it reverses the 29 Oct rule for requests that go to the team:** (1) after every such note he says he passed it to the team and they will get back to the tenant, never when, and Send lets that through; (2) a day or hour the tenant names is added to the note as their wish and never agreed to, with a check in code; (3) no asking "when" for what he cannot arrange. Sandbox first. The incoming phone line has the same rule (`demo-inbound.md`), so its twin follows.
+- **To ask Homies:** he first told the committee member that cheques are not possible (their rule of 9 Dec), and Or is now arranging to collect them.
+- **Found beside it, not fixed:** 14 Dec 08:55:45 UTC, chat 211, a tenant was sent the retry note and the AI's own English reasoning ("standard boilerplate error message from the test runner"). Once in 964 replies, and nothing in Send or "Reply usable?" stops it.
+
+### Two more debt calls from the watch, 15:07-15:40 UTC
+
+- **"התכוונת" heard right on a real call to a man** (29 Dec 15:38:32 UTC, `01a2c274`): "hitkavanta leha'avara", both listeners. Still unseen: שהתכוונת, שתפסת, סיכמת, שסיכמת, מסרת, שמסרת.
+- **A promise with no link offered** (30 Dec 11:25:28 UTC, `01a2c6b2`): the offer was written, but the tenant said "thanks, bye bye" first and hung up. The two before it, 29 Dec 13:46 and 15:38 UTC, had it, and the second was sent the link. So of five promises since the change, three tenants heard the offer or got the link, one talked over it and one said goodbye before it.
+- The watch had stopped with the last session at 29 Dec 15:20 UTC. It looked back over the gap and runs again (version 11), same end.
+
 ## 2026-12-29
 
 ### The second real promise: the payment link was offered after it, as built (the watch), 11:54-12:00 UTC
