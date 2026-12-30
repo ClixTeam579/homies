@@ -11,6 +11,15 @@ conversation that produced it.
 
 ## 2026-12-30
 
+### LIVE 16:30:28 UTC, epoch 127: what goes to the team is said to be with the team, and no yes to a time (the owner: "ok push it live"), 16:27-16:40 UTC
+
+- **The step:** `n8n_whatsapp_toteam.py --doc` (17 prompt edits into prompt.md); MEMORY_EPOCH 127 and EPOCH_COVERS (prompt 58d6fb1a2a02, tools 6798b47df57f) in `n8n_whatsapp.py`; four pins in `check_whatsapp_rules.py`; the gate on the `--dump` with the replay: all green, 929 cases, 1 of 2,526 replies changed (chat 341's question), 6 new team notes, all read before. `--apply --owner-approved`: 77 nodes, active, all eight changed nodes "as written"; a second run has nothing to do; **the gate on live is all green, 929.**
+- **`check_patchers_idle`:** 87 of 108 not idle against live's 86. Four are new (newbuildings, payreq, twobeat, voice6): each refuses on a missing anchor, so none can write its old text back.
+- **Undo:** `n8n_whatsapp_toteam.py --restore` (snapshot `local/n8n-whatsapp-live-before-toteam.json`), and put back MEMORY_EPOCH, EPOCH_COVERS, prompt.md and the pins.
+- **Every chat's memory started fresh.** One tenant was between messages: chat 343, asked at 16:08:51 whether to open a cleaning call, no answer by 16:30.
+- **No test on live:** it would cost AI and write in the client's inbox. A free watch reads the first real chats until 31 Dec 18:00 UTC and stops at the first request handed to the team, an error, or a yes to a time.
+- **Owed:** `check_whatsapp_rules.py --watch 2026-12-30T16:30:28` the next morning; the incoming phone line's twin (`demo-inbound.md` has the 29 Oct rule); Homies' answer on cheques.
+
 ### The two test chats on the real AI: both do what Homies ask, and one fault of mine found and fixed (the owner: "ok go run the two test chats"), 16:17-16:30 UTC
 
 - **Run:** `sandbox_drive.py --run toteam --cap 0.5`, 2 of 2, $0.31, transcript `local/sandbox/runs/2026-12-30-1621.md`. NOT live; the live system unchanged by the fingerprint.
