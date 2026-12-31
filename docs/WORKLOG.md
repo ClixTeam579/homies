@@ -11,6 +11,17 @@ conversation that produced it.
 
 ## 2026-12-31
 
+### BUILT in the test version, not live: he knows a chat after an hour of quiet, and moving a standing order has its own words (the owner: "ok build both fixes in the test version")
+
+- **Carrier:** `scripts/n8n_whatsapp_recap.py` (recap v1). In the sandbox bot since this run, memory round 86. Live untouched (updated 30 Dec 16:30 UTC), its gate 929 of 929.
+- **Memory.** A new node, `Does he remember?`, reads the agent's memory before he answers. When it is empty he gets the chat's own last messages (up to 12, back to the first 24 hours of silence) in his input, with how long ago the last one was. Not when only the menu went out before. If the reader fails, he answers as before. In the last 30 days tenants came back after 1 to 24 hours 41 times.
+- **Why not n8n's Postgres memory:** the rows are already read on every turn, so no new table or credential is needed.
+- **Decided:** 24 hours, so an old matter does not leak into a new one (27 Aug: one building's details in another's ticket). From now on an epoch bump no longer makes a chat of the last day forget its matter.
+- **Standing order.** One that exists and is to be changed, cancelled or moved goes to a representative from collections, "who will get back to you"; the no-debt confirmation only if the tenant asked. In the prompt, notify_team and request_standing_order. Someone moving out is still asked first who moves in.
+- **Checked, free:** 948 of 948 cases on the would-be bot (19 new); the only flags are the four changed texts' pins, for the live step. On n8n itself (a temporary workflow, deleted): empty memory gives him the chat, a filled one adds nothing, and the reader runs before the answer.
+- **Not checked yet:** the real AI. Set `recap` in `sandbox_drive.py` (chat 345's lines, and a "yes" after the gap) empties his memory mid-chat with a new memory round. About $0.30, waits for the owner's go.
+- **Known limit:** what a person wrote in Chatwoot is not in `messages`, so he does not know it, as before. **Owed:** the phone line's twin for the standing order.
+
 ### "has this been tested" (the owner, on chat 341 and the verification email), 06:11-06:20 UTC
 
 - **Epoch 127 on real tenants:** the gate on live still 929 of 929. First hand-over since: chat 345, 30 Dec 20:51 UTC, told it was passed to a collections representative, no time; Chatwoot holds it for the 09:00 page. No tenant has named a time yet.
