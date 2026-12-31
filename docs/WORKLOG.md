@@ -20,6 +20,7 @@ conversation that produced it.
 - **Standing order.** One that exists and is to be changed, cancelled or moved goes to a representative from collections, "who will get back to you"; the no-debt confirmation only if the tenant asked. In the prompt, notify_team and request_standing_order. Someone moving out is still asked first who moves in.
 - **Checked, free:** 948 of 948 cases on the would-be bot (19 new); the only flags are the four changed texts' pins, for the live step. On n8n itself (a temporary workflow, deleted): empty memory gives him the chat, a filled one adds nothing, and the reader runs before the answer.
 - **Not checked yet:** the real AI. Set `recap` in `sandbox_drive.py` (chat 345's lines, and a "yes" after the gap) empties his memory mid-chat with a new memory round. About $0.30, waits for the owner's go.
+- **Second real hand-over under epoch 127, live:** chat 346, 09:45 UTC, a request to pass city works notices on to the tenants: "passed to the team, they will get back to you", no time. Still no tenant naming a time. The watch runs again until 18:00 UTC.
 - **Known limit:** what a person wrote in Chatwoot is not in `messages`, so he does not know it, as before. **Owed:** the phone line's twin for the standing order.
 
 ### "has this been tested" (the owner, on chat 341 and the verification email), 06:11-06:20 UTC
