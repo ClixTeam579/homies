@@ -9,6 +9,16 @@ conversation that produced it.
 
 ---
 
+## 2026-12-31
+
+### "has this been tested" (the owner, on chat 341 and the verification email), 06:11-06:20 UTC
+
+- **Epoch 127 on real tenants:** the gate on live still 929 of 929. First hand-over since: chat 345, 30 Dec 20:51 UTC, told it was passed to a collections representative, no time; Chatwoot holds it for the 09:00 page. No tenant has named a time yet.
+- **Not quite right there:** the tenant asked to move a standing order to the new tenant. He used the no-debt confirmation's words ("שישלח לך את האישור"), a confirmation nobody asked for. The note itself says what was asked.
+- **The bot forgets a chat after an hour of quiet, FOUND, not fixed:** n8n's MemoryBufferWindow deletes a buffer untouched for 60 minutes (`cleanupStaleBuffers`, read in our container). Chat 345: an answer 87 minutes later, and he asked for the building and the matter again. Chat 343: 94 minutes, so the epoch switch alone was not the cause. A fix was offered to the owner, sandbox first.
+- **The verification email:** user 23 still not verified, no sign-in. Accepting an invitation was never tried by us.
+- Both watches had stopped with the session; restarted, until 18:00 and 18:10 UTC today.
+
 ## 2026-12-30
 
 ### LIVE 16:30:28 UTC, epoch 127: what goes to the team is said to be with the team, and no yes to a time (the owner: "ok push it live"), 16:27-16:40 UTC
